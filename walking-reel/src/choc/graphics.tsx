@@ -5,7 +5,7 @@ import {EASE_IN, EASE_OUT, SERIF, lerp, tween} from '../theme';
 import {ANTON, popAt} from '../series/kit2';
 import {BRAND, GROT, MixWord} from '../ads/extras';
 import {Slot} from '../b3/slot';
-import {CTA_AT, INTRO, MYTH, RANKS} from './config';
+import {CTA_AT, INTRO, MYTH, RANKS, cardIn} from './config';
 
 const INK = '#141414';
 const RED = '#E5484D';
@@ -17,17 +17,17 @@ const vis = (t: number, w: {start: number; end: number}) => (t < w.start || t > 
 /** "Ranking top 10 dark chocolate brands in India" + the four criteria. */
 export const Intro: React.FC = () => {
   const t = useT();
-  const o = vis(t, INTRO);
+  const o = vis(t, INTRO) * (t > 5.8 && t < 7.05 ? 0 : 1); // steps aside for the cacao-beans cutaway
   if (o <= 0) return null;
   const k = popAt(t, 0.15);
   return (
     <AbsoluteFill style={{opacity: o}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 290, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 18, scale: lerp(Math.min(1.05, k), 0.7, 1), opacity: Math.min(1, k * 3)}}>
-          <span style={{fontFamily: ANTON, fontSize: 150, lineHeight: 1, color: '#FFFFFF', textShadow: '0 6px 24px rgba(0,0,0,0.45)'}}>TOP 10</span>
+          <span style={{fontFamily: ANTON, fontSize: 150, lineHeight: 1, color: t < 2.45 ? '#FFFFFF' : INK, textShadow: t < 2.45 ? '0 6px 24px rgba(0,0,0,0.45)' : 'none'}}>TOP 10</span>
         </div>
         <div style={{opacity: tween(t, 1.44, 0.35), translate: `0 ${lerp(tween(t, 1.44, 0.35, EASE_OUT), 14, 0)}px`}}>
-          <MixWord w="_dark chocolates in India" size={64} />
+          <MixWord w="_dark chocolates in India" size={64} color={t < 2.45 ? '#FFFFFF' : COCOA} style={t < 2.45 ? undefined : {textShadow: 'none'}} />
         </div>
         <div style={{marginTop: 18, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, maxWidth: 920}}>
           {INTRO.crit.map((c) =>
@@ -47,11 +47,12 @@ export const RankCards: React.FC = () => {
   return (
     <>
       {RANKS.map((r) => {
-        const o = vis(t, {start: r.start, end: r.end});
+        const ci = cardIn(r.r);
+        const o = vis(t, {start: ci, end: r.end});
         if (o <= 0) return null;
-        const k = tween(t, r.start, 0.45, EASE_OUT);
-        const rk = popAt(t, r.at);
-        const bk = tween(t, r.brandAt, 0.35, EASE_OUT);
+        const k = tween(t, ci, 0.45, EASE_OUT);
+        const rk = popAt(t, Math.max(r.at, ci));
+        const bk = tween(t, Math.max(r.brandAt, ci), 0.35, EASE_OUT);
         const top = r.r === 1;
         return (
           <AbsoluteFill key={r.r} style={{opacity: o}}>
@@ -110,7 +111,7 @@ export const CommentPill: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{position: 'absolute', left: 0, right: 0, top: 425, display: 'flex', justifyContent: 'center', opacity: s}}>
-        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 80, color: '#FFFFFF', textShadow: '0 3px 18px rgba(0,0,0,0.75)'}}>comment</span>
+        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 80, color: INK}}>comment</span>
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1260, display: 'flex', justifyContent: 'center', opacity: p, translate: `0 ${lerp(p, 16, 0)}px`}}>
         <div style={{padding: '14px 32px', borderRadius: 999, background: BRAND, boxShadow: shadow, fontFamily: GROT, fontWeight: 800, fontSize: 42, color: '#FFFFFF'}}>Your fat-loss blueprint → DMs</div>
