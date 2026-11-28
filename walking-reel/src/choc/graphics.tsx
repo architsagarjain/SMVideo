@@ -17,7 +17,7 @@ const vis = (t: number, w: {start: number; end: number}) => (t < w.start || t > 
 /** "Ranking top 10 dark chocolate brands in India" + the four criteria. */
 export const Intro: React.FC = () => {
   const t = useT();
-  const o = vis(t, INTRO) * (t > 5.8 && t < 7.05 ? 0 : 1); // steps aside for the cacao-beans cutaway
+  const o = vis(t, {start: INTRO.start, end: 9.45}) * (t > 5.8 && t < 7.55 ? 0 : 1); // steps aside for the cacao-beans cutaway
   if (o <= 0) return null;
   const k = popAt(t, 0.15);
   return (

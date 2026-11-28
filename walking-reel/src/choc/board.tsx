@@ -58,28 +58,13 @@ const Row: React.FC<{r: number; t: number; cur: number; landAt: number}> = ({r, 
   );
 };
 
-/** Chocolate-drip curtain: a cocoa sheet with drips on its leading edge sweeps down; the board is revealed above its top edge. */
-const DRIP_PATH = (() => {
-  // drip silhouette along the bottom of the sheet (1080 wide, 0..260 tall)
-  const drips = [[40, 120], [150, 220], [250, 90], [360, 250], [470, 140], [560, 200], [660, 110], [760, 240], [870, 150], [980, 210], [1060, 100]];
-  let d = 'M0 0 H1080 V60 ';
-  for (let i = drips.length - 1; i >= 0; i--) {
-    const [x, h] = drips[i];
-    d += `L${x + 28} 60 C${x + 28} ${h - 20} ${x + 22} ${h} ${x} ${h} C${x - 22} ${h} ${x - 28} ${h - 20} ${x - 28} 60 `;
-  }
-  return d + 'L0 60 Z';
-})();
-const SHEET = 2000;
-/** y of the curtain's straight top edge: from far above to fully below over `dur`. */
-const curtainTop = (t: number, at: number, dur: number) => lerp(ease(clamp((t - at) / dur)), -SHEET - 280, 1940);
-
 export const Board: React.FC = () => {
   const t = useT();
   const cur = BOARD.find((b) => t >= b.in && t < b.out + 0.35);
   if (!cur) return null;
   const r = cur.r;
   const rk = RANKS.find((x) => x.r === r)!;
-  const ct = curtainTop(t, cur.in, 0.62);
+  const enter = tween(t, cur.in, 0.45, EASE_OUT);
   const exit = tween(t, cur.out, 0.32, EASE_IN);
   const flyAt = cur.fly;
   const landAt = flyAt + 0.5;
@@ -94,7 +79,7 @@ export const Board: React.FC = () => {
   const dim = top ? Math.min(tween(t, cur.in + 0.3, 0.4), 1 - tween(t, landAt + 0.1, 0.4)) : 0;
   return (
     <>
-      <AbsoluteFill style={{clipPath: `inset(0 0 ${Math.max(0, 1920 - ct)}px 0)`, translate: `0 ${-exit * 1920}px`}}>
+      <AbsoluteFill style={{translate: `0 ${(1 - enter) * 1920 - exit * 1920}px`, boxShadow: '0 -30px 60px rgba(0,0,0,0.25)'}}>
         <AbsoluteFill style={{background: `radial-gradient(120% 70% at 50% 20%, #FBF8F2 0%, ${CREAM} 60%, #E9E1D3 100%)`}} />
         <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
           <span style={{fontFamily: ANTON, fontSize: 112, lineHeight: 1, color: INK, letterSpacing: 1}}>TOP 10</span>
@@ -113,14 +98,6 @@ export const Board: React.FC = () => {
         ) : null}
         {top ? <Burst t={t} at={landAt} y={rowY(1) + ROW_H / 2} /> : null}
       </AbsoluteFill>
-      {ct < 1920 ? (
-        <div style={{position: 'absolute', left: 0, top: ct, width: 1080, height: SHEET + 280, translate: `0 ${-exit * 1920}px`}}>
-          <div style={{width: 1080, height: SHEET, background: `linear-gradient(180deg, #2A170E, ${COCOA})`}} />
-          <svg width={1080} height={280} viewBox="0 0 1080 280" style={{display: 'block', marginTop: -1}}>
-            <path d={DRIP_PATH} fill={COCOA} />
-          </svg>
-        </div>
-      ) : null}
     </>
   );
 };
@@ -175,7 +152,6 @@ export const Broll: React.FC = () => {
               </Sequence>
             </AbsoluteFill>
             <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.28) 100%)'}} />
-            {tr === 'wipe' && p < 1 ? <div style={{position: 'absolute', top: 0, bottom: 0, left: `${lerp(p, 0, 100)}%`, width: 10, background: '#FFFFFF', boxShadow: '0 0 30px rgba(255,255,255,0.9)'}} /> : null}
             {b.label ? <Label t={t} at={b.labelAt ?? b.start + 0.25} text={b.label} /> : null}
             {b.myth ? <MythCard t={t} /> : null}
           </AbsoluteFill>
@@ -190,7 +166,7 @@ const Label: React.FC<{t: number; at: number; text: string}> = ({t, at, text}) =
   if (t < at) return null;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 1330, display: 'flex', justifyContent: 'center'}}>
-      <div style={{padding: '16px 34px', borderRadius: 18, background: '#FFFFFF', boxShadow: '0 18px 40px -14px rgba(0,0,0,0.6)', scale: lerp(Math.min(1.06, k), 0.6, 1), opacity: Math.min(1, k * 3), rotate: '-1.5deg'}}>
+      <div style={{padding: '16px 34px', borderRadius: 18, background: '#FFFFFF', boxShadow: '0 18px 40px -14px rgba(0,0,0,0.6)', scale: lerp(Math.min(1.06, k), 0.6, 1), opacity: Math.min(1, k * 3)}}>
         <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 54, color: INK, letterSpacing: -1, whiteSpace: 'nowrap'}}>{text}</span>
       </div>
     </div>
@@ -232,9 +208,9 @@ const Cube: React.FC<{t: number; at: number; x: number; y: number}> = ({t, at, x
 
 export const SugarCubes: React.FC = () => {
   const t = useT();
-  if (t < CUBES.start - 0.01 || t > CUBES.end + 0.3) return null;
+  if (t < CUBES.start - 0.01 || t > CUBES.end + 0.5) return null;
   const p = tween(t, CUBES.start, 0.3, EASE_OUT);
-  const out = tween(t, CUBES.end - 0.05, 0.3, EASE_IN);
+  const out = 0;
   const k = popAt(t, CUBES.start + 0.12);
   const xs = [300, 420, 540, 660, 780];
   return (

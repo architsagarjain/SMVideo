@@ -9,11 +9,10 @@ RANKS = [(9.772, 0.42, [13.132]), (15.706, 0.42, [21.386]), (25.216, 0.42, [27.7
          (41.289, 0.42, [45.249]), (48.123, 0.42, [50.903]), (56.456, 0.42, [59.316]), (63.938, 0.42, [67.598]),
          (72.971, 0.42, [76.371]), (82.177, 1.25, [85.677, 88.317])]
 # B-roll cutaways: (start, transition sound, label time)
-CUTS = [(5.75, "pack:whoosh_fast", 5.95), (14.25, "pack:x_whip", 14.45), (18.9, "pack:whoosh_soft", 19.1), (31.65, "pack:whoosh_fast2", 31.85),
-        (36.75, "pack:whoosh_fast", 36.95), (43.1, "pack:x_whip", 43.3), (54.35, "pack:whoosh_soft", 54.9), (61.55, "pack:whoosh_fast2", 61.85),
-        (70.75, "pack:whoosh_fast", 70.95), (77.05, "pack:x_whip", 77.25)]
+CUTS = [(5.75, "pack:whoosh_fast", 5.95), (13.9, "pack:whoosh_soft", 14.43), (18.9, "pack:whoosh_fast", 19.1), (31.65, "pack:whoosh_soft", 31.85),
+        (54.35, "pack:whoosh_fast", 54.9), (61.55, "pack:whoosh_soft", 61.85), (70.75, "pack:whoosh_fast", 70.95)]
 # plain cut-backs to her (cutaways that don't run into a board)
-BACK = [7.1, 20.8, 33.6, 38.75, 45.0, 94.05]
+BACK = [7.6, 20.8, 94.05]
 
 
 def cues(cue, rng):
@@ -24,7 +23,7 @@ def cues(cue, rng):
         cue(at, "pack:y_bubble", -27)
     for i, (start, fly, pros) in enumerate(RANKS):
         one = i == len(RANKS) - 1
-        cue(start - 0.14, "pack:whoosh_deep", -22)          # drip curtain sweeps in
+        cue(start - 0.14, "pack:whoosh_fast2", -25)         # board slides up
         land = start + fly + 0.5
         cue(start + fly - 0.3, "pack:y_swoosh", -27)        # pack grows in
         cue(land, "pack:x_clickhit", -22)                   # pack lands in its slot
@@ -48,7 +47,6 @@ def cues(cue, rng):
     for j in range(5):
         cue(79.2 + 0.35 + j * 0.16 + 0.27, "pack:click", -24)
     cue(80.35, "pack:x_blip", -27)
-    cue(80.95, "pack:whoosh_fast", -27)
     # myth over the chocolate pour
     cue(90.17, "pack:whoosh_fast", -24)
     cue(90.75, "pack:y_bubble", -27)
