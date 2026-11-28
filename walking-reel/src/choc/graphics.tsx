@@ -119,4 +119,4 @@ export const CommentPill: React.FC = () => {
     </AbsoluteFill>
   );
 };
-export const HIDE = [INTRO, ...RANKS.map((r) => ({start: r.start, end: r.end})), MYTH, {start: CTA_AT - 0.3, end: 999}];
+export const HIDE = [INTRO, MYTH, {start: CTA_AT - 0.3, end: 999}];
