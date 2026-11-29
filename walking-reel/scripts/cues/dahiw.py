@@ -26,7 +26,9 @@ def cues(cue, rng):
         cue(25.04 + dt, "pack:tick", -25)        # 10 -> 100 -> 1000
     cue(25.8, "pack:x_boom", -24)
     cue(25.82, "pack:y_success", -27)
-    cue(29.0, "pack:whoosh_soft", -31)
+    cue(29.0, "pack:whoosh_soft", -29)
+    cue(30.14, "pack:x_blip", -28)              # "best way"
+    cue(31.2, "pack:hit", -27)                  # "DAHI?"
     cue(31.84, "pack:hit", -28)                  # punch-in on "comment"
     cue(31.98, "pack:x_blip", -29)
     cue(32.44, "pack:x_clickhit", -25)           # DAHI

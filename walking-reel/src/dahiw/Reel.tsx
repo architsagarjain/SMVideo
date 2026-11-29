@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {EASE_IN, EASE_OUT, lerp, tween} from '../theme';
+import {EASE_IN, EASE_OUT, SERIF, lerp, tween} from '../theme';
 import {ANTON, chunkAt} from '../series/kit2';
 import {GROT} from '../ads/extras';
 import captions from './captions.json';
@@ -46,11 +46,72 @@ const END = 33.77;
 const punchScale = (t: number) => PUNCH.find((x) => t >= x.at && t < x.end)?.s ?? 1;
 
 /** Her (graded, centred) with sharp punch-ins on key words. */
+const SUBJECT_FROM = 31.4;
 const Her: React.FC<{t: number}> = ({t}) => (
   <AbsoluteFill style={{scale: `${punchScale(t)}`, transformOrigin: '960px 440px'}}>
     <OffthreadVideo src={staticFile('dahiw/footage_graded.mp4')} muted style={{width: 1920, height: 1080}} />
+    {t >= CTA.word - 0.05 ? <BehindDahi t={t} /> : null}
+    {t >= SUBJECT_FROM ? (
+      <Sequence from={Math.round(SUBJECT_FROM * FPS)} layout="none">
+        <AbsoluteFill>
+          <OffthreadVideo src={staticFile('dahiw/subject_end_g.webm')} transparent muted style={{width: 1920, height: 1080}} />
+        </AbsoluteFill>
+      </Sequence>
+    ) : null}
   </AbsoluteFill>
 );
+
+/** E2: big black DAHI behind her head - letters rise one after another. */
+const BehindDahi: React.FC<{t: number}> = ({t}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top: 110, display: 'flex', justifyContent: 'center', gap: 24}}>
+    {'DAHI'.split('').map((ch, i) => {
+      const p = tween(t, CTA.word + i * 0.06, 0.4, EASE_OUT);
+      return (
+        <span key={i} style={{fontFamily: ANTON, fontSize: 620, lineHeight: 1, color: '#141414', opacity: Math.min(1, p * 2), translate: `0 ${lerp(p, 160, 0)}px`, display: 'inline-block'}}>
+          {ch}
+        </span>
+      );
+    })}
+  </div>
+);
+
+/** W2: "Wanna know the / best way to eat DAHI?" on her sides, white, mixed type, soft dark edges. */
+const WANNA = {start: 29.0, end: 31.8};
+const SideWords: React.FC<{t: number}> = ({t}) => {
+  if (t < WANNA.start || t > WANNA.end + 0.3) return null;
+  const e = Math.min(tween(t, WANNA.start, 0.4), 1 - tween(t, WANNA.end - 0.1, 0.35));
+  const dark = '0 4px 24px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)';
+  const w = (at: number) => {
+    const p = tween(t, at - 0.04, 0.3, EASE_OUT);
+    return {opacity: p * (1 - tween(t, WANNA.end - 0.1, 0.3)), translate: `0 ${lerp(p, 22, 0)}px`, filter: `blur(${(1 - p) * 6}px)`};
+  };
+  return (
+    <>
+      <AbsoluteFill style={{background: 'linear-gradient(90deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.5) 100%)', opacity: e}} />
+      <div style={{position: 'absolute', left: 80, top: 330, display: 'flex', flexDirection: 'column'}}>
+        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 104, lineHeight: 1, color: W, letterSpacing: -2, textShadow: dark, ...w(29.04)}}>Wanna</span>
+        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 104, lineHeight: 1, color: W, letterSpacing: -2, textShadow: dark, ...w(29.75)}}>know</span>
+        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 96, lineHeight: 1.05, color: W, textShadow: dark, ...w(29.93)}}>the</span>
+      </div>
+      <div style={{position: 'absolute', right: 80, top: 260, display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
+        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 110, lineHeight: 1, color: W, textShadow: dark, ...w(30.14)}}>best way</span>
+        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 64, lineHeight: 1.1, color: W, letterSpacing: -1, textShadow: dark, ...w(30.64)}}>to eat</span>
+        <span style={{fontFamily: ANTON, fontSize: 230, lineHeight: 0.92, color: W, textShadow: dark, ...w(31.2)}}>DAHI?</span>
+      </div>
+    </>
+  );
+};
+
+/** E2: small spaced "COMMENT" on top, in front of everything. */
+const CommentTop: React.FC<{t: number}> = ({t}) => {
+  if (t < CTA.label - 0.05) return null;
+  const a = tween(t, CTA.label, 0.3, EASE_OUT);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 36, display: 'flex', justifyContent: 'center', opacity: a, translate: `0 ${lerp(a, -10, 0)}px`}}>
+      <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 46, letterSpacing: 14, color: '#141414', textShadow: '0 0 30px rgba(255,255,255,0.9)'}}>COMMENT</span>
+    </div>
+  );
+};
 
 /** Cold open: the spoon dives into the dahi, then a whip-pan to her. */
 const ColdOpen: React.FC<{t: number}> = ({t}) => {
@@ -137,25 +198,9 @@ const FirstTitle: React.FC<{t: number}> = ({t}) =>
     </>
   ) : null;
 
-/** End: "Comment" + big "DAHI", same type as the scores. */
-const CtaA: React.FC<{t: number}> = ({t}) => {
-  if (t < CTA.label) return null;
-  const a = tween(t, CTA.label, 0.3, EASE_OUT);
-  const b = tween(t, CTA.word, 0.35, EASE_OUT);
-  return (
-    <>
-      <AbsoluteFill style={{background: 'linear-gradient(to top right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 45%)', opacity: a}} />
-      <div style={{position: 'absolute', left: 96, bottom: 150, display: 'flex', flexDirection: 'column'}}>
-        <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 30, color: 'rgba(255,255,255,0.9)', opacity: a}}>Comment</span>
-        <span style={{fontFamily: ANTON, fontSize: 200, lineHeight: 1, color: W, opacity: b, translate: `0 ${lerp(b, 20, 0)}px`}}>DAHI</span>
-      </div>
-    </>
-  );
-};
-
 type Wd = {text: string; start: number; end: number};
 const Caps: React.FC<{t: number}> = ({t}) => {
-  if (t < COLD.end + 0.15 || CUTS.some((c) => t >= c.start - 0.05 && t < c.end)) return null; // no subtitles over B-roll
+  if (t < COLD.end + 0.15 || t >= WANNA.start - 0.04 || CUTS.some((c) => t >= c.start - 0.05 && t < c.end)) return null; // no subtitles over B-roll or the ending
   const chunk = chunkAt(captions as Wd[][], t);
   if (!chunk) return null;
   const k = tween(t, chunk[0].start - 0.04, 0.12);
@@ -193,13 +238,14 @@ export const DahiWide: React.FC = () => {
       <Her t={t} />
       <FirstTitle t={t} />
       <ScoreA t={t} />
-      <CtaA t={t} />
+      <SideWords t={t} />
+      <CommentTop t={t} />
       <Broll t={t} />
       <ColdOpen t={t} />
       <Caps t={t} />
       <Flash t={t} at={25.04 + 0.75} />
       <Grain />
-      <AbsoluteFill style={{background: '#000', opacity: tween(t, END - 0.35, 0.35)}} />
+      <AbsoluteFill style={{background: '#000', opacity: tween(t, END - 0.17, 0.17)}} />
     </AbsoluteFill>
   );
 };
