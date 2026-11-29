@@ -20,29 +20,28 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x));
 // Rows fill from #10 upward; the top three stay "?" until revealed.
 // ---------------------------------------------------------------------------------------------
 const ROW_TOP = 372;
-const ROW_H = 128;
-const ROW_GAP = 10;
+const ROW_H = 126;
+const ROW_GAP = 12;
 const ROW_X = 50;
-const BADGE = 84;
-const THUMB = 108;
+const DOT = 94;
+const THUMB = 96;
 const rowY = (r: number) => ROW_TOP + (r - 1) * (ROW_H + ROW_GAP);
-const THUMB_X = ROW_X + 20 + BADGE + 18; // left of the thumbnail inside its row
-const MEDAL: Record<number, [string, string]> = {1: ['#F6CF5C', '#D6961A'], 2: ['#E4E4E4', '#AEB0B4'], 3: ['#E9AE7A', '#B06A36']};
-const badgeBg = (r: number) => (MEDAL[r] ? `linear-gradient(145deg, ${MEDAL[r][0]}, ${MEDAL[r][1]})` : `linear-gradient(145deg, #5A3A28, ${COCOA})`);
-const accentOf = (r: number) => (MEDAL[r] ? MEDAL[r][1] : COCOA);
+const CARD_X = ROW_X + DOT + 22;
+const THUMB_X = CARD_X + 20; // left of the thumbnail inside its row
+// green (#1) -> yellow -> red (#10)
+const RAMP = ['#2E9E5B', '#4FAE4E', '#7DBB42', '#A8C23A', '#D1C13A', '#E8B23A', '#EE9A3A', '#EC7F3B', '#E4623D', '#D9483F'];
+const col = (r: number) => RAMP[r - 1];
 
 /** The full pack on a cream tile (never cropped). */
-const Pack: React.FC<{img?: string; size: number; radius: number; pad?: number; style?: React.CSSProperties}> = ({img, size, radius, pad = 6, style}) => (
+const Pack: React.FC<{img?: string; size: number; radius: number; pad?: number; style?: React.CSSProperties}> = ({img, size, radius, pad = 5, style}) => (
   <div style={{width: size, height: size, borderRadius: radius, overflow: 'hidden', background: '#F3EEE6', flexShrink: 0, padding: pad, boxSizing: 'border-box', ...style}}>
     {img ? <Img src={staticFile(img)} style={{width: '100%', height: '100%', objectFit: 'contain'}} /> : null}
   </div>
 );
 
-const Badge: React.FC<{r: number; empty?: boolean; cur?: boolean}> = ({r, empty, cur}) => (
-  <div style={{width: BADGE, height: BADGE, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: empty ? (cur ? 'rgba(59,36,24,0.18)' : 'rgba(59,36,24,0.08)') : badgeBg(r), boxShadow: empty ? 'none' : 'inset 0 -4px 8px rgba(0,0,0,0.18), 0 6px 14px -6px rgba(0,0,0,0.45)'}}>
-    <span style={{fontFamily: ANTON, fontSize: 46, lineHeight: 1, color: empty ? 'rgba(59,36,24,0.35)' : r <= 3 ? '#2A1A10' : '#FFFFFF'}}>{r}</span>
-  </div>
+/** Faint green -> red spine behind the rank circles. */
+const Spine: React.FC = () => (
+  <div style={{position: 'absolute', left: ROW_X + DOT / 2 - 5, top: rowY(1) + ROW_H / 2, width: 10, height: rowY(10) - rowY(1), borderRadius: 5, background: `linear-gradient(180deg, ${RAMP[0]}, ${RAMP[4]}, ${RAMP[9]})`, opacity: 0.3}} />
 );
 
 const Row: React.FC<{r: number; t: number; cur: number; landAt: number}> = ({r, t, cur, landAt}) => {
@@ -50,42 +49,40 @@ const Row: React.FC<{r: number; t: number; cur: number; landAt: number}> = ({r, 
   const filled = r > cur || (r === cur && t >= landAt);
   const isCur = r === cur;
   const k = isCur ? popAt(t, landAt) : 1;
-  const accent = accentOf(r);
-  const base: React.CSSProperties = {position: 'absolute', left: ROW_X, right: ROW_X, top: rowY(r), height: ROW_H, borderRadius: 24, display: 'flex', alignItems: 'center', padding: '0 20px', gap: 18, boxSizing: 'border-box'};
-  if (!filled) {
-    return (
-      <div style={{...base, background: isCur ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.42)', boxShadow: isCur ? `0 0 0 3px ${accent}` : 'none'}}>
-        <Badge r={r} empty cur={isCur} />
-        <div style={{width: THUMB, height: THUMB, borderRadius: 16, background: 'rgba(59,36,24,0.06)'}} />
-        {r <= 3 ? (
-          <span style={{fontFamily: ANTON, fontSize: 60, color: 'rgba(59,36,24,0.22)'}}>?</span>
-        ) : (
-          <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
-            <div style={{width: 300, height: 20, borderRadius: 10, background: 'rgba(59,36,24,0.07)'}} />
-            <div style={{width: 180, height: 14, borderRadius: 7, background: 'rgba(59,36,24,0.05)'}} />
-          </div>
-        )}
-      </div>
-    );
-  }
+  const c = col(r);
   const pct = rk.pct ? parseInt(rk.pct, 10) : 0;
   const bar = isCur ? tween(t, landAt + 0.1, 0.6, EASE_OUT) : 1;
   return (
-    <div style={{...base, background: '#FFFFFF', boxShadow: isCur ? `0 0 0 4px ${accent}, 0 20px 36px -14px rgba(0,0,0,0.45)` : '0 10px 22px -14px rgba(0,0,0,0.35)', scale: isCur ? lerp(Math.min(1.04, k), 1.08, 1) : 1, overflow: 'hidden'}}>
-      {MEDAL[r] ? <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 8, background: badgeBg(r)}} /> : null}
-      <Badge r={r} />
-      <Pack img={rk.img} size={THUMB} radius={16} />
-      <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10}}>
-        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: rk.brand.length > 15 ? 40 : 46, lineHeight: 1, color: INK, letterSpacing: -0.6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{rk.brand}</span>
-        {pct ? (
-          <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
-            <div style={{width: 240, height: 10, borderRadius: 5, background: '#EFE8DD', overflow: 'hidden'}}>
-              <div style={{width: `${pct * bar}%`, height: '100%', borderRadius: 5, background: `linear-gradient(90deg, #7A4A2E, ${COCOA})`}} />
-            </div>
-            <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 24, color: '#6F6458'}}>{`${rk.pct} cacao`}</span>
-          </div>
-        ) : null}
+    <div style={{position: 'absolute', left: ROW_X, right: ROW_X, top: rowY(r), height: ROW_H, display: 'flex', alignItems: 'center', gap: 22}}>
+      <div style={{width: DOT, height: DOT, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: c, opacity: filled ? 1 : isCur ? 0.55 : 0.28, boxShadow: filled ? '0 8px 18px -8px rgba(0,0,0,0.45)' : 'none', scale: isCur && filled ? lerp(Math.min(1.08, k), 1.25, 1) : 1}}>
+        <span style={{fontFamily: ANTON, fontSize: 50, color: '#FFFFFF'}}>{r}</span>
       </div>
+      {filled ? (
+        <div style={{flex: 1, height: 116, borderRadius: 22, background: '#FFFFFF', boxShadow: isCur ? `0 0 0 4px ${c}, 0 16px 32px -14px rgba(0,0,0,0.38)` : '0 10px 24px -16px rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', gap: 20, padding: '0 20px', scale: isCur ? lerp(Math.min(1.03, k), 1.05, 1) : 1}}>
+          <Pack img={rk.img} size={THUMB} radius={14} />
+          <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6}}>
+            <span style={{fontFamily: GROT, fontWeight: 800, fontSize: rk.brand.length > 15 ? 40 : 44, lineHeight: 1, color: INK, letterSpacing: -0.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{rk.brand}</span>
+            {pct ? <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 24, color: '#7A6F63'}}>{`${rk.pct} cacao`}</span> : null}
+          </div>
+          {pct ? (
+            <div style={{width: 120, height: 10, borderRadius: 5, background: '#EFE8DD', overflow: 'hidden', flexShrink: 0}}>
+              <div style={{width: `${pct * bar}%`, height: '100%', borderRadius: 5, background: c}} />
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <div style={{flex: 1, height: 116, borderRadius: 22, background: isCur ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.45)', boxShadow: isCur ? `0 0 0 3px ${c}` : 'none', display: 'flex', alignItems: 'center', gap: 20, padding: '0 20px'}}>
+          <div style={{width: THUMB, height: THUMB, borderRadius: 14, background: 'rgba(59,36,24,0.05)'}} />
+          {r <= 3 ? (
+            <span style={{fontFamily: ANTON, fontSize: 56, color: 'rgba(59,36,24,0.2)'}}>?</span>
+          ) : (
+            <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+              <div style={{width: 280, height: 18, borderRadius: 9, background: 'rgba(59,36,24,0.07)'}} />
+              <div style={{width: 160, height: 12, borderRadius: 6, background: 'rgba(59,36,24,0.05)'}} />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -121,6 +118,7 @@ export const Board: React.FC = () => {
             <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 38, lineHeight: 1.05, color: COCOA, letterSpacing: -0.5}}>Dark chocolates<br />in India</span>
           </div>
         </div>
+        <Spine />
         {RANKS.map((x) => (
           <Row key={x.r} r={x.r} t={t} cur={r} landAt={landAt} />
         ))}
@@ -129,7 +127,7 @@ export const Board: React.FC = () => {
         ) : null}
         {t >= flyAt - 0.35 && t < landAt ? (
           <div style={{position: 'absolute', left: sx - size / 2, top: sy - size / 2, scale: f > 0 ? 1 : lerp(Math.min(1.05, grow), 0.4, 1), opacity: Math.min(1, grow * 3), filter: `drop-shadow(0 ${lerp(f, 40, 8)}px ${lerp(f, 60, 14)}px rgba(0,0,0,0.45))`}}>
-            <Pack img={rk.img} size={size} radius={lerp(f, 36, 16)} pad={lerp(f, 24, 6)} />
+            <Pack img={rk.img} size={size} radius={lerp(f, 36, 14)} pad={lerp(f, 24, 5)} />
           </div>
         ) : null}
         {top ? <Burst t={t} at={landAt} y={rowY(1) + ROW_H / 2} /> : null}

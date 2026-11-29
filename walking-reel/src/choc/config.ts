@@ -61,7 +61,7 @@ export const choc: AdConfig = {
   tm: TM_CHOC,
   cfg: adConfig('choc', TM_CHOC, captions, moves, [{start: 97.6, end: 999}]),
   mix: true,
-  capY: 1260,
+  capY: 1440,
   behindLine: 760,
   behind: [{start: 98.6, end: 999, lines: [{text: 'CACAO', at: 98.811, size: 230, color: '#3B2418'}]}],
   pills: [],
