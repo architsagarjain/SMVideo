@@ -24,7 +24,7 @@ const PUNCH = [
   {at: 25.04, end: 26.4, s: 1.1},
   {at: 31.84, end: 99, s: 1.06},
 ];
-type Cut = {src: string; start: number; end: number; n: string; title: string};
+type Cut = {src: string; start: number; end: number; n: string; title: string; zoom?: number};
 const CUTS: Cut[] = [
   {src: 'd2', start: 6.433, end: 8.59, n: '02', title: 'Dahi + Bhuna Jeera'},
   {src: 'd3', start: 10.533, end: 12.41, n: '03', title: 'Dahi + 1 Banana'},
@@ -58,7 +58,7 @@ const ColdOpen: React.FC<{t: number}> = ({t}) => {
   const w = tween(t, COLD.end - 0.12, 0.3, EASE_IN);
   return (
     <AbsoluteFill style={{translate: `${-w * 1920}px 0`, filter: `blur(${Math.sin(Math.min(1, w) * Math.PI) * 28}px)`}}>
-      <OffthreadVideo src={staticFile('dahiw/broll/d0.mp4')} startFrom={Math.round(COLD.from * FPS)} muted style={{width: 1920, height: 1080, scale: '1.04'}} />
+      <OffthreadVideo src={staticFile('dahiw/broll/d0.mp4')} startFrom={Math.round(COLD.from * FPS)} muted style={{width: 1920, height: 1080, scale: '1.2', transformOrigin: '30% 30%'}} />
     </AbsoluteFill>
   );
 };
@@ -90,7 +90,7 @@ const Broll: React.FC<{t: number}> = ({t}) => (
         <AbsoluteFill key={c.src} style={{opacity: Math.min(1, p * 3) * (1 - out), filter: `blur(${(1 - p) * 12 + out * 10}px)`}}>
           <AbsoluteFill style={{scale: `${lerp(p, 1.12, 1) * lerp(clamp((t - c.start) / (c.end - c.start)), 1.0, 1.04)}`}}>
             <Sequence from={Math.round(c.start * FPS)} layout="none">
-              <OffthreadVideo src={staticFile(`dahiw/broll/${c.src}.mp4`)} muted style={{width: 1920, height: 1080, filter: 'contrast(1.05) saturate(1.05)'}} />
+              <OffthreadVideo src={staticFile(`dahiw/broll/${c.src}.mp4`)} muted style={{width: 1920, height: 1080, filter: 'contrast(1.05) saturate(1.05)', scale: '1.2', transformOrigin: '30% 30%'}} /> {/* pushes the bottom-right (Flow watermark) corner out of frame */}
             </Sequence>
           </AbsoluteFill>
           <AbsoluteFill style={{background: 'linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 40%)'}} />
@@ -155,6 +155,7 @@ const CtaA: React.FC<{t: number}> = ({t}) => {
 
 type Wd = {text: string; start: number; end: number};
 const Caps: React.FC<{t: number}> = ({t}) => {
+  if (t < COLD.end + 0.15 || CUTS.some((c) => t >= c.start - 0.05 && t < c.end)) return null; // no subtitles over B-roll
   const chunk = chunkAt(captions as Wd[][], t);
   if (!chunk) return null;
   const k = tween(t, chunk[0].start - 0.04, 0.12);
@@ -164,6 +165,10 @@ const Caps: React.FC<{t: number}> = ({t}) => {
     </div>
   );
 };
+
+/** Soft warm flash when the score jumps to 1000. */
+const Flash: React.FC<{t: number; at: number}> = ({t, at}) =>
+  t >= at - 0.02 && t < at + 0.4 ? <AbsoluteFill style={{background: '#FFF4E0', mixBlendMode: 'screen', opacity: 0.38 * (1 - tween(t, at, 0.35, EASE_OUT))}} /> : null;
 
 /** Light film grain so her footage and the clips sit together. */
 const Grain: React.FC = () => {
@@ -192,6 +197,7 @@ export const DahiWide: React.FC = () => {
       <Broll t={t} />
       <ColdOpen t={t} />
       <Caps t={t} />
+      <Flash t={t} at={25.04 + 0.75} />
       <Grain />
       <AbsoluteFill style={{background: '#000', opacity: tween(t, END - 0.35, 0.35)}} />
     </AbsoluteFill>
