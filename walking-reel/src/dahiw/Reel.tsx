@@ -1,258 +1,166 @@
 import React from 'react';
-import {AbsoluteFill, OffthreadVideo, Sequence, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
-import {loadFont} from '@remotion/fonts';
+import {AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {EASE_IN, EASE_OUT, lerp, tween} from '../theme';
-import {ANTON, chunkAt, popAt} from '../series/kit2';
+import {ANTON, chunkAt} from '../series/kit2';
 import {GROT} from '../ads/extras';
 import captions from './captions.json';
 import timemap from './timemap.json';
 
 /**
- * Dahi video, 16:9 (1920x1080), ~34 s, no music. Her full landscape frame (she stands right of centre);
- * the dahi B-roll plays inside one calm card on the left (over the posters) instead of cutting full screen,
- * so the edit doesn't keep jumping between shots. Only the cold open is full-screen B-roll.
- * Black text on the light wall / white card; hand-drawn marker scores; real kitchen sound from the clips.
+ * Dahi video, 16:9 (1920x1080), ~34 s, no music.
+ * Her footage is graded and reframed so she sits centred (footage_graded.mp4, built per take).
+ * Each dahi: the B-roll cuts in full screen with a quiet title while she names it, then back to her
+ * for the score (style A: big white number bottom-left with a small label). Hard cuts with a short
+ * zoom-blur in and a soft blur out; punch-ins on key words; clean sentence-case subtitles.
  */
 export const DAHIW_FRAMES = (timemap as {frames: number}).frames;
 const FPS = 30;
-const INK = '#141414';
-const GREY = '#7A746B';
-const MARKER = '#D63A2F';
-const MARK = 'Permanent Marker';
-const h = delayRender('marker font');
-loadFont({family: MARK, url: staticFile('fonts/PermanentMarker-Regular.ttf')}).then(() => continueRender(h)).catch(() => continueRender(h));
-
+const W = '#FFFFFF';
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const GRADE = 'contrast(1.04) saturate(1.06) sepia(0.05) brightness(1.01)';
 
-// ------------------------------------------------------------------------------------------------
-// Timing (source seconds = output seconds)
-// ------------------------------------------------------------------------------------------------
-const COLD = {end: 1.7, from: 1.0}; // D0 full screen, playing from 1.0 s of the clip
+const COLD = {end: 1.7, from: 1.0};
 const PUNCH = [
-  {at: 3.02, end: 4.07, s: 1.12},
-  {at: 25.04, end: 26.2, s: 1.14},
-  {at: 31.84, end: 99, s: 1.08},
+  {at: 3.02, end: 4.07, s: 1.07},
+  {at: 25.04, end: 26.4, s: 1.1},
+  {at: 31.84, end: 99, s: 1.06},
 ];
-const PANEL = {in: 4.07, out: 29.0};
-type Item = {n: string; name: string; src: string; start: number; end: number; rate?: number; num: string; den: string; scoreAt: number; over?: {num: string; at: number}; tags: {text: string; at: number}[]};
-const ITEMS: Item[] = [
-  {n: '01', name: 'Plain dahi', src: 'd1', start: 4.07, end: 6.433, num: '5', den: '10', scoreAt: 5.09, tags: []},
-  {n: '02', name: 'Dahi + bhuna jeera', src: 'd2', start: 6.433, end: 10.533, num: '10', den: '10', scoreAt: 8.59, tags: [{text: 'gut health', at: 9.81}]},
-  {n: '03', name: 'Dahi + 1 banana', src: 'd3', start: 10.533, end: 15.533, num: '10', den: '10', scoreAt: 12.41, tags: [{text: 'weight gain', at: 13.53}, {text: 'muscle recovery', at: 14.53}]},
-  {n: '04', name: 'Dahi + 1 tsp roasted flaxseed', src: 'd4', start: 15.533, end: 20.901, num: '10', den: '10', scoreAt: 19.49, tags: [{text: 'menopause', at: 20.27}]},
-  {n: '05', name: 'Dahi + soaked methi seeds', src: 'd5', start: 20.901, end: 29.0, rate: 0.97, num: '10', den: '10', scoreAt: 25.04, over: {num: '1000', at: 25.3}, tags: [{text: 'weight loss', at: 25.94}, {text: 'blood sugar', at: 26.88}, {text: 'diabetes', at: 28.3}]},
+type Cut = {src: string; start: number; end: number; n: string; title: string};
+const CUTS: Cut[] = [
+  {src: 'd2', start: 6.433, end: 8.59, n: '02', title: 'Dahi + Bhuna Jeera'},
+  {src: 'd3', start: 10.533, end: 12.41, n: '03', title: 'Dahi + 1 Banana'},
+  {src: 'd4', start: 15.533, end: 18.6, n: '04', title: 'Dahi + Roasted Flaxseed'},
+  {src: 'd5', start: 20.901, end: 23.9, n: '05', title: 'Dahi + Soaked Methi Seeds'},
 ];
-const HOOK = [{w: 'the', at: 2.7}, {w: 'wrong', at: 3.02}, {w: 'way?', at: 3.34}];
-const CTA = {comment: 31.98, dahi: 32.44, send: 32.99};
-const SUBJECT_FROM = 31.4;
-const CAP_HIDE = [{a: 2.65, b: 4.07}, {a: 31.8, b: 99}];
+type Score = {label: string; at: number; until: number; num: number; to?: number};
+const SCORES: Score[] = [
+  {label: 'Plain Dahi', at: 5.09, until: 6.433, num: 5},
+  {label: 'Bhuna Jeera', at: 8.59, until: 10.533, num: 10},
+  {label: 'Banana', at: 12.41, until: 15.533, num: 10},
+  {label: 'Roasted Flaxseed', at: 19.49, until: 20.901, num: 10},
+  {label: 'Soaked Methi Seeds', at: 25.04, until: 29.0, num: 10, to: 1000},
+];
+const FIRST_TITLE = {at: 4.07, until: 5.0, n: '01', title: 'Plain Dahi'};
+const CTA = {label: 31.98, word: 32.44};
+const END = 33.77;
 
-// ------------------------------------------------------------------------------------------------
-const punchScale = (t: number) => {
-  const p = PUNCH.find((x) => t >= x.at && t < x.end);
-  return p ? p.s : 1;
-};
+const punchScale = (t: number) => PUNCH.find((x) => t >= x.at && t < x.end)?.s ?? 1;
 
-/** Her footage (+ the end "DAHI" behind her head), with sharp punch-ins on key words. */
-const Her: React.FC<{t: number}> = ({t}) => {
-  const s = punchScale(t);
-  const origin = '1080px 380px'; // her face
-  return (
-    <AbsoluteFill style={{scale: `${s}`, transformOrigin: origin, filter: GRADE}}>
-      <OffthreadVideo src={staticFile('dahiw/footage_1080.mp4')} muted style={{width: 1920, height: 1080}} />
-      {t >= CTA.dahi - 0.05 ? <BehindDahi t={t} /> : null}
-      {t >= SUBJECT_FROM ? (
-        <Sequence from={Math.round(SUBJECT_FROM * FPS)} layout="none">
-          <AbsoluteFill>
-            <OffthreadVideo src={staticFile('dahiw/subject_end.webm')} transparent muted style={{width: 1920, height: 1080}} />
-          </AbsoluteFill>
-        </Sequence>
-      ) : null}
-    </AbsoluteFill>
-  );
-};
-
-/** "DAHI" rises from behind her shoulders, letter by letter. */
-const BehindDahi: React.FC<{t: number}> = ({t}) => {
-  const LINE = 470; // letters are clipped below this line so they rise out from behind her
-  return (
-    <AbsoluteFill style={{clipPath: `inset(0 0 ${1080 - LINE}px 0)`}}>
-      <div style={{position: 'absolute', left: 1300, top: LINE - 280, display: 'flex', gap: 12}}>
-        {'DAHI'.split('').map((ch, i) => {
-          const p = popAt(t, CTA.dahi + i * 0.05);
-          return (
-            <span key={i} style={{fontFamily: ANTON, fontSize: 280, lineHeight: 1, color: INK, display: 'inline-block', translate: `0 ${lerp(Math.min(1.04, p), 300, 0)}px`}}>
-              {ch}
-            </span>
-          );
-        })}
-      </div>
-    </AbsoluteFill>
-  );
-};
+/** Her (graded, centred) with sharp punch-ins on key words. */
+const Her: React.FC<{t: number}> = ({t}) => (
+  <AbsoluteFill style={{scale: `${punchScale(t)}`, transformOrigin: '960px 440px'}}>
+    <OffthreadVideo src={staticFile('dahiw/footage_graded.mp4')} muted style={{width: 1920, height: 1080}} />
+  </AbsoluteFill>
+);
 
 /** Cold open: the spoon dives into the dahi, then a whip-pan to her. */
 const ColdOpen: React.FC<{t: number}> = ({t}) => {
   if (t > COLD.end + 0.3) return null;
-  const w = tween(t, COLD.end - 0.12, 0.3, EASE_IN); // whip out to the left
+  const w = tween(t, COLD.end - 0.12, 0.3, EASE_IN);
   return (
-    <AbsoluteFill style={{translate: `${-w * 1920}px 0`, filter: `blur(${Math.sin(Math.min(1, w) * Math.PI) * 28}px) ${GRADE}`}}>
+    <AbsoluteFill style={{translate: `${-w * 1920}px 0`, filter: `blur(${Math.sin(Math.min(1, w) * Math.PI) * 28}px)`}}>
       <OffthreadVideo src={staticFile('dahiw/broll/d0.mp4')} startFrom={Math.round(COLD.from * FPS)} muted style={{width: 1920, height: 1080, scale: '1.04'}} />
     </AbsoluteFill>
   );
 };
 
-/** "the wrong way?" on the plain wall to her right. */
-const HookText: React.FC<{t: number}> = ({t}) => {
-  if (t < HOOK[0].at || t > PANEL.in + 0.25) return null;
-  const out = tween(t, PANEL.in - 0.15, 0.25, EASE_IN);
+/** Quiet editorial title, bottom-left: "02 / 05" + name. */
+const Title: React.FC<{t: number; at: number; until: number; n: string; title: string}> = ({t, at, until, n, title}) => {
+  if (t < at + 0.15 || t > until) return null;
+  const k = tween(t, at + 0.15, 0.4, EASE_OUT);
+  const o = 1 - tween(t, until - 0.2, 0.2, EASE_IN);
   return (
-    <div style={{position: 'absolute', left: 1400, top: 280, width: 500, display: 'flex', flexDirection: 'column', gap: 0, opacity: 1 - out}}>
-      {HOOK.map((x) => {
-        const p = tween(t, x.at, 0.22, EASE_OUT);
-        const big = x.w !== 'the';
-        return (
-          <span key={x.w} style={{fontFamily: GROT, fontWeight: 800, fontSize: big ? 128 : 62, lineHeight: big ? 0.98 : 1.1, letterSpacing: big ? -3 : 0, color: x.w === 'wrong' ? MARKER : INK, opacity: p, translate: `0 ${lerp(p, 16, 0)}px`}}>
-            {x.w}
-          </span>
-        );
-      })}
+    <div style={{position: 'absolute', left: 96, bottom: 150, display: 'flex', flexDirection: 'column', gap: 10, opacity: k * o}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 14, translate: `${lerp(k, -12, 0)}px 0`}}>
+        <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 26, letterSpacing: 6, color: 'rgba(255,255,255,0.85)'}}>{`${n} / 05`}</span>
+        <div style={{width: lerp(k, 0, 60), height: 2, background: 'rgba(255,255,255,0.6)'}} />
+      </div>
+      <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 76, lineHeight: 1, color: W, letterSpacing: -1.5, textShadow: '0 2px 14px rgba(0,0,0,0.35)', translate: `0 ${lerp(k, 14, 0)}px`}}>{title}</span>
     </div>
   );
 };
 
-// ------------------------------------------------------------------------------------------------
-// The card: B-roll on top, title, hand-drawn score, benefits.
-// ------------------------------------------------------------------------------------------------
-const CARD = {x: 64, y: 110, w: 700};
-const VID_W = CARD.w - 40;
-const VID_H = Math.round((VID_W * 9) / 16);
+/** Full-screen B-roll: zoom-blur in on the cut, soft blur out back to her. */
+const Broll: React.FC<{t: number}> = ({t}) => (
+  <>
+    {CUTS.map((c) => {
+      if (t < c.start - 0.01 || t > c.end + 0.01) return null;
+      const p = tween(t, c.start, 0.3, EASE_OUT);
+      const out = tween(t, c.end - 0.18, 0.18, EASE_IN);
+      return (
+        <AbsoluteFill key={c.src} style={{opacity: Math.min(1, p * 3) * (1 - out), filter: `blur(${(1 - p) * 12 + out * 10}px)`}}>
+          <AbsoluteFill style={{scale: `${lerp(p, 1.12, 1) * lerp(clamp((t - c.start) / (c.end - c.start)), 1.0, 1.04)}`}}>
+            <Sequence from={Math.round(c.start * FPS)} layout="none">
+              <OffthreadVideo src={staticFile(`dahiw/broll/${c.src}.mp4`)} muted style={{width: 1920, height: 1080, filter: 'contrast(1.05) saturate(1.05)'}} />
+            </Sequence>
+          </AbsoluteFill>
+          <AbsoluteFill style={{background: 'linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 40%)'}} />
+          <Title t={t} at={c.start} until={c.end} n={c.n} title={c.title} />
+        </AbsoluteFill>
+      );
+    })}
+  </>
+);
 
-const Circle: React.FC<{t: number; at: number; w: number; hgt: number}> = ({t, at, w, hgt}) => {
-  const p = clamp((t - at) / 0.45);
-  if (p <= 0) return null;
-  const len = 1000;
-  // hand-drawn loop: an ellipse that over-runs its start a little
-  const d = `M ${w * 0.08} ${hgt * 0.62} C ${w * 0.02} ${hgt * 0.1}, ${w * 0.82} ${-hgt * 0.06}, ${w * 0.97} ${hgt * 0.38} C ${w * 1.06} ${hgt * 0.78}, ${w * 0.4} ${hgt * 1.06}, ${w * 0.1} ${hgt * 0.8} C ${w * 0.0} ${hgt * 0.7}, ${w * 0.1} ${hgt * 0.2}, ${w * 0.32} ${hgt * 0.1}`;
-  return (
-    <svg width={w} height={hgt} viewBox={`0 0 ${w} ${hgt}`} style={{position: 'absolute', left: -w * 0.08, top: -hgt * 0.12, overflow: 'visible'}}>
-      <path d={d} fill="none" stroke={MARKER} strokeWidth={6} strokeLinecap="round" pathLength={len} strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
-    </svg>
-  );
-};
-
-const Strike: React.FC<{t: number; at: number; w: number}> = ({t, at, w}) => {
-  const p = clamp((t - at) / 0.18);
-  if (p <= 0) return null;
-  return (
-    <svg width={w} height={30} viewBox={`0 0 ${w} 30`} style={{position: 'absolute', left: -6, top: 54, overflow: 'visible'}}>
-      <path d={`M 0 22 L ${w} 6`} stroke={MARKER} strokeWidth={8} strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - p)} />
-    </svg>
-  );
-};
-
-const Score: React.FC<{t: number; it: Item}> = ({t, it}) => {
-  if (t < it.scoreAt) return null;
-  const k = tween(t, it.scoreAt, 0.18, EASE_OUT);
-  const over = it.over && t >= it.over.at;
-  const ok = it.over ? popAt(t, it.over.at) : 0;
-  return (
-    <div style={{position: 'relative', display: 'flex', alignItems: 'baseline', gap: 6, opacity: k, minWidth: 300}}>
-      <div style={{position: 'relative'}}>
-        <span style={{fontFamily: MARK, fontSize: 132, lineHeight: 1, color: INK}}>{it.num}</span>
-        {it.over ? <Strike t={t} at={it.over.at - 0.12} w={it.num.length * 78} /> : null}
-        {over ? (
-          <span style={{position: 'absolute', left: -10, top: -96, fontFamily: MARK, fontSize: 104, lineHeight: 1, color: MARKER, rotate: '-6deg', scale: lerp(Math.min(1.08, ok), 1.8, 1), opacity: Math.min(1, ok * 3), whiteSpace: 'nowrap'}}>{it.over!.num}</span>
-        ) : null}
-      </div>
-      <span style={{fontFamily: MARK, fontSize: 66, color: GREY}}>{`/${it.den}`}</span>
-      {!it.over ? <Circle t={t} at={it.scoreAt + 0.08} w={it.num.length > 1 ? 300 : 236} hgt={160} /> : null}
-    </div>
-  );
-};
-
-const Card: React.FC<{t: number}> = ({t}) => {
-  if (t < PANEL.in - 0.01 || t > PANEL.out + 0.5) return null;
-  const inK = tween(t, PANEL.in, 0.5, EASE_OUT);
-  const outK = tween(t, PANEL.out, 0.45, EASE_IN);
-  const x = lerp(inK, -CARD.w - 120, 0) - outK * (CARD.w + 160);
-  const it = [...ITEMS].reverse().find((i) => t >= i.start) ?? ITEMS[0];
-  return (
-    <div style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, translate: `${x}px 0`, filter: `blur(${(1 - inK + outK) * 6}px)`}}>
-      <div style={{background: 'rgba(255,255,255,0.96)', borderRadius: 28, boxShadow: '0 30px 60px -24px rgba(0,0,0,0.45)', padding: 20}}>
-        {/* B-roll: the next clip pushes in from the right over the last one */}
-        <div style={{position: 'relative', width: VID_W, height: VID_H, borderRadius: 18, overflow: 'hidden', background: '#DDD6CB'}}>
-          {ITEMS.map((i, idx) => {
-            if (t < i.start - 0.01 || t > i.end + 0.5) return null;
-            const p = idx === 0 ? 1 : tween(t, i.start, 0.45, EASE_OUT);
-            return (
-              <div key={i.n} style={{position: 'absolute', inset: 0, translate: `${lerp(p, VID_W, 0)}px 0`, boxShadow: '-20px 0 30px rgba(0,0,0,0.25)'}}>
-                <Sequence from={Math.round(i.start * FPS)} layout="none">
-                  <OffthreadVideo src={staticFile(`dahiw/broll/${i.src}.mp4`)} muted playbackRate={i.rate ?? 1} style={{width: VID_W, height: VID_H, objectFit: 'cover', scale: '1.06', transformOrigin: '30% 30%', filter: GRADE}} />
-                </Sequence>
-              </div>
-            );
-          })}
-        </div>
-        <Body t={t} it={it} />
-      </div>
-    </div>
-  );
-};
-
-const Body: React.FC<{t: number; it: Item}> = ({t, it}) => {
-  const k = tween(t, it.start + 0.1, 0.35, EASE_OUT);
-  return (
-    <div style={{padding: '18px 10px 4px', minHeight: 250}}>
-      <div style={{display: 'flex', alignItems: 'baseline', gap: 16, opacity: k, translate: `0 ${lerp(k, 12, 0)}px`}}>
-        <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 30, color: GREY, letterSpacing: 1}}>{it.n}</span>
-        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: it.name.length > 24 ? 40 : 46, color: INK, letterSpacing: -0.8, lineHeight: 1.1}}>{it.name}</span>
-      </div>
-      <div style={{display: 'flex', alignItems: 'center', gap: 34, marginTop: it.over ? 100 : 26, paddingLeft: 20}}>
-        <Score t={t} it={it} />
-        <div style={{display: 'flex', flexDirection: 'column', gap: 6}}>
-          {it.tags.map((g) => {
-            const p = tween(t, g.at, 0.3, EASE_OUT);
-            return t >= g.at ? (
-              <span key={g.text} style={{fontFamily: GROT, fontWeight: 700, fontSize: 36, color: INK, opacity: p, translate: `${lerp(p, 14, 0)}px 0`}}>
-                <span style={{color: MARKER}}>→ </span>
-                {g.text}
-              </span>
-            ) : null;
-          })}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/** End line on the plain wall: "comment" ... "I'll send it to you". */
-const CtaText: React.FC<{t: number}> = ({t}) => {
-  if (t < CTA.comment - 0.05) return null;
-  const a = tween(t, CTA.comment, 0.25, EASE_OUT);
-  const b = tween(t, CTA.send, 0.3, EASE_OUT);
+/** Score, style A: big white number bottom-left with a small label; "1000" counts up from 10. */
+const ScoreA: React.FC<{t: number}> = ({t}) => {
+  const s = SCORES.find((x) => t >= x.at && t < x.until);
+  if (!s) return null;
+  const k = tween(t, s.at, 0.35, EASE_OUT);
+  const o = 1 - tween(t, s.until - 0.2, 0.2, EASE_IN);
+  let num = s.num;
+  if (s.to) {
+    const steps = [10, 100, 1000];
+    const i = Math.min(2, Math.floor(clamp((t - s.at - 0.25) / 0.5) * 3));
+    num = t < s.at + 0.25 ? 10 : steps[i];
+  }
+  const big = s.to && num === s.to;
   return (
     <>
-      <div style={{position: 'absolute', left: 1306, top: 96, fontFamily: GROT, fontWeight: 800, fontSize: 64, color: INK, opacity: a, translate: `0 ${lerp(a, 14, 0)}px`}}>comment</div>
-      <div style={{position: 'absolute', left: 1306, top: 500, width: 560, fontFamily: GROT, fontWeight: 700, fontSize: 40, color: INK, lineHeight: 1.2, opacity: b, translate: `0 ${lerp(b, 14, 0)}px`}}>
-        and I&apos;ll send you the<br />best way to eat it <span style={{color: MARKER}}>→</span>
+      <AbsoluteFill style={{background: 'linear-gradient(to top right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 45%)', opacity: k * o}} />
+      <div style={{position: 'absolute', left: 96, bottom: 150, display: 'flex', flexDirection: 'column', opacity: k * o, translate: `0 ${lerp(k, 18, 0)}px`}}>
+        <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 28, letterSpacing: 1, color: 'rgba(255,255,255,0.9)'}}>{s.label}</span>
+        <div style={{display: 'flex', alignItems: 'baseline', gap: 8}}>
+          <span style={{fontFamily: ANTON, fontSize: 200, lineHeight: 1, color: W, scale: big ? `${lerp(tween(t, s.at + 0.75, 0.25, EASE_OUT), 1.12, 1)}` : '1', transformOrigin: 'left bottom'}}>{num}</span>
+          <span style={{fontFamily: ANTON, fontSize: 80, color: 'rgba(255,255,255,0.65)'}}>/10</span>
+        </div>
       </div>
     </>
   );
 };
 
-type W = {text: string; start: number; end: number};
+/** Plain Dahi has no cutaway: its title sits on her shot before the score. */
+const FirstTitle: React.FC<{t: number}> = ({t}) =>
+  t >= FIRST_TITLE.at && t < FIRST_TITLE.until ? (
+    <>
+      <AbsoluteFill style={{background: 'linear-gradient(to top right, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 45%)', opacity: tween(t, FIRST_TITLE.at, 0.3)}} />
+      <Title t={t} at={FIRST_TITLE.at - 0.15} until={FIRST_TITLE.until} n={FIRST_TITLE.n} title={FIRST_TITLE.title} />
+    </>
+  ) : null;
+
+/** End: "Comment" + big "DAHI", same type as the scores. */
+const CtaA: React.FC<{t: number}> = ({t}) => {
+  if (t < CTA.label) return null;
+  const a = tween(t, CTA.label, 0.3, EASE_OUT);
+  const b = tween(t, CTA.word, 0.35, EASE_OUT);
+  return (
+    <>
+      <AbsoluteFill style={{background: 'linear-gradient(to top right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 45%)', opacity: a}} />
+      <div style={{position: 'absolute', left: 96, bottom: 150, display: 'flex', flexDirection: 'column'}}>
+        <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 30, color: 'rgba(255,255,255,0.9)', opacity: a}}>Comment</span>
+        <span style={{fontFamily: ANTON, fontSize: 200, lineHeight: 1, color: W, opacity: b, translate: `0 ${lerp(b, 20, 0)}px`}}>DAHI</span>
+      </div>
+    </>
+  );
+};
+
+type Wd = {text: string; start: number; end: number};
 const Caps: React.FC<{t: number}> = ({t}) => {
-  if (CAP_HIDE.some((x) => t >= x.a && t < x.b) || t < 0.05) return null;
-  const chunk = chunkAt(captions as W[][], t);
+  const chunk = chunkAt(captions as Wd[][], t);
   if (!chunk) return null;
   const k = tween(t, chunk[0].start - 0.04, 0.12);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 952, display: 'flex', justifyContent: 'center', opacity: k}}>
-      <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 50, color: '#FFFFFF', letterSpacing: -0.5, textShadow: '0 2px 4px rgba(0,0,0,0.55), 0 4px 22px rgba(0,0,0,0.5)'}}>
-        {chunk.map((w) => w.text.replace(/"/g, '')).join(' ')}
-      </span>
+    <div style={{position: 'absolute', left: 0, right: 0, bottom: 64, display: 'flex', justifyContent: 'center', opacity: k}}>
+      <span style={{fontFamily: GROT, fontWeight: 600, fontSize: 46, color: W, textShadow: '0 2px 10px rgba(0,0,0,0.65)'}}>{chunk.map((w) => w.text).join(' ')}</span>
     </div>
   );
 };
@@ -261,7 +169,7 @@ const Caps: React.FC<{t: number}> = ({t}) => {
 const Grain: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{opacity: 0.07, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
+    <AbsoluteFill style={{opacity: 0.06, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
       <svg width={1920} height={1080}>
         <filter id="g">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={f % 30} />
@@ -273,32 +181,19 @@ const Grain: React.FC = () => {
   );
 };
 
-/** Soft warm light leak (screen blend) at the panel exit and the end. */
-const Leak: React.FC<{t: number; at: number; i: number}> = ({t, at, i}) => {
-  if (t < at - 0.05 || t > at + 1.2) return null;
-  const o = Math.min(tween(t, at - 0.05, 0.25), 1 - tween(t, at + 0.6, 0.6));
-  return (
-    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.35 * o}}>
-      <Sequence from={Math.round((at - 0.05) * FPS)} layout="none">
-        <OffthreadVideo src={staticFile(`ads/leak_${i}.mp4`)} muted style={{width: 1920, height: 1080, objectFit: 'cover'}} />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
-
 export const DahiWide: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       <Her t={t} />
-      <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0) 74%, rgba(0,0,0,0.32) 100%)'}} />
-      <HookText t={t} />
-      <Card t={t} />
-      <CtaText t={t} />
-      <Caps t={t} />
+      <FirstTitle t={t} />
+      <ScoreA t={t} />
+      <CtaA t={t} />
+      <Broll t={t} />
       <ColdOpen t={t} />
-      <Leak t={t} at={PANEL.out} i={1} />
+      <Caps t={t} />
       <Grain />
+      <AbsoluteFill style={{background: '#000', opacity: tween(t, END - 0.35, 0.35)}} />
     </AbsoluteFill>
   );
 };
