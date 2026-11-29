@@ -40,16 +40,16 @@ export type BrollCut = {start: number; end: number; src: string; label?: string;
 /** Full-screen chocolate B-roll (Pexels) on the key lines. Ends that butt against a board are chained by the curtain. */
 export const BROLL: BrollCut[] = [
   {start: 0.0, end: 2.45, src: 'hook', tr: 'none'},
-  {start: 5.75, end: 7.6, src: 'beans', label: 'Cacao %', labelAt: 5.95, tr: 'zoom'},
-  {start: 13.9, end: 15.586, src: 'sugar', label: 'A lot of sugar', labelAt: 14.43, tr: 'slide'},
-  {start: 18.9, end: 20.8, src: 'truffle', label: 'Rich & premium', labelAt: 19.1, tr: 'zoom'},
-  {start: 31.65, end: 34.762, src: 'mix', label: 'Cacao % varies', labelAt: 31.85, tr: 'iris'},
-  {start: 54.35, end: 56.336, src: 'milk', label: 'Dairy-free', labelAt: 54.9, tr: 'slide'},
-  {start: 61.55, end: 63.818, src: 'bar', label: 'Rich dark cacao taste', labelAt: 61.85, tr: 'zoom'},
-  {start: 70.75, end: 72.851, src: 'pod', label: 'Exciting cacao options', labelAt: 70.95, tr: 'iris'},
-  {start: 90.211, end: 94.05, src: 'pipe', tr: 'zoom', myth: true},
+  {start: 5.75, end: 7.6, src: 'beans', tr: 'zoom'},
+  {start: 13.9, end: 15.586, src: 'sugar', tr: 'slide'},
+  {start: 18.9, end: 20.8, src: 'truffle', tr: 'zoom'},
+  {start: 31.65, end: 34.762, src: 'mix', tr: 'iris'},
+  {start: 54.35, end: 56.336, src: 'milk', tr: 'slide'},
+  {start: 61.55, end: 63.818, src: 'bar', tr: 'zoom'},
+  {start: 70.75, end: 72.851, src: 'pod', tr: 'iris'},
 ];
-export const CUBES = {start: 79.2, end: 82.057}; // runs straight into the #1 board
+export const CUBES = {start: 79.2, end: 82.057}; // '21 g sugar' on the wall above her; the #1 board slides over it
+export const MYTH_BARS = {start: 90.211, end: 94.05, kcalAt: 92.45};
 
 export const INTRO = {start: 0.0, end: 9.7, crit: [{text: 'Cacao %', at: 5.88}, {text: 'Sugar', at: 7.18}, {text: 'Ingredients', at: 7.88}, {text: 'Value for Money', at: 9.0}]};
 export const MYTH = {start: 90.211, end: 94.1, at: 90.911};

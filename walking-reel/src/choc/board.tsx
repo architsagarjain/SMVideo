@@ -4,7 +4,7 @@ import {useT} from '../explainer/kit';
 import {EASE_IN, EASE_OUT, SERIF, lerp, tween} from '../theme';
 import {ANTON, popAt} from '../series/kit2';
 import {GROT} from '../ads/extras';
-import {BOARD, BROLL, CUBES, RANKS, boardEnd} from './config';
+import {BOARD, BROLL, CUBES, MYTH_BARS, RANKS, boardEnd} from './config';
 
 const INK = '#141414';
 const COCOA = '#3B2418';
@@ -240,26 +240,68 @@ const Cube: React.FC<{t: number; at: number; x: number; y: number}> = ({t, at, x
   );
 };
 
+/** S3: "21 g sugar per 100 g" on the wall above her, with The Whole Truth pack. */
 export const SugarCubes: React.FC = () => {
   const t = useT();
   if (t < CUBES.start - 0.01 || t > CUBES.end + 0.5) return null;
-  const p = tween(t, CUBES.start, 0.3, EASE_OUT);
-  const out = 0;
-  const k = popAt(t, CUBES.start + 0.12);
-  const xs = [300, 420, 540, 660, 780];
+  const pk = tween(t, CUBES.start, 0.45, EASE_OUT);
+  const nk = popAt(t, CUBES.start + 0.15);
+  const sk = tween(t, CUBES.start + 0.45, 0.35, EASE_OUT);
+  const glow = '0 0 36px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.85)';
+  const pack = RANKS.find((r) => r.r === 2)!.img;
   return (
-    <AbsoluteFill style={{clipPath: `circle(${lerp(p, 0, 120)}% at 50% 50%)`, translate: `${-out * 1080}px 0`}}>
-      <AbsoluteFill style={{background: `radial-gradient(120% 70% at 50% 30%, #FBF8F2 0%, ${CREAM} 60%, #E9E1D3 100%)`}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 470, display: 'flex', flexDirection: 'column', alignItems: 'center', scale: lerp(Math.min(1.05, k), 0.7, 1), opacity: Math.min(1, k * 3)}}>
-        <span style={{fontFamily: ANTON, fontSize: 240, lineHeight: 1, color: INK}}>21 g</span>
-        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 66, color: COCOA}}>sugar per 100 g</span>
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 90, top: 250, display: 'flex', alignItems: 'center', gap: 30}}>
+        {pack ? (
+          <Img src={staticFile(pack)} style={{width: 300, height: 300, objectFit: 'contain', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.3))', opacity: pk, translate: `${lerp(pk, -60, 0)}px 0`, rotate: `${lerp(pk, -8, 0)}deg`}} />
+        ) : null}
+        <div style={{display: 'flex', flexDirection: 'column'}}>
+          <span style={{fontFamily: ANTON, fontSize: 250, lineHeight: 0.9, color: INK, textShadow: glow, scale: lerp(Math.min(1.05, nk), 0.7, 1), opacity: Math.min(1, nk * 3), transformOrigin: 'left center'}}>21 g</span>
+          <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 70, color: INK, textShadow: glow, opacity: sk, translate: `0 ${lerp(sk, 12, 0)}px`}}>sugar per 100 g</span>
+        </div>
       </div>
-      <div style={{position: 'absolute', left: 190, right: 190, top: 1225, height: 46, borderRadius: 23, background: 'linear-gradient(180deg, #4A2E20, #2A170E)', boxShadow: '0 20px 30px -14px rgba(0,0,0,0.5)', opacity: tween(t, CUBES.start + 0.2, 0.25)}} />
-      {xs.map((x, i) => (
-        <Cube key={i} t={t} at={CUBES.start + 0.35 + i * 0.16} x={x} y={1240} />
-      ))}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1320, display: 'flex', justifyContent: 'center', opacity: tween(t, CUBES.start + 1.15, 0.3)}}>
-        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 50, color: INK}}>≈ 5 sugar cubes</span>
+    </AbsoluteFill>
+  );
+};
+
+/** M2: "Higher cacao % ≠ fewer calories" - 70% vs 85% bars with kcal per 100 g (USDA FoodData Central). */
+const MiniSq: React.FC = () => (
+  <div style={{width: 74, height: 74, borderRadius: 6, background: 'linear-gradient(145deg, #6B4430, #3A2216)', boxShadow: 'inset -4px -5px 8px rgba(0,0,0,0.45), inset 3px 3px 5px rgba(255,255,255,0.18)'}} />
+);
+export const MythBars: React.FC = () => {
+  const t = useT();
+  const M = MYTH_BARS;
+  if (t < M.start - 0.01 || t > M.end + 0.4) return null;
+  const enter = tween(t, M.start, 0.45, EASE_OUT);
+  const exit = tween(t, M.end - 0.05, 0.35, EASE_IN);
+  const h = tween(t, M.start + 0.3, 0.35, EASE_OUT);
+  const ne = popAt(t, M.kcalAt);
+  return (
+    <AbsoluteFill style={{background: '#F6F1EA', translate: `0 ${(1 - enter) * 1920 - exit * 1920}px`, boxShadow: '0 -30px 60px rgba(0,0,0,0.25)'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: h, translate: `0 ${lerp(h, 16, 0)}px`}}>
+        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 84, color: INK, letterSpacing: -2}}>Higher cacao %</span>
+        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 92, color: COCOA}}>
+          <span style={{color: RED, fontStyle: 'normal', fontFamily: GROT, fontWeight: 800, display: 'inline-block', scale: lerp(Math.min(1.1, ne), 1.8, 1), opacity: t >= M.kcalAt ? 1 : 0}}>≠ </span>fewer calories
+        </span>
+      </div>
+      {[{p: '70%', k: 580}, {p: '85%', k: 600}].map((x, i) => {
+        const b = tween(t, M.start + 0.5 + i * 0.25, 0.5, EASE_OUT);
+        const c = tween(t, M.start + 1.0 + i * 0.25, 0.8, EASE_OUT);
+        return (
+          <div key={x.p} style={{position: 'absolute', left: i === 0 ? 120 : 600, top: 560, width: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26, opacity: b, translate: `0 ${lerp(b, 60, 0)}px`}}>
+            <span style={{fontFamily: ANTON, fontSize: 110, color: INK}}>{x.p}</span>
+            <div style={{padding: 14, borderRadius: 16, background: '#2A170E', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, boxShadow: '0 30px 50px -24px rgba(0,0,0,0.55)'}}>
+              {Array.from({length: 15}).map((_, j) => (
+                <MiniSq key={j} />
+              ))}
+            </div>
+            <span style={{fontFamily: ANTON, fontSize: 96, color: RED, lineHeight: 1}}>{`≈ ${Math.round(x.k * c)}`}</span>
+            <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 34, color: '#6F6458'}}>kcal per 100 g</span>
+          </div>
+        );
+      })}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1600, display: 'flex', justifyContent: 'center', opacity: h}}>
+        <span style={{fontFamily: GROT, fontWeight: 600, fontSize: 28, color: '#8A7F72'}}>Source: USDA FoodData Central</span>
       </div>
     </AbsoluteFill>
   );

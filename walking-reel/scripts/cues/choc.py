@@ -39,18 +39,19 @@ def cues(cue, rng):
             cue(p, "pack:x_blip", -29)
     for start, snd, lab in CUTS:
         cue(start - 0.04, snd, -24)
-        cue(lab, "pack:y_bubble", -28)
     for b in BACK:
         cue(b - 0.12, "pack:whoosh_soft", -29)
-    # 21 g sugar: card irises in, five cubes clink down
-    cue(79.2, "pack:x_reverse", -27)
-    for j in range(5):
-        cue(79.2 + 0.35 + j * 0.16 + 0.27, "pack:click", -24)
-    cue(80.35, "pack:x_blip", -27)
-    # myth over the chocolate pour
-    cue(90.17, "pack:whoosh_fast", -24)
-    cue(90.75, "pack:y_bubble", -27)
+    # 21 g sugar: pack slides in, number pops on the wall above her
+    cue(79.18, "pack:whoosh_soft", -27)
+    cue(79.35, "pack:x_clickhit", -24)
+    cue(79.66, "pack:x_blip", -28)
+    # myth: 70% vs 85% card slides up, kcal count up, the ≠ lands
+    cue(90.17, "pack:whoosh_fast2", -25)
+    cue(90.71, "pack:y_swoosh", -29)
+    cue(91.21, "pack:tick", -27)
+    cue(91.46, "pack:tick", -27)
     cue(92.45, "pack:x_clickhit", -23)
+    cue(94.0, "pack:whoosh_fast2", -27)
     # CTA
     cue(98.331, "pack:x_whip", -25)
     for j in range(5):
