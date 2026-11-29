@@ -8,6 +8,7 @@ import {DahiReel} from './dahi/Reel';
 import {DahiWide, DAHIW_FRAMES} from './dahiw/Reel';
 import {BoardMock} from './choc/boardMock';
 import {DahiMock} from './dahiw/Mock';
+import {DahiMock2} from './dahiw/Mock2';
 import {ChocReel} from './choc/Reel';
 import {LpReel, LP_FRAMES} from './lp/Reel';
 import {CHOC_FRAMES} from './choc/config';
@@ -72,6 +73,7 @@ export const Root: React.FC = () => {
     <Composition id="DarkChocolate" component={ChocReel} durationInFrames={CHOC_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="BoardMock" component={BoardMock} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{v: 'A'}} />
     <Composition id="DahiMock" component={DahiMock} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{v: 'a'}} />
+    <Composition id="DahiMock2" component={DahiMock2} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{v: 'w1'}} />
     <Composition id="DahiWide" component={DahiWide} durationInFrames={DAHIW_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="DahiReel" component={DahiReel} durationInFrames={DAHI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="SkinnyFat" component={D4Reel} durationInFrames={D4_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
