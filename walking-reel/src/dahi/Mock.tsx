@@ -93,5 +93,50 @@ const S3: React.FC = () => (
   </AbsoluteFill>
 );
 
+/** T1: Instagram-story text - black on white rounded highlight, two lines. */
+const T1: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahi/mock/score.png" />
+    <div style={{position: 'absolute', right: 50, top: 560, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0}}>
+      <span style={{background: W, borderRadius: 14, padding: '2px 22px', fontFamily: GROT, fontWeight: 800, fontSize: 96, lineHeight: 1.1, color: INK}}>10/10</span>
+      <span style={{background: W, borderRadius: 12, padding: '2px 18px', marginTop: -6, fontFamily: GROT, fontWeight: 700, fontSize: 44, lineHeight: 1.25, color: INK}}>for gut health</span>
+    </div>
+  </AbsoluteFill>
+);
+
+/** T2: CapCut-style - yellow bold text with a thick black outline, slightly tilted, on the seam. */
+const T2: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahi/mock/score.png" />
+    <div style={{position: 'absolute', right: 40, top: 560, display: 'flex', justifyContent: 'flex-end', rotate: '-4deg'}}>
+      <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 150, lineHeight: 1, color: '#FFE14D', WebkitTextStroke: '10px #111', paintOrder: 'stroke fill', textShadow: '0 8px 0 #111'}}>10/10</span>
+    </div>
+  </AbsoluteFill>
+);
+
+/** T3: subtitle with the score highlighted (TikTok-style word highlight), in her half. */
+const T3: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahi/mock/score.png" />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1480, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 16}}>
+      <span style={{background: '#FFE14D', borderRadius: 12, padding: '0 16px', fontFamily: GROT, fontWeight: 800, fontSize: 84, color: INK}}>10 on 10</span>
+      <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 70, color: W, WebkitTextStroke: '6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill'}}>for gut health</span>
+    </div>
+  </AbsoluteFill>
+);
+
+/** T4: Instagram slider-sticker look - white card, track filled all the way, 10/10. */
+const T4: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahi/mock/score.png" />
+    <div style={{position: 'absolute', left: 190, right: 190, top: 440, background: W, borderRadius: 30, padding: '26px 34px 34px', boxShadow: '0 16px 40px -12px rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column', gap: 22, rotate: '-2deg'}}>
+      <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 44, color: INK, textAlign: 'center'}}>Bhuna jeera dahi</span>
+      <div style={{position: 'relative', height: 18, borderRadius: 9, background: 'linear-gradient(90deg, #F7B733, #FC4A1A)'}}>
+        <div style={{position: 'absolute', right: -26, top: -26, width: 70, height: 70, borderRadius: '50%', background: W, boxShadow: '0 4px 12px rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: GROT, fontWeight: 800, fontSize: 26, color: INK}}>10</div>
+      </div>
+    </div>
+  </AbsoluteFill>
+);
+
 export const Dahi916Mock: React.FC<{v: string}> = ({v}) =>
-  v === 'h1' ? <H1 /> : v === 'h2' ? <H2 /> : v === 'h3' ? <H3 /> : v === 's1' ? <S1 /> : v === 's2' ? <S2 /> : <S3 />;
+  v === 'h1' ? <H1 /> : v === 'h2' ? <H2 /> : v === 'h3' ? <H3 /> : v === 's1' ? <S1 /> : v === 's2' ? <S2 /> : v === 't1' ? <T1 /> : v === 't2' ? <T2 /> : v === 't3' ? <T3 /> : v === 't4' ? <T4 /> : <S3 />;
