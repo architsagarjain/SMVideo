@@ -127,7 +127,7 @@ export const Cta: React.FC = () => {
   if (t < CTA_AT) return null;
   const s = tween(t, CTA_AT, 0.3, EASE_OUT);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', justifyContent: 'center', opacity: s, translate: `0 ${lerp(s, -10, 0)}px`}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 326, display: 'flex', justifyContent: 'center', opacity: s, translate: `0 ${lerp(s, -10, 0)}px`}}>
       <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 52, letterSpacing: 16, color: INK, textShadow: '0 0 30px rgba(255,255,255,0.9)'}}>COMMENT</span>
     </div>
   );
