@@ -289,8 +289,8 @@ export const MythBars: React.FC = () => {
           const b = tween(t, M.start + 0.5 + i * 0.25, 0.5, EASE_OUT);
           const c = tween(t, M.start + 1.0 + i * 0.25, 0.8, EASE_OUT);
           return (
-            <div key={x.p} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, opacity: b, translate: `0 ${lerp(b, 60, 0)}px`}}>
-              <span style={{fontFamily: ANTON, fontSize: 110, lineHeight: 1, color: INK}}>{x.p}</span>
+            <div key={x.p} style={{width: 290, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, opacity: b, translate: `0 ${lerp(b, 60, 0)}px`}}>
+              <span style={{width: 290, textAlign: 'center', fontFamily: ANTON, fontSize: 84, lineHeight: 1, color: INK}}>{x.p}</span>
               <Img src={staticFile(i === 0 ? 'choc/bar_70.png' : 'choc/bar_85.png')} style={{width: 290, height: 430, objectFit: 'contain', filter: 'drop-shadow(0 22px 26px rgba(0,0,0,0.35))'}} />
               <span style={{fontFamily: ANTON, fontSize: 96, color: RED, lineHeight: 1}}>{`≈ ${Math.round(x.k * c)}`}</span>
               <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 34, color: '#6F6458'}}>kcal per 100 g</span>
