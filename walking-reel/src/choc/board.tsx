@@ -277,33 +277,26 @@ export const MythBars: React.FC = () => {
   const enter = tween(t, M.start, 0.45, EASE_OUT);
   const exit = tween(t, M.end - 0.05, 0.35, EASE_IN);
   const h = tween(t, M.start + 0.3, 0.35, EASE_OUT);
-  const ne = popAt(t, M.kcalAt);
+  const ne = tween(t, M.kcalAt - 0.1, 0.35, EASE_OUT); // "does not mean fewer calories"
   return (
-    <AbsoluteFill style={{background: '#F6F1EA', translate: `0 ${(1 - enter) * 1920 - exit * 1920}px`, boxShadow: '0 -30px 60px rgba(0,0,0,0.25)'}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: h, translate: `0 ${lerp(h, 16, 0)}px`}}>
-        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 84, color: INK, letterSpacing: -2}}>Higher cacao %</span>
-        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 92, color: COCOA}}>
-          <span style={{color: RED, fontStyle: 'normal', fontFamily: GROT, fontWeight: 800, display: 'inline-block', scale: lerp(Math.min(1.1, ne), 1.8, 1), opacity: t >= M.kcalAt ? 1 : 0}}>≠ </span>fewer calories
-        </span>
+    <AbsoluteFill style={{background: '#F6F1EA', translate: `0 ${(1 - enter) * 1920 - exit * 1920}px`, boxShadow: '0 -30px 60px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 70}}>
+      <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 92, color: INK, letterSpacing: -2, opacity: h, translate: `0 ${lerp(h, 16, 0)}px`}}>Higher cacao %</span>
+        <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 84, color: COCOA, opacity: ne, translate: `0 ${lerp(ne, 16, 0)}px`}}>does not mean fewer calories</span>
       </div>
-      {[{p: '70%', k: 580}, {p: '85%', k: 600}].map((x, i) => {
-        const b = tween(t, M.start + 0.5 + i * 0.25, 0.5, EASE_OUT);
-        const c = tween(t, M.start + 1.0 + i * 0.25, 0.8, EASE_OUT);
-        return (
-          <div key={x.p} style={{position: 'absolute', left: i === 0 ? 120 : 600, top: 560, width: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26, opacity: b, translate: `0 ${lerp(b, 60, 0)}px`}}>
-            <span style={{fontFamily: ANTON, fontSize: 110, color: INK}}>{x.p}</span>
-            <div style={{padding: 14, borderRadius: 16, background: '#2A170E', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, boxShadow: '0 30px 50px -24px rgba(0,0,0,0.55)'}}>
-              {Array.from({length: 15}).map((_, j) => (
-                <MiniSq key={j} />
-              ))}
+      <div style={{display: 'flex', gap: 110}}>
+        {[{p: '70%', k: 580}, {p: '85%', k: 600}].map((x, i) => {
+          const b = tween(t, M.start + 0.5 + i * 0.25, 0.5, EASE_OUT);
+          const c = tween(t, M.start + 1.0 + i * 0.25, 0.8, EASE_OUT);
+          return (
+            <div key={x.p} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, opacity: b, translate: `0 ${lerp(b, 60, 0)}px`}}>
+              <span style={{fontFamily: ANTON, fontSize: 110, lineHeight: 1, color: INK}}>{x.p}</span>
+              <Img src={staticFile(i === 0 ? 'choc/bar_70.png' : 'choc/bar_85.png')} style={{width: 290, height: 430, objectFit: 'contain', filter: 'drop-shadow(0 22px 26px rgba(0,0,0,0.35))'}} />
+              <span style={{fontFamily: ANTON, fontSize: 96, color: RED, lineHeight: 1}}>{`≈ ${Math.round(x.k * c)}`}</span>
+              <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 34, color: '#6F6458'}}>kcal per 100 g</span>
             </div>
-            <span style={{fontFamily: ANTON, fontSize: 96, color: RED, lineHeight: 1}}>{`≈ ${Math.round(x.k * c)}`}</span>
-            <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 34, color: '#6F6458'}}>kcal per 100 g</span>
-          </div>
-        );
-      })}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1600, display: 'flex', justifyContent: 'center', opacity: h}}>
-        <span style={{fontFamily: GROT, fontWeight: 600, fontSize: 28, color: '#8A7F72'}}>Source: USDA FoodData Central</span>
+          );
+        })}
       </div>
     </AbsoluteFill>
   );
