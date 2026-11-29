@@ -115,5 +115,53 @@ const C3: React.FC = () => (
   </AbsoluteFill>
 );
 
+/** E-options: small "comment" on top, big bold DAHI behind her. */
+const Top: React.FC<{color: string; serif?: boolean; shadow?: string}> = ({color, serif, shadow}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top: 28, display: 'flex', justifyContent: 'center'}}>
+    <span style={serif ? {fontFamily: SERIF, fontStyle: 'italic', fontSize: 72, color, textShadow: shadow} : {fontFamily: GROT, fontWeight: 700, fontSize: 44, letterSpacing: 14, color, textShadow: shadow}}>{serif ? 'comment' : 'COMMENT'}</span>
+  </div>
+);
+const Big: React.FC<{top: number; size: number; style: React.CSSProperties}> = ({top, size, style}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center'}}>
+    <span style={{fontFamily: ANTON, fontSize: size, lineHeight: 1, letterSpacing: 24, ...style}}>DAHI</span>
+  </div>
+);
+const edges = 'linear-gradient(90deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.5) 100%)';
+const E1: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahiw/mock/end.png" />
+    <AbsoluteFill style={{background: edges}} />
+    <Big top={110} size={620} style={{color: W, textShadow: '0 10px 40px rgba(0,0,0,0.35)'}} />
+    <Cut />
+    <Top color={W} serif shadow={dark} />
+  </AbsoluteFill>
+);
+const E2: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahiw/mock/end.png" />
+    <Big top={110} size={620} style={{color: INK}} />
+    <Cut />
+    <Top color={INK} shadow={glow} />
+  </AbsoluteFill>
+);
+const E3: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahiw/mock/end.png" />
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.0) 40%, rgba(0,0,0,0.35) 100%)'}} />
+    <Big top={300} size={760} style={{color: W, textShadow: '0 14px 50px rgba(0,0,0,0.45)'}} />
+    <Cut />
+    <Top color={INK} serif shadow={glow} />
+  </AbsoluteFill>
+);
+const E4: React.FC = () => (
+  <AbsoluteFill>
+    <Bg src="dahiw/mock/end.png" />
+    <AbsoluteFill style={{background: edges}} />
+    <Big top={110} size={620} style={{color: 'transparent', WebkitTextStroke: `12px ${W}`, textShadow: '0 8px 30px rgba(0,0,0,0.3)'}} />
+    <Cut />
+    <Top color={W} shadow={dark} />
+  </AbsoluteFill>
+);
+
 export const DahiMock2: React.FC<{v: string}> = ({v}) =>
-  v === 'w1' ? <W1 /> : v === 'w2' ? <W2 /> : v === 'w3' ? <W3 /> : v === 'c1' ? <C1 /> : v === 'c2' ? <C2 /> : <C3 />;
+  v === 'w1' ? <W1 /> : v === 'w2' ? <W2 /> : v === 'w3' ? <W3 /> : v === 'c1' ? <C1 /> : v === 'c2' ? <C2 /> : v === 'e1' ? <E1 /> : v === 'e2' ? <E2 /> : v === 'e3' ? <E3 /> : v === 'e4' ? <E4 /> : <C3 />;

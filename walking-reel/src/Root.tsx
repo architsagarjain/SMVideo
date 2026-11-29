@@ -7,6 +7,7 @@ import {D4Reel} from './d4/Reel';
 import {DahiReel} from './dahi/Reel';
 import {DahiWide, DAHIW_FRAMES} from './dahiw/Reel';
 import {BoardMock} from './choc/boardMock';
+import {ChocMock} from './choc/chocMock';
 import {DahiMock} from './dahiw/Mock';
 import {DahiMock2} from './dahiw/Mock2';
 import {ChocReel} from './choc/Reel';
@@ -71,6 +72,7 @@ export const Root: React.FC = () => {
     <Composition id="LeakClip" component={LeakClip} durationInFrames={34} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{seed: 0}} />
     <Composition id="LandingPage" component={LpReel} durationInFrames={LP_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="DarkChocolate" component={ChocReel} durationInFrames={CHOC_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="ChocMock" component={ChocMock} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{v: 's1'}} />
     <Composition id="BoardMock" component={BoardMock} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{v: 'A'}} />
     <Composition id="DahiMock" component={DahiMock} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{v: 'a'}} />
     <Composition id="DahiMock2" component={DahiMock2} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{v: 'w1'}} />
