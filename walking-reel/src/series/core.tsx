@@ -279,12 +279,12 @@ const Shaker: React.FC<{hits: number[]; children: React.ReactNode}> = ({hits, ch
   return <AbsoluteFill style={{translate: `${dx}px ${dy}px`, scale: 1 + amp / 400}}>{children}</AbsoluteFill>;
 };
 
-export const Base: React.FC<{cfg?: ReelConfig; children: React.ReactNode}> = ({cfg, children}) => {
+export const Base: React.FC<{cfg?: ReelConfig; children: React.ReactNode; transparent?: boolean}> = ({cfg, children, transparent}) => {
   const tm = cfg?.tm;
   const map = React.useMemo(() => (tm ? (t: number) => srcAt(tm, t) : null), [tm]);
   return (
     <TimeMapContext.Provider value={map}>
-      <AbsoluteFill style={{backgroundColor: X.stage}}>
+      <AbsoluteFill style={{backgroundColor: transparent ? 'transparent' : X.stage}}>
         <Shaker hits={cfg?.shakes ?? []}>{children}</Shaker>
       </AbsoluteFill>
     </TimeMapContext.Provider>

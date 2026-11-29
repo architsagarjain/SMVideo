@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, staticFile} from 'remotion';
+import {AbsoluteFill, Img, getInputProps, staticFile} from 'remotion';
 import {Base, Footage, GradeOverlay, ReelConfig, Subject, Win, inWin} from '../series/core';
 import {TimeMap} from '../series/timemap';
 import {Dolly} from '../minimal/fx';
@@ -334,24 +334,36 @@ export const graphicWins = (a: AdConfig): Win[] => [
 
 export const AdReel: React.FC<{a: AdConfig}> = ({a}) => {
   const {cfg} = a;
+  // HDR export: render graphics as transparent layers (her HDR footage is composited outside Remotion).
+  // layer 'behind' = words that sit behind her; layer 'front' = everything else, without her footage.
+  const layer = (getInputProps() as {layer?: string}).layer;
+  const behinds = (Array.isArray(a.behind) ? a.behind : a.behind ? [a.behind] : []).map((b, i) => <BehindView key={i} b={b} line={a.behindLine} />);
+  if (layer === 'behind') {
+    return (
+      <Base cfg={cfg} transparent>
+        <ShiftWrap s={a.shift}>{behinds}</ShiftWrap>
+      </Base>
+    );
+  }
+  const fg = layer !== 'front';
   const scene = (
     <>
       <ShiftWrap s={a.shift}>
       <ZoomBlur w={a.zoom}>
-        {a.dolly ? (
-          <Dolly win={a.dolly}>
+        {fg ? (
+          a.dolly ? (
+            <Dolly win={a.dolly}>
+              <Footage cfg={cfg} />
+            </Dolly>
+          ) : (
             <Footage cfg={cfg} />
-          </Dolly>
-        ) : (
-          <Footage cfg={cfg} />
-        )}
-        <GradeOverlay cfg={cfg} />
-        {(Array.isArray(a.behind) ? a.behind : a.behind ? [a.behind] : []).map((b, i) => (
-          <BehindView key={i} b={b} line={a.behindLine} />
-        ))}
+          )
+        ) : null}
+        {fg ? <GradeOverlay cfg={cfg} /> : null}
+        {fg ? behinds : null}
         {a.cta ? <CtaBehind c={a.cta} /> : null}
         {a.under}
-        <Subject cfg={cfg} />
+        {fg ? <Subject cfg={cfg} /> : null}
       </ZoomBlur>
       </ShiftWrap>
       {a.pills.map((g, i) => (
@@ -381,5 +393,5 @@ export const AdReel: React.FC<{a: AdConfig}> = ({a}) => {
       {a.testimonial ? <LeakFlash tm={a.tm} at={a.testimonial.at} seed={53} outOffset={a.testimonial.gap} /> : null}
     </>
   );
-  return <Base cfg={cfg}>{scene}</Base>;
+  return <Base cfg={cfg} transparent={!fg}>{scene}</Base>;
 };
