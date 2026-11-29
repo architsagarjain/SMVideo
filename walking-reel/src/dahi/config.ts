@@ -19,20 +19,20 @@ export const RATINGS: Rating[] = [
   {n: 5, img: 'dahi/dahi_5.png', vid: 'dahiw/broll/d5.mp4', start: 20.901, end: 29.0, name: 'Dahi + Soaked Methi Seeds', score: '1000/10', scoreAt: 25.041, good: true, tags: [{text: 'Weight Loss', at: 25.941}, {text: 'Blood Sugar', at: 26.881}, {text: 'Diabetes', at: 28.301}]},
 ];
 export const SPLIT = {start: 4.067, end: 29.0, panel: 760, dy: 150};
-export const HOOK = {start: 2.3, end: 4.0, at: 3.02};
+export const HOOK = {start: 1.85, end: 4.0, at: 3.02, lead: 1.88, way: 3.34};
 export const CTA_AT = 31.835;
 
 const moves = [punch(0.0, 2.6, 1.03), punch(3.02, 4.05, 1.05), punch(29.035, 31.7, 1.03)];
 
 export const dahi: AdConfig = {
   tm: TM_DAHI,
-  cfg: adConfig('dahi', TM_DAHI, captions, moves, [{start: 31.4, end: 999}]),
+  cfg: {...adConfig('dahi', TM_DAHI, captions, moves, [{start: 31.4, end: 999}]), grade: {}}, // original colours, no filter
   behindLine: 830,
-  behind: [{start: CTA_AT + 0.3, end: 999, lines: [{text: 'DAHI', at: CTA_AT + 0.6, size: 330, color: '#3DBE57'}]}],
+  behind: [{start: CTA_AT + 0.3, end: 999, lines: [{text: 'DAHI', at: CTA_AT + 0.6, size: 400, color: '#141414'}]}],
   mix: true,
   capY: 1480,
   shift: {start: SPLIT.start, end: SPLIT.end, dy: SPLIT.dy},
   pills: [],
   cuts: [],
-  leaks: [4.067, 29.0],
+  leaks: [],
 };
