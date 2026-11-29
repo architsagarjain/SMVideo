@@ -151,7 +151,7 @@ const Broll: React.FC<{t: number}> = ({t}) => (
         <AbsoluteFill key={c.src} style={{opacity: Math.min(1, p * 3) * (1 - out), filter: `blur(${(1 - p) * 12 + out * 10}px)`}}>
           <AbsoluteFill style={{scale: `${lerp(p, 1.12, 1) * lerp(clamp((t - c.start) / (c.end - c.start)), 1.0, 1.04)}`}}>
             <Sequence from={Math.round(c.start * FPS)} layout="none">
-              <OffthreadVideo src={staticFile(`dahiw/broll/${c.src}.mp4`)} muted style={{width: 1920, height: 1080, filter: 'contrast(1.05) saturate(1.05)', scale: '1.2', transformOrigin: '30% 30%'}} /> {/* pushes the bottom-right (Flow watermark) corner out of frame */}
+              <OffthreadVideo src={staticFile(`dahiw/broll/${c.src}.mp4`)} muted style={{width: 1920, height: 1080, scale: '1.2', transformOrigin: '30% 30%'}} /> {/* pushes the bottom-right (Flow watermark) corner out of frame */}
             </Sequence>
           </AbsoluteFill>
           <AbsoluteFill style={{background: 'linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 40%)'}} />
@@ -244,7 +244,6 @@ export const DahiWide: React.FC = () => {
       <ColdOpen t={t} />
       <Caps t={t} />
       <Flash t={t} at={25.04 + 0.75} />
-      <Grain />
       <AbsoluteFill style={{background: '#000', opacity: tween(t, END - 0.17, 0.17)}} />
     </AbsoluteFill>
   );
