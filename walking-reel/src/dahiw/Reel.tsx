@@ -120,7 +120,7 @@ const ScoreA: React.FC<{t: number}> = ({t}) => {
       <div style={{position: 'absolute', left: 96, bottom: 150, display: 'flex', flexDirection: 'column', opacity: k * o, translate: `0 ${lerp(k, 18, 0)}px`}}>
         <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 28, letterSpacing: 1, color: 'rgba(255,255,255,0.9)'}}>{s.label}</span>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 8}}>
-          <span style={{fontFamily: ANTON, fontSize: 200, lineHeight: 1, color: W, scale: big ? `${lerp(tween(t, s.at + 0.75, 0.25, EASE_OUT), 1.12, 1)}` : '1', transformOrigin: 'left bottom'}}>{num}</span>
+          <span style={{fontFamily: ANTON, fontSize: 200, lineHeight: 1, color: W, opacity: big ? lerp(tween(t, s.at + 0.75, 0.15), 0.6, 1) : 1}}>{num}</span>
           <span style={{fontFamily: ANTON, fontSize: 80, color: 'rgba(255,255,255,0.65)'}}>/10</span>
         </div>
       </div>
