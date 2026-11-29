@@ -253,11 +253,13 @@ export const SugarCubes: React.FC = () => {
     <AbsoluteFill>
       <div style={{position: 'absolute', left: 90, top: 250, display: 'flex', alignItems: 'center', gap: 30}}>
         {pack ? (
-          <Img src={staticFile(pack)} style={{width: 300, height: 300, objectFit: 'contain', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.3))', opacity: pk, translate: `${lerp(pk, -60, 0)}px 0`, rotate: `${lerp(pk, -8, 0)}deg`}} />
+          <div style={{width: 300, height: 340, borderRadius: 26, background: '#FFFFFF', padding: 16, boxSizing: 'border-box', boxShadow: '0 0 0 3px rgba(20,20,20,0.08), 0 28px 50px -14px rgba(0,0,0,0.6)', opacity: pk, translate: `${lerp(pk, -60, 0)}px 0`, rotate: `${lerp(pk, -8, -3)}deg`, flexShrink: 0}}>
+            <Img src={staticFile(pack)} style={{width: '100%', height: '100%', objectFit: 'contain', scale: '1.25'}} />
+          </div>
         ) : null}
         <div style={{display: 'flex', flexDirection: 'column'}}>
-          <span style={{fontFamily: ANTON, fontSize: 250, lineHeight: 0.9, color: INK, textShadow: glow, scale: lerp(Math.min(1.05, nk), 0.7, 1), opacity: Math.min(1, nk * 3), transformOrigin: 'left center'}}>21 g</span>
-          <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 70, color: INK, textShadow: glow, opacity: sk, translate: `0 ${lerp(sk, 12, 0)}px`}}>sugar per 100 g</span>
+          <span style={{fontFamily: ANTON, fontSize: 240, lineHeight: 1.05, color: INK, textShadow: glow, scale: lerp(Math.min(1.05, nk), 0.7, 1), opacity: Math.min(1, nk * 3), transformOrigin: 'left center'}}>21 g</span>
+          <span style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 66, lineHeight: 1.1, marginTop: 14, color: INK, textShadow: glow, opacity: sk, translate: `0 ${lerp(sk, 12, 0)}px`}}>sugar per 100 g</span>
         </div>
       </div>
     </AbsoluteFill>
