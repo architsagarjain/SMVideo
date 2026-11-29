@@ -107,7 +107,7 @@ export const RatingPanel: React.FC = () => {
                   ) : null,
                 )}
               </div>
-              <span style={{fontFamily: GROT, fontWeight: 800, fontSize: r.name.length > 20 ? 50 : 62, lineHeight: 1.05, color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,0.5)'}}>{r.name}</span>
+              <span style={{fontFamily: GROT, fontWeight: 800, fontSize: r.name.length > 20 ? 50 : 62, lineHeight: 1.05, color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,0.5)', whiteSpace: 'pre-line'}}>{r.name}</span>
             </div>
             {t >= r.scoreAt ? <CornerScore t={t} at={r.scoreAt} score={r.score} /> : null}
             <div style={{position: 'absolute', left: 54, top: 290, padding: '6px 14px', background: 'rgba(20,20,20,0.75)', borderRadius: 8}}>
