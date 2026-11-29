@@ -39,7 +39,6 @@ export const boardEnd = (end: number) => {
 export type BrollCut = {start: number; end: number; src: string; label?: string; labelAt?: number; tr?: 'zoom' | 'wipe' | 'iris' | 'slide' | 'none'; myth?: boolean};
 /** Full-screen chocolate B-roll (Pexels) on the key lines. Ends that butt against a board are chained by the curtain. */
 export const BROLL: BrollCut[] = [
-  {start: 0.0, end: 2.45, src: 'hook', tr: 'none'},
   {start: 5.75, end: 7.6, src: 'beans', tr: 'zoom'},
   {start: 13.9, end: 15.586, src: 'sugar', tr: 'slide'},
   {start: 18.9, end: 20.8, src: 'truffle', tr: 'zoom'},
@@ -66,5 +65,5 @@ export const choc: AdConfig = {
   behind: [{start: 98.6, end: 999, lines: [{text: 'CACAO', at: 98.811, size: 230, color: '#3B2418'}]}],
   pills: [],
   cuts: [],
-  leaks: [2.45, 94.05],
+  leaks: [94.05],
 };

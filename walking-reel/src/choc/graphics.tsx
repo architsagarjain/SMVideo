@@ -24,10 +24,10 @@ export const Intro: React.FC = () => {
     <AbsoluteFill style={{opacity: o}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 290, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 18, scale: lerp(Math.min(1.05, k), 0.7, 1), opacity: Math.min(1, k * 3)}}>
-          <span style={{fontFamily: ANTON, fontSize: 150, lineHeight: 1, color: t < 2.45 ? '#FFFFFF' : INK, textShadow: t < 2.45 ? '0 6px 24px rgba(0,0,0,0.45)' : 'none'}}>TOP 10</span>
+          <span style={{fontFamily: ANTON, fontSize: 150, lineHeight: 1, color: INK, textShadow: 'none'}}>TOP 10</span>
         </div>
         <div style={{opacity: tween(t, 1.44, 0.35), translate: `0 ${lerp(tween(t, 1.44, 0.35, EASE_OUT), 14, 0)}px`}}>
-          <MixWord w="_dark chocolates in India" size={64} color={t < 2.45 ? '#FFFFFF' : COCOA} style={t < 2.45 ? undefined : {textShadow: 'none'}} />
+          <MixWord w="_dark chocolates in India" size={64} color={COCOA} style={{textShadow: 'none'}} />
         </div>
         <div style={{marginTop: 18, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, maxWidth: 920}}>
           {INTRO.crit.map((c) =>

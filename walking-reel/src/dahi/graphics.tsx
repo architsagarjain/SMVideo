@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, staticFile} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {useT} from '../explainer/kit';
 import {EASE_IN, EASE_OUT, SERIF, lerp, tween} from '../theme';
 import {ANTON, popAt} from '../series/kit2';
@@ -25,6 +25,19 @@ export const Hook: React.FC = () => {
         </div>
       </div>
     </AbsoluteFill>
+  );
+};
+
+/** Dish video (the user's B-roll), filling the top panel; zoomed slightly so the bottom-right
+ *  (Flow watermark) corner sits outside the frame. Plays from the rating's start. */
+const DishVideo: React.FC<{src: string; t: number; start: number}> = ({src, t, start}) => {
+  const z = 1.2 + 0.04 * tween(t, start, 4, EASE_OUT);
+  return (
+    <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: '#2A231D'}}>
+      <Sequence from={Math.round(start * 30)} layout="none">
+        <OffthreadVideo src={staticFile(src)} muted style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', scale: `${z}`, transformOrigin: '42% 38%', filter: 'contrast(1.05) saturate(1.05)'}} />
+      </Sequence>
+    </div>
   );
 };
 
@@ -90,7 +103,7 @@ export const RatingPanel: React.FC = () => {
         const nameK = tween(t, r.start + 0.15, 0.35, EASE_OUT);
         return (
           <div key={r.n} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: H, translate: `${lerp(sl, 1080, 0)}px 0`}}>
-            {r.img ? <DishPhoto img={r.img} t={t} start={r.start} /> : <Slot img={r.img} n={r.n} label={r.name} style={{position: 'absolute', inset: 0}} />}
+            {r.vid ? <DishVideo src={r.vid} t={t} start={r.start} /> : r.img ? <DishPhoto img={r.img} t={t} start={r.start} /> : <Slot img={r.img} n={r.n} label={r.name} style={{position: 'absolute', inset: 0}} />}
             <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 360, background: 'linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0))'}} />
             <div style={{position: 'absolute', left: 54, right: 380, bottom: 46, display: 'flex', flexDirection: 'column', gap: 12, opacity: nameK, translate: `0 ${lerp(nameK, 16, 0)}px`}}>
               <div style={{display: 'flex', flexWrap: 'wrap', gap: 10}}>

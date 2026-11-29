@@ -18,7 +18,6 @@ BACK = [7.6, 20.8, 94.05]
 def cues(cue, rng):
     cue(0.05, "pack:x_boom", -27)
     cue(0.15, "pack:x_clickhit", -24)
-    cue(2.4, "pack:whoosh_soft", -27)
     for at in (5.88, 7.18, 7.88, 9.0):
         cue(at, "pack:y_bubble", -27)
     for i, (start, fly, pros) in enumerate(RANKS):
