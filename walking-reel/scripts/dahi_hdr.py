@@ -95,10 +95,14 @@ def hlg_oetf(e):
     e = np.clip(e, 0, 1)
     return np.where(e <= 1 / 12, np.sqrt(3 * e), A * np.log(np.maximum(12 * e - B, 1e-6)) + C)
 REF = 0.2650  # scene light that maps to 75 % HLG (reference white, 203 cd/m2)
-def sdr_to_hlg(rgb8):
-    lin = (rgb8.astype(np.float32) / 255.0) ** 2.4
+def sdr_to_hlg(rgb8, boost=1.0, gamma=2.4):
+    lin = (rgb8.astype(np.float32) / 255.0) ** gamma
     lin = lin @ M709_2020.T
-    return hlg_oetf(lin * REF).astype(np.float32)
+    return hlg_oetf(lin * REF * boost).astype(np.float32)
+
+# The dahi clips in the top panel are SDR; lift them so they sit closer to her HDR footage.
+PANEL = (4.067, 29.4, 760)
+PANEL_BOOST, PANEL_GAMMA = 1.9, 2.15
 
 def layer_frames(path, start_frame):
     """RGBA graphics layer (VP9 with alpha), padded with transparent frames before start_frame."""
@@ -109,11 +113,15 @@ def layer_frames(path, start_frame):
     while True:
         yield None
 
-def over(base, rgba):
+def over(base, rgba, t=-1.0):
     if rgba is None: return base
     a = rgba[..., 3:4].astype(np.float32) / 255.0
     if a.max() == 0: return base
-    return sdr_to_hlg(rgba[..., :3]) * a + base * (1 - a)
+    col = sdr_to_hlg(rgba[..., :3])
+    if PANEL[0] <= t <= PANEL[1]:
+        r = PANEL[2]
+        col[:r] = sdr_to_hlg(rgba[:r, :, :3], PANEL_BOOST, PANEL_GAMMA)
+    return col * a + base * (1 - a)
 
 def alpha_frames():
     for fr in reader(['-i', 'footage/new/dahi/alpha_720.mp4', '-vf', 'scale=1080:1920:flags=bicubic,format=gray', '-pix_fmt', 'gray'], (H, W), np.uint8):
@@ -129,7 +137,7 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
                         '-c:v', 'libx265', '-preset', 'medium', '-crf', '16', '-tag:v', 'hvc1',
                         '-x265-params', 'colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:range=limited:repeat-headers=1:log-level=error',
                         '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv',
-                        '-movflags', '+faststart', '-shortest', out_p], stdin=subprocess.PIPE)
+                        '-movflags', '+faststart', out_p], stdin=subprocess.PIPE)
 foot, front, behind, alph = footage_frames(), layer_frames(front_p, 0), layer_frames(behind_p, behind_f0), alpha_frames()
 for f in range(N):
     t = f / FPS
@@ -142,7 +150,7 @@ for f in range(N):
         base = base * a + over(base.copy(), bh) * (1 - a)  # words behind her: she stays in front
     else:
         base = over(base, bh)
-    base = over(base, next(front))
+    base = over(base, next(front), t)
     enc.stdin.write((np.clip(base, 0, 1) * 65535).astype('<u2').tobytes())
     if f % 100 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait()
