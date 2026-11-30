@@ -26,11 +26,7 @@ const pStart = (p: Ph) => p.words[0].s;
 // Timeline
 // ------------------------------------------------------------------------------------------------
 const CARDS = {c1: [9.75, 13.3], c2: [20.8, 24.55], c3: [25.6, 27.85], c4: [36.9, 40.75], c5: [48.45, 56.05]} as const;
-const BROLL = [
-  {src: 'pipe', start: 15.9, end: 17.62, from: 0.6},
-  {src: 'bar', start: 57.6, end: 58.9, from: 0.4},
-  {src: 'pipe', start: 58.9, end: 60.5, from: 2.0},
-];
+const BROLL: {src: string; start: number; end: number; from: number}[] = []; // B-roll to be added later (ice cream, lab, cream, butter)
 const BEHIND = {start: 8.5, end: 9.75, at: 8.57, subjectFrom: 7.2};
 const WHIPS = [17.7, 31.51, 46.58, 62.98, 75.01];
 const CHIPS = [

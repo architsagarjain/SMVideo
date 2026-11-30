@@ -30,7 +30,5 @@ def cues(cue, rng):
     cue(50.48, "pack:x_clickhit", -26)          # 9 kcal
     cue(54.44, "pack:y_ding", -26)              # only 0.7
     cue(54.46, "pack:y_success", -29)
-    cue(15.88, "pack:whoosh_soft", -28)         # B-roll in
-    cue(57.58, "pack:whoosh_soft", -28)
     cue(73.74, "pack:x_boom", -29)              # blew my mind
     cue(79.29, "pack:y_notif", -27)
