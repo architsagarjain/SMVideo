@@ -3,6 +3,7 @@ import { Cover4 } from './r8/Cover4';
 import { Cover2 } from './r8/Cover2';
 import { CoverReel2 } from './reels/CoverReel2';
 import { Film } from './Film';
+import { Finale10, FINALE10_FRAMES } from './r10/Finale10';
 import { Reel1, REEL1_FRAMES } from './reels/Reel1';
 import { Reel2, REEL2_FRAMES } from './reels/Reel2';
 import { V1, V1_FRAMES } from './r8/V1';
@@ -66,5 +67,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Video15Hinglish" component={V15hi} durationInFrames={V15hi_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Video16" component={V16} durationInFrames={V16_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Video16Hinglish" component={V16hi} durationInFrames={V16hi_FRAMES} fps={30} width={1080} height={1920} />
-  </>
+        <Composition id="R10Finale" component={Finale10} durationInFrames={FINALE10_FRAMES} fps={30} width={1080} height={1920} />
+    </>
 );
