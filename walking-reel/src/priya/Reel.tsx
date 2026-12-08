@@ -75,9 +75,23 @@ const BehindCoach: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Her: React.FC<{t: number}> = ({t}) => {
+const Her: React.FC<{t: number; part?: 'all' | 'behind' | 'subject'}> = ({t, part = 'all'}) => {
   const src = t < S0 ? t : t >= S0 + G ? t - G : S0;
   const ba = Math.max(win(t, BA.a, BA.b, 0.35, 0.35));
+  if (part !== 'all') {
+    // HDR export layers: the word behind her, or her cut-out (its alpha is the matte), with her camera move
+    return (
+      <AbsoluteFill style={{scale: `${zoomAt(src)}`, transformOrigin: '540px 1000px'}}>
+        {part === 'behind' ? <BehindCoach t={t} /> : t >= COACH.at - 0.05 ? (
+          <Sequence from={Math.round(COACH.sub * FPS)} layout="none">
+            <AbsoluteFill>
+              <OffthreadVideo src={staticFile('priya/subject_end.webm')} transparent muted style={{width: 1080, height: 1920}} />
+            </AbsoluteFill>
+          </Sequence>
+        ) : null}
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{scale: `${zoomAt(src)}`, transformOrigin: '540px 1000px', filter: ba ? `blur(${ba * 10}px) brightness(${1 - ba * 0.35})` : undefined}}>
       <Sequence durationInFrames={Math.round(S0 * FPS)} layout="none">
@@ -521,11 +535,16 @@ const Numbers: React.FC<{t: number; mode: string}> = ({t, mode}) => {
   );
 };
 
-export const PriyaReel: React.FC<PriyaOpts> = ({iconMode = 'icons', wallMode = 'old', numMode = 'none'}) => {
+export const PriyaReel: React.FC<PriyaOpts & {layer?: 'all' | 'front' | 'subs' | 'flare' | 'behind' | 'subject'}> = ({iconMode = 'marker', wallMode = 'feed', numMode = 'stat', layer = 'all'}) => {
   const t = useCurrentFrame() / FPS;
+  const subsOn = !(wallMode !== 'old' && t > WALL.a - 0.1 && t < WALL.b + 0.3);
+  if (layer === 'behind' || layer === 'subject') return <AbsoluteFill><Her t={t} part={layer} /></AbsoluteFill>;
+  if (layer === 'subs') return <AbsoluteFill>{subsOn ? <Subs t={t} marker={iconMode === 'marker'} /> : null}</AbsoluteFill>;
+  if (layer === 'flare') return <AbsoluteFill>{FLARES.map((a, i) => <Flare key={i} t={t} at={a} />)}</AbsoluteFill>;
+  const all = layer === 'all';
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
-      <Her t={t} />
+    <AbsoluteFill style={{backgroundColor: all ? '#000' : undefined}}>
+      {all ? <Her t={t} /> : null}
       <Polaroid t={t} />
       {iconMode === 'icons' ? ICONS.map((ic, i) => <IconView key={i} t={t} ic={ic} />) : null}
       {iconMode === 'badge' ? ICONS.map((ic, i) => <Badge key={i} t={t} ic={ic} slot={ic.x === 190 ? 0 : ic.x === 710 ? 2 : ic.at > 35 && ic.at < 38 ? 1 : 0} />) : null}
@@ -537,10 +556,8 @@ export const PriyaReel: React.FC<PriyaOpts> = ({iconMode = 'icons', wallMode = '
       <BeforeAfter t={t} stat={numMode === 'stat'} />
       <Numbers t={t} mode={numMode} />
       <Testimonial t={t} />
-      {wallMode !== 'old' && t > WALL.a - 0.1 && t < WALL.b + 0.3 ? null : <Subs t={t} marker={iconMode === 'marker'} />}
-      {FLARES.map((a, i) => (
-        <Flare key={i} t={t} at={a} />
-      ))}
+      {all && subsOn ? <Subs t={t} marker={iconMode === 'marker'} /> : null}
+      {all ? FLARES.map((a, i) => <Flare key={i} t={t} at={a} />) : null}
     </AbsoluteFill>
   );
 };
