@@ -138,7 +138,7 @@ const Polaroid: React.FC<{t: number}> = ({t}) => {
   const o = 1 - tween(t, b, 0.25, EASE_IN);
   return (
     <AbsoluteFill style={{opacity: Math.min(k, o)}}>
-      <Img src={staticFile('priya/qatar.jpg')} style={{width: 1080, height: 1920, objectFit: 'cover', objectPosition: '50% 35%', scale: `${lerp(clamp((t - a) / 2.2), 1.04, 1.12)}`}} />
+      <Img src={staticFile('priya/qatar.jpg')} style={{width: 1080, height: 1920, objectFit: 'cover', objectPosition: '50% 35%', transformOrigin: '50% 20%', scale: `${lerp(clamp((t - a) / 2.2), 1.36, 1.42)}`}} />
     </AbsoluteFill>
   );
 };
@@ -178,7 +178,7 @@ const MSGS = [
   {src: 'priya/m3.png', x: 560, y: 90, w: 460},
   {src: 'priya/m2.png', x: 80, y: 640, w: 460},
   {src: 'priya/m5.png', x: 580, y: 600, w: 420},
-  {src: 'priya/m4.png', x: 70, y: 900, w: 380},
+  {src: 'priya/m4.png', x: 80, y: 900, w: 330},
   {src: 'priya/chat_abs.png', x: 470, y: 1030, w: 560},
 ];
 const Wall: React.FC<{t: number}> = ({t}) => {
@@ -252,12 +252,12 @@ const BeforeAfter: React.FC<{t: number}> = ({t}) => {
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
   return (
     <AbsoluteFill>
-      <Photo t={t} at={a} src="priya/b1_before.jpg" x={90} y={150} w={400} h={620} label="BEFORE" rot={0} />
-      <Photo t={t} at={a + 0.35} src="priya/b1_after.jpg" x={590} y={150} w={400} h={620} label="AFTER" rot={0} />
-      <div style={{opacity: o}}>{t >= a + 0.25 ? <Arrow x={470} y={70} t={t} at={a + 0.25} /> : null}</div>
-      <Photo t={t} at={p2} src="priya/b2_before.jpg" x={90} y={930} w={400} h={620} label="BEFORE" rot={0} />
-      <Photo t={t} at={p2 + 0.35} src="priya/b2_after.jpg" x={590} y={930} w={400} h={620} label="AFTER" rot={0} />
-      <div style={{opacity: o}}>{t >= p2 + 0.25 ? <Arrow x={470} y={850} t={t} at={p2 + 0.25} /> : null}</div>
+      <Photo t={t} at={a} src="priya/b1_before.jpg" x={110} y={130} w={380} h={560} label="BEFORE" rot={0} />
+      <Photo t={t} at={a + 0.35} src="priya/b1_after.jpg" x={590} y={130} w={380} h={560} label="AFTER" rot={0} />
+      <div style={{opacity: o}}>{t >= a + 0.25 ? <Arrow x={470} y={50} t={t} at={a + 0.25} /> : null}</div>
+      <Photo t={t} at={p2} src="priya/b2_before.jpg" x={110} y={830} w={380} h={560} label="BEFORE" rot={0} />
+      <Photo t={t} at={p2 + 0.35} src="priya/b2_after.jpg" x={590} y={830} w={380} h={560} label="AFTER" rot={0} />
+      <div style={{opacity: o}}>{t >= p2 + 0.25 ? <Arrow x={470} y={750} t={t} at={p2 + 0.25} /> : null}</div>
     </AbsoluteFill>
   );
 };
