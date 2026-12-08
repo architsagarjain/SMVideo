@@ -5,6 +5,7 @@ import {ANTON, popAt} from '../series/kit2';
 import {GROT} from '../ads/extras';
 import captions from './captions.json';
 import timemap from './timemap.json';
+import words from './words.json';
 
 /**
  * Priya case study (9:16, ~85 s, no music). Style after the reference: minimal small subtitles, small white line
@@ -43,8 +44,8 @@ const ICONS: Icon[] = [
 ];
 type Shot = {at: number; end: number; src: string; w: number; y: number; rot: number};
 const CHATS: Shot[] = [
-  {at: 41.77, end: 44.35, src: 'priya/chat_2kg.png', w: 760, y: 300, rot: 0},
-  {at: 53.84, end: 55.95, src: 'priya/chat_6kg.png', w: 560, y: 180, rot: 0},
+  {at: 41.77, end: 44.35, src: 'priya/chat_2kg_hd.png', w: 680, y: 120, rot: 0},
+  {at: 53.84, end: 55.95, src: 'priya/chat_6kg_hd.png', w: 400, y: 110, rot: 0},
 ];
 
 // gentle push-in per section, reset at each flare
@@ -233,30 +234,31 @@ const Arrow: React.FC<{x: number; y: number; t: number; at: number}> = ({x, y, t
     </svg>
   );
 };
-const Photo: React.FC<{t: number; at: number; src: string; x: number; y: number; w: number; h: number; label: string; rot: number}> = ({t, at, src, x, y, w, h, label, rot}) => {
+const Photo: React.FC<{t: number; at: number; src: string; x: number; y: number; w: number; h: number; label: string; rot: number; tag?: boolean}> = ({t, at, src, x, y, w, h, label, rot, tag}) => {
   const k = popAt(t, at);
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
   if (t < at) return null;
   return (
     <div style={{position: 'absolute', left: x, top: y, width: w, scale: `${lerp(Math.min(1.05, k), 0.5, 1)}`, opacity: Math.min(1, k * 3) * o, translate: `0 ${lerp(Math.min(1, k), 60, 0)}px`}}>
-      <div style={{width: w, height: h, borderRadius: 18, overflow: 'hidden', border: `4px solid ${W}`, boxShadow: '0 22px 44px -14px rgba(0,0,0,0.7)'}}>
+      <div style={{position: 'relative', width: w, height: h, borderRadius: 18, overflow: 'hidden', border: `4px solid ${W}`, boxShadow: '0 22px 44px -14px rgba(0,0,0,0.7)'}}>
         <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        {tag ? <div style={{position: 'absolute', left: 16, top: 16, padding: '4px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.55)', fontFamily: GROT, fontWeight: 800, fontSize: 24, letterSpacing: 2, color: W}}>{label}</div> : null}
       </div>
-      <div style={{marginTop: 10, textAlign: 'center', fontFamily: GROT, fontWeight: 800, fontSize: 40, letterSpacing: 2, color: W, textShadow: '0 3px 12px rgba(0,0,0,0.7)'}}>{label}</div>
+      <div style={{display: tag ? 'none' : 'block', marginTop: 10, textAlign: 'center', fontFamily: GROT, fontWeight: 800, fontSize: 40, letterSpacing: 2, color: W, textShadow: '0 3px 12px rgba(0,0,0,0.7)'}}>{label}</div>
     </div>
   );
 };
-const BeforeAfter: React.FC<{t: number}> = ({t}) => {
+const BeforeAfter: React.FC<{t: number; stat?: boolean}> = ({t, stat}) => {
   if (t < BA.a || t > BA.b + 0.4) return null;
   const a = BA.a, p2 = BA.p2;
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
   return (
     <AbsoluteFill>
-      <Photo t={t} at={a} src="priya/b1_before.jpg" x={110} y={130} w={380} h={560} label="BEFORE" rot={0} />
-      <Photo t={t} at={a + 0.35} src="priya/b1_after.jpg" x={590} y={130} w={380} h={560} label="AFTER" rot={0} />
+      <Photo t={t} at={a} src="priya/b1_before.jpg" x={110} y={130} w={380} h={560} label="BEFORE" rot={0} tag={stat} />
+      <Photo t={t} at={a + 0.35} src="priya/b1_after.jpg" x={590} y={130} w={380} h={560} label="AFTER" rot={0} tag={stat} />
       <div style={{opacity: o}}>{t >= a + 0.25 ? <Arrow x={470} y={50} t={t} at={a + 0.25} /> : null}</div>
-      <Photo t={t} at={p2} src="priya/b2_before.jpg" x={110} y={830} w={380} h={560} label="BEFORE" rot={0} />
-      <Photo t={t} at={p2 + 0.35} src="priya/b2_after.jpg" x={590} y={830} w={380} h={560} label="AFTER" rot={0} />
+      <Photo t={t} at={p2} src="priya/b2_before.jpg" x={110} y={830} w={380} h={560} label="BEFORE" rot={0} tag={stat} />
+      <Photo t={t} at={p2 + 0.35} src="priya/b2_after.jpg" x={590} y={830} w={380} h={560} label="AFTER" rot={0} tag={stat} />
       <div style={{opacity: o}}>{t >= p2 + 0.25 ? <Arrow x={470} y={750} t={t} at={p2 + 0.25} /> : null}</div>
     </AbsoluteFill>
   );
@@ -280,7 +282,7 @@ const Flare: React.FC<{t: number; at: number}> = ({t, at}) => {
 
 type Cap = {text: string; s: number; e: number};
 const CAPS = captions as Cap[];
-const Subs: React.FC<{t: number}> = ({t}) => {
+const Subs: React.FC<{t: number; marker?: boolean}> = ({t, marker}) => {
   let i = -1;
   CAPS.forEach((c, j) => {
     if (c.s - 0.03 <= t) i = j;
@@ -292,28 +294,250 @@ const Subs: React.FC<{t: number}> = ({t}) => {
   const k = tween(t, c.s - 0.03, 0.12);
   return (
     <div style={{position: 'absolute', left: 140, right: 140, top: 1560, display: 'flex', justifyContent: 'center', opacity: k}}>
-      <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 44, lineHeight: 1.2, textAlign: 'center', color: W, textShadow: '0 2px 6px rgba(0,0,0,0.75), 0 0 18px rgba(0,0,0,0.45)'}}>{c.text}</span>
+      <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 44, lineHeight: 1.2, textAlign: 'center', color: W, textShadow: '0 2px 6px rgba(0,0,0,0.75), 0 0 18px rgba(0,0,0,0.45)'}}>{marker ? <MarkedLine t={t} c={c} /> : c.text}</span>
     </div>
   );
 };
 
-export const PriyaReel: React.FC = () => {
+
+// ------------------------------------------------------------------------------------------------
+// Option variants (picked by the client): icon style, message wall layout, transformation numbers.
+// ------------------------------------------------------------------------------------------------
+export type PriyaOpts = {iconMode?: 'icons' | 'badge' | 'marker' | 'none'; wallMode?: 'old' | 'feed' | 'stack' | 'grid'; numMode?: 'none' | 'sticker' | 'stat' | 'counter'};
+type Wd = {w: string; s: number; e: number};
+const WORDS = words as Wd[];
+const wordAt = (w: string, near: number) => O(WORDS.reduce((best, x) => (x.w.replace(/[^\w]/g, '').toLowerCase() === w && Math.abs(x.s - near) < Math.abs(best - near) ? x.s : best), 1e9));
+const N = {w72: wordAt('72', 56), w66: wordAt('66', 57.4), w34: wordAt('34', 58.7), w28: wordAt('28', 59.9)};
+
+/** A: small frosted badge with a white line icon, top-left corner, well clear of her face. */
+const Badge: React.FC<{t: number; ic: Icon; slot: number}> = ({t, ic, slot}) => {
+  const a = O(ic.at), b = O(ic.end);
+  if (t < a - 0.02 || t > b + 0.3) return null;
+  const d = tween(t, a, 0.6, EASE_OUT);
+  const k = popAt(t, a);
+  const o = 1 - tween(t, b, 0.3, EASE_IN);
+  return (
+    <div style={{position: 'absolute', left: 64 + slot * 150, top: 150, width: 128, height: 128, borderRadius: '50%', background: 'rgba(255,255,255,0.16)', border: '1.5px solid rgba(255,255,255,0.45)',
+      backdropFilter: 'blur(12px)', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: Math.min(1, k * 3) * o, scale: `${lerp(Math.min(1.04, k), 0.6, 1)}`}}>
+      <svg width={74} height={74} viewBox="0 0 64 64">
+        {PATHS[ic.k].map((pth, i) => (
+          <path key={i} d={pth} fill="none" stroke={W} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
+        ))}
+      </svg>
+    </div>
+  );
+};
+
+/** B: key words in the subtitles get a soft marker swipe as she says them. */
+const KEYS = ['kitchen', 'routine', 'flights', '6', 'inches', 'waist', '90', 'days', 'layovers', 'meal', '5', 'years', 'hotel', 'country', 'airport', 'gym', 'two', 'kilos', 'sugar', 'full', 'abs', 'mirror', '72', '66', '34', '28'];
+const SKIP_MARK = (w: string, text: string) => (w === 'days' && !/90 days/.test(text)) || (w === 'inches' && !/6 inches/.test(text)) || (w === 'years' && !/5 years/.test(text)) || (w === 'two' && !/two kilos/i.test(text)) || (w === 'kilos' && !/two kilos/i.test(text));
+const MarkedLine: React.FC<{t: number; c: {text: string; s: number; e: number}}> = ({t, c}) => {
+  const toks = c.text.split(' ');
+  const ws = WORDS.filter((x) => O(x.s) >= c.s - 0.15 && O(x.s) <= c.e + 0.1);
+  return (
+    <>
+      {toks.map((tok, i) => {
+        const bare = tok.replace(/[^\w]/g, '').toLowerCase();
+        const hit = KEYS.includes(bare) && !SKIP_MARK(bare, c.text);
+        const wm = ws.find((x) => x.w.replace(/[^\w]/g, '').toLowerCase() === bare);
+        const at = wm ? O(wm.s) : c.s + 0.1;
+        const p = hit ? tween(t, at, 0.22, EASE_OUT) : 0;
+        return (
+          <React.Fragment key={i}>
+            <span style={{padding: hit ? '0 6px' : 0, margin: hit ? '0 -6px' : 0, borderRadius: 6, backgroundImage: 'linear-gradient(rgba(139,108,255,0.9), rgba(139,108,255,0.9))', backgroundRepeat: 'no-repeat', backgroundSize: `${p * 100}% 100%`}}>{tok}</span>
+            {i < toks.length - 1 ? ' ' : ''}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
+
+/** Message wall, option feed: one clean centred column, each message slides in at the bottom and the feed scrolls up. */
+const FEED = [
+  {src: 'priya/m1_hd.png', r: 1.086},
+  {src: 'priya/m3_hd.png', r: 1.106},
+  {src: 'priya/chat_abs_hd.png', r: 0.633},
+  {src: 'priya/m5_hd.png', r: 1.09},
+  {src: 'priya/m2_hd.png', r: 0.58},
+];
+const WallBg: React.FC<{t: number}> = ({t}) => {
+  const bg = Math.min(tween(t, WALL.a, 0.3, EASE_OUT), 1 - tween(t, WALL.b, 0.3, EASE_IN));
+  return <AbsoluteFill style={{background: 'rgba(10,10,14,0.66)', backdropFilter: 'blur(18px)', opacity: bg}} />;
+};
+const WallFeed: React.FC<{t: number}> = ({t}) => {
+  if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;
+  const w = 600, gap = 30, bottom = 1780;
+  const step = (WALL.b - WALL.a - 0.4) / FEED.length;
+  const hs = FEED.map((m) => w * m.r);
+  // scroll: after message i arrives, the stack bottom sits at `bottom`
+  let shift = 0;
+  FEED.forEach((_, i) => {
+    const at = WALL.a + 0.2 + i * step;
+    shift += (hs[i] + gap) * tween(t, at, 0.45, EASE_OUT);
+  });
+  const o = 1 - tween(t, WALL.b, 0.3, EASE_IN);
+  let y = bottom + gap;
+  return (
+    <AbsoluteFill>
+      <WallBg t={t} />
+      {FEED.map((m, i) => {
+        const at = WALL.a + 0.2 + i * step;
+        const top = y - shift;
+        y += hs[i] + gap;
+        if (t < at - 0.02) return null;
+        const fade = clamp((top + hs[i] - 60) / 260);
+        return (
+          <div key={m.src} style={{position: 'absolute', left: (1080 - w) / 2, top, width: w, height: hs[i], borderRadius: 24, overflow: 'hidden', boxShadow: '0 20px 40px -16px rgba(0,0,0,0.7)', opacity: o * fade}}>
+            <Img src={staticFile(m.src)} style={{width: '100%', height: '100%', display: 'block'}} />
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+/** Message wall, option stack: one message at a time, big and centred; earlier ones settle back behind it. */
+const WallStack: React.FC<{t: number}> = ({t}) => {
+  if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;
+  const w = 760;
+  const step = (WALL.b - WALL.a - 0.4) / FEED.length;
+  const o = 1 - tween(t, WALL.b, 0.3, EASE_IN);
+  return (
+    <AbsoluteFill>
+      <WallBg t={t} />
+      {FEED.map((m, i) => {
+        const at = WALL.a + 0.2 + i * step;
+        if (t < at - 0.02) return null;
+        const k = tween(t, at, 0.5, EASE_OUT);
+        // how far this card has been pushed back by later cards
+        let back = 0;
+        for (let j = i + 1; j < FEED.length; j++) back += tween(t, WALL.a + 0.2 + j * step, 0.5, EASE_OUT);
+        if (back >= 1) return null;
+        const h = w * m.r;
+        return (
+          <div key={m.src} style={{position: 'absolute', left: (1080 - w) / 2, top: 960 - h / 2, width: w, height: h, borderRadius: 26, overflow: 'hidden', boxShadow: '0 30px 60px -20px rgba(0,0,0,0.8)',
+            translate: `0 ${lerp(k, 420, 0) - back * 260}px`, scale: `${1 - back * 0.06}`, opacity: o * Math.min(1, k * 2) * (1 - back)}}>
+            <Img src={staticFile(m.src)} style={{width: '100%', height: '100%', display: 'block'}} />
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+/** Message wall, option grid: a tidy two-column board, equal widths and gutters, filling in one by one. */
+const GRID = [
+  {src: 'priya/m1_hd.png', r: 1.086, c: 0},
+  {src: 'priya/m3_hd.png', r: 1.106, c: 1},
+  {src: 'priya/chat_abs_hd.png', r: 0.633, c: 0},
+  {src: 'priya/m5_hd.png', r: 1.09, c: 1},
+  {src: 'priya/m2_hd.png', r: 0.58, c: 0},
+  {src: 'priya/m4_hd.png', r: 1.721, c: 1},
+];
+const WallGrid: React.FC<{t: number}> = ({t}) => {
+  if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;
+  const w = 450, gap = 28, x0 = (1080 - 2 * w - gap) / 2;
+  const colH = [0, 0];
+  GRID.forEach((m) => (colH[m.c] += w * m.r + gap));
+  const tops = colH.map((h) => (1920 - (h - gap)) / 2);
+  const step = (WALL.b - WALL.a - 0.6) / GRID.length;
+  const o = 1 - tween(t, WALL.b, 0.3, EASE_IN);
+  return (
+    <AbsoluteFill>
+      <WallBg t={t} />
+      {GRID.map((m, i) => {
+        const at = WALL.a + 0.2 + i * step;
+        const h = w * m.r;
+        const top = tops[m.c];
+        tops[m.c] += h + gap;
+        if (t < at - 0.02) return null;
+        const k = tween(t, at, 0.45, EASE_OUT);
+        return (
+          <div key={m.src} style={{position: 'absolute', left: x0 + m.c * (w + gap), top, width: w, height: h, borderRadius: 20, overflow: 'hidden', boxShadow: '0 20px 40px -16px rgba(0,0,0,0.7)',
+            opacity: o * k, translate: `0 ${lerp(k, 50, 0)}px`}}>
+            <Img src={staticFile(m.src)} style={{width: '100%', height: '100%', display: 'block'}} />
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+/** Transformation numbers on the before/after. Photo boxes: pair 1 y 130, pair 2 y 830; before x 110, after x 590; 380 x 560. */
+const Pill: React.FC<{t: number; at: number; text: string; x: number; y: number}> = ({t, at, text, x, y}) => {
+  if (t < at) return null;
+  const k = popAt(t, at);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, padding: '8px 20px', borderRadius: 999, background: W, boxShadow: '0 12px 26px -10px rgba(0,0,0,0.6)', fontFamily: GROT, fontWeight: 800, fontSize: 40, color: '#16141C', whiteSpace: 'nowrap',
+      scale: `${lerp(Math.min(1.08, k), 0.3, 1)}`, opacity: Math.min(1, k * 3) * (1 - tween(t, BA.b, 0.35, EASE_IN)), translate: '-50% 0'}}>{text}</div>
+  );
+};
+const Numbers: React.FC<{t: number; mode: string}> = ({t, mode}) => {
+  if (mode === 'none' || t < BA.a || t > BA.b + 0.4) return null;
+  const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
+  if (mode === 'sticker') {
+    return (
+      <AbsoluteFill>
+        <Pill t={t} at={N.w66} text="−6 kg" x={590 + 380 - 20} y={130 - 26} />
+        <Pill t={t} at={N.w28} text="−6 in waist" x={590 + 380 - 60} y={830 - 26} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'stat') {
+    // numbers replace the BEFORE / AFTER labels under the photos (those labels move inside the photos)
+    const L: React.FC<{at: number; x: number; y: number; text: string; dim?: boolean}> = ({at, x, y, text, dim}) => {
+      if (t < at) return null;
+      const k = popAt(t, at);
+      return (
+        <div style={{position: 'absolute', left: x, top: y, width: 380, textAlign: 'center', fontFamily: ANTON, fontSize: 72, lineHeight: 1, color: dim ? 'rgba(255,255,255,0.75)' : W, textShadow: '0 4px 14px rgba(0,0,0,0.6)',
+          opacity: Math.min(1, k * 3) * o, scale: `${lerp(Math.min(1.08, k), 0.5, 1)}`}}>{text}</div>
+      );
+    };
+    return (
+      <AbsoluteFill>
+        <L at={N.w72} x={110} y={708} text="72 kg" dim />
+        <L at={N.w66} x={590} y={708} text="66 kg" />
+        <L at={N.w34} x={110} y={1408} text="34 in" dim />
+        <L at={N.w28} x={590} y={1408} text="28 in" />
+      </AbsoluteFill>
+    );
+  }
+  // counter: the number on the AFTER photo ticks down as she says it
+  const C: React.FC<{a: number; b: number; from: number; to: number; unit: string; y: number}> = ({a, b, from, to, unit, y}) => {
+    if (t < a) return null;
+    const v = Math.round(lerp(tween(t, a + 0.15, Math.max(0.4, b - a), EASE_OUT), from, to));
+    const k = tween(t, a, 0.3, EASE_OUT);
+    return (
+      <div style={{position: 'absolute', left: 594, top: y + 560 - 200, width: 380, height: 200, borderRadius: '0 0 14px 14px', background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.75))', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 18, boxSizing: 'border-box', opacity: k * o}}>
+        <span style={{fontFamily: ANTON, fontSize: 110, lineHeight: 1, color: W}}>{v}</span>
+        <span style={{fontFamily: GROT, fontWeight: 800, fontSize: 40, color: W, marginLeft: 8, marginBottom: 12}}>{unit}</span>
+      </div>
+    );
+  };
+  return (
+    <AbsoluteFill>
+      <C a={Math.max(N.w72, BA.a + 0.65)} b={N.w66} from={72} to={66} unit="kg" y={130 + 4} />
+      <C a={Math.max(N.w34, BA.p2 + 0.65)} b={N.w28} from={34} to={28} unit="in" y={830 + 4} />
+    </AbsoluteFill>
+  );
+};
+
+export const PriyaReel: React.FC<PriyaOpts> = ({iconMode = 'icons', wallMode = 'old', numMode = 'none'}) => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       <Her t={t} />
       <Polaroid t={t} />
-      {ICONS.map((ic, i) => (
-        <IconView key={i} t={t} ic={ic} />
-      ))}
+      {iconMode === 'icons' ? ICONS.map((ic, i) => <IconView key={i} t={t} ic={ic} />) : null}
+      {iconMode === 'badge' ? ICONS.map((ic, i) => <Badge key={i} t={t} ic={ic} slot={ic.x === 190 ? 0 : ic.x === 710 ? 2 : ic.at > 35 && ic.at < 38 ? 1 : 0} />) : null}
       <Gym t={t} />
-      <Wall t={t} />
+      {wallMode === 'old' ? <Wall t={t} /> : wallMode === 'feed' ? <WallFeed t={t} /> : wallMode === 'stack' ? <WallStack t={t} /> : <WallGrid t={t} />}
       {CHATS.map((s, i) => (
         <Chat key={i} t={t} s={s} />
       ))}
-      <BeforeAfter t={t} />
+      <BeforeAfter t={t} stat={numMode === 'stat'} />
+      <Numbers t={t} mode={numMode} />
       <Testimonial t={t} />
-      <Subs t={t} />
+      {wallMode !== 'old' && t > WALL.a - 0.1 && t < WALL.b + 0.3 ? null : <Subs t={t} marker={iconMode === 'marker'} />}
       {FLARES.map((a, i) => (
         <Flare key={i} t={t} at={a} />
       ))}
