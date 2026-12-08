@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {EASE_IN, EASE_OUT, lerp, tween} from '../theme';
-import {popAt} from '../series/kit2';
+import {ANTON, popAt} from '../series/kit2';
 import {GROT} from '../ads/extras';
 import captions from './captions.json';
 import timemap from './timemap.json';
@@ -23,30 +23,28 @@ const win = (t: number, a: number, b: number, fi = 0.3, fo = 0.25) => (t < a || 
 // ------------------------------------------------------------------------------------------------
 // Timeline (source seconds unless noted)
 // ------------------------------------------------------------------------------------------------
-const FLARES = [O(27.15), S0 - 0.15, S0 + G - 0.2, O(68.25)]; // output seconds
+const FLARES = [O(27.1), S0 - 0.2, S0 + G - 0.25, O(68.2)]; // output seconds
 const TEST = {a: S0, b: S0 + G}; // testimonial window (output)
 const BA = {a: O(56.0), b: O(61.0), p2: O(58.27)};
 type Icon = {at: number; end: number; k: string; x: number; y: number};
 const ICONS: Icon[] = [
-  {at: 2.2, end: 3.0, k: 'pot', x: 120, y: 760},
-  {at: 3.07, end: 4.35, k: 'clock', x: 820, y: 760},
-  {at: 4.43, end: 6.6, k: 'plane', x: 120, y: 760},
-  {at: 7.29, end: 10.9, k: 'tape', x: 820, y: 760},
-  {at: 11.74, end: 12.7, k: 'plane', x: 120, y: 760},
-  {at: 14.04, end: 15.9, k: 'pin', x: 820, y: 760},
-  {at: 17.77, end: 18.7, k: 'plate', x: 120, y: 760},
-  {at: 21.43, end: 26.8, k: 'calendar', x: 820, y: 760},
-  {at: 35.77, end: 37.85, k: 'hotel', x: 120, y: 760},
-  {at: 36.33, end: 37.85, k: 'globe', x: 470, y: 470},
-  {at: 37.09, end: 37.85, k: 'plane', x: 820, y: 760},
-  {at: 49.51, end: 53.3, k: 'sugar', x: 820, y: 760},
-  {at: 70.54, end: 74.2, k: 'chat', x: 820, y: 760},
+  {at: 2.2, end: 3.0, k: 'pot', x: 450, y: 250},
+  {at: 3.07, end: 4.35, k: 'clock', x: 450, y: 250},
+  {at: 4.43, end: 6.6, k: 'plane', x: 450, y: 250},
+  {at: 7.29, end: 10.9, k: 'tape', x: 450, y: 250},
+  {at: 11.74, end: 12.7, k: 'plane', x: 450, y: 250},
+  {at: 14.04, end: 15.9, k: 'pin', x: 450, y: 250},
+  {at: 17.77, end: 18.7, k: 'plate', x: 450, y: 250},
+  {at: 21.43, end: 26.8, k: 'calendar', x: 450, y: 250},
+  {at: 35.77, end: 37.85, k: 'hotel', x: 190, y: 250},
+  {at: 36.33, end: 37.85, k: 'globe', x: 450, y: 250},
+  {at: 37.09, end: 37.85, k: 'plane', x: 710, y: 250},
+  {at: 49.51, end: 53.3, k: 'sugar', x: 450, y: 250},
 ];
 type Shot = {at: number; end: number; src: string; w: number; y: number; rot: number};
 const CHATS: Shot[] = [
-  {at: 41.77, end: 44.35, src: 'priya/chat_2kg.png', w: 760, y: 300, rot: -2},
-  {at: 53.84, end: 55.95, src: 'priya/chat_6kg.png', w: 560, y: 180, rot: 2},
-  {at: 64.51, end: 68.2, src: 'priya/chat_abs.png', w: 720, y: 300, rot: -2},
+  {at: 41.77, end: 44.35, src: 'priya/chat_2kg.png', w: 760, y: 300, rot: 0},
+  {at: 53.84, end: 55.95, src: 'priya/chat_6kg.png', w: 560, y: 180, rot: 0},
 ];
 
 // gentle push-in per section, reset at each flare
@@ -61,6 +59,21 @@ const zoomAt = (src: number) => {
 // ------------------------------------------------------------------------------------------------
 // Her footage, split around the testimonial gap
 // ------------------------------------------------------------------------------------------------
+const COACH = {at: O(71.82), sub: O(69.9)};
+const BehindCoach: React.FC<{t: number}> = ({t}) => {
+  if (t < COACH.at - 0.05) return null;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 545, display: 'flex', justifyContent: 'center', gap: 6}}>
+      {'COACH'.split('').map((ch, i) => {
+        const p = tween(t, COACH.at + i * 0.05, 0.4, EASE_OUT);
+        return (
+          <span key={i} style={{fontFamily: ANTON, fontSize: 330, lineHeight: 1, color: '#16141C', opacity: Math.min(1, p * 2), translate: `0 ${lerp(p, 160, 0)}px`, display: 'inline-block'}}>{ch}</span>
+        );
+      })}
+    </div>
+  );
+};
+
 const Her: React.FC<{t: number}> = ({t}) => {
   const src = t < S0 ? t : t >= S0 + G ? t - G : S0;
   const ba = Math.max(win(t, BA.a, BA.b, 0.35, 0.35));
@@ -72,6 +85,14 @@ const Her: React.FC<{t: number}> = ({t}) => {
       <Sequence from={Math.round((S0 + G) * FPS)} layout="none">
         <OffthreadVideo src={staticFile('priya/footage_1080.mp4')} startFrom={Math.round(S0 * FPS)} muted style={{width: 1080, height: 1920}} />
       </Sequence>
+      <BehindCoach t={t} />
+      {t >= COACH.at - 0.05 ? (
+        <Sequence from={Math.round(COACH.sub * FPS)} layout="none">
+          <AbsoluteFill>
+            <OffthreadVideo src={staticFile('priya/subject_end.webm')} transparent muted style={{width: 1080, height: 1920}} />
+          </AbsoluteFill>
+        </Sequence>
+      ) : null}
     </AbsoluteFill>
   );
 };
@@ -98,7 +119,7 @@ const IconView: React.FC<{t: number; ic: Icon}> = ({t, ic}) => {
   const d = tween(t, a, 0.6, EASE_OUT);
   const o = 1 - tween(t, b, 0.3, EASE_IN);
   return (
-    <svg width={180} height={180} viewBox="0 0 64 64" style={{position: 'absolute', left: ic.x - 20, top: ic.y - 20, opacity: o, scale: `${lerp(Math.min(1, d * 1.6), 0.8, 1)}`, filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.9))'}}>
+    <svg width={190} height={190} viewBox="0 0 64 64" style={{position: 'absolute', left: ic.x - 5, top: ic.y, opacity: o, scale: `${lerp(Math.min(1, d * 1.6), 0.8, 1)}`, filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.9))'}}>
       {PATHS[ic.k].map((p, i) => (
         <path key={i} d={p} fill="none" stroke="#1E1B26" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
       ))}
@@ -109,16 +130,16 @@ const IconView: React.FC<{t: number; ic: Icon}> = ({t, ic}) => {
 // ------------------------------------------------------------------------------------------------
 // Photo / clip cards
 // ------------------------------------------------------------------------------------------------
+/** Her Qatar Airways photo, full screen, on "cabin crew". */
 const Polaroid: React.FC<{t: number}> = ({t}) => {
-  const a = O(1.04), b = O(6.6);
-  if (t < a || t > b + 0.3) return null;
-  const k = popAt(t, a);
-  const o = 1 - tween(t, b, 0.3, EASE_IN);
+  const a = O(1.0), b = O(3.0);
+  if (t < a || t > b + 0.25) return null;
+  const k = tween(t, a, 0.25, EASE_OUT);
+  const o = 1 - tween(t, b, 0.25, EASE_IN);
   return (
-    <div style={{position: 'absolute', left: 680, top: 300, width: 300, padding: '14px 14px 46px', background: W, borderRadius: 6, boxShadow: '0 22px 44px -16px rgba(0,0,0,0.55)', rotate: '6deg',
-      scale: `${lerp(Math.min(1.06, k), 0.5, 1)}`, opacity: Math.min(1, k * 3) * o}}>
-      <Img src={staticFile('priya/qatar.jpg')} style={{width: '100%', height: 340, objectFit: 'cover', objectPosition: '50% 30%', borderRadius: 2}} />
-    </div>
+    <AbsoluteFill style={{opacity: Math.min(k, o)}}>
+      <Img src={staticFile('priya/qatar.jpg')} style={{width: 1080, height: 1920, objectFit: 'cover', objectPosition: '50% 35%', scale: `${lerp(clamp((t - a) / 2.2), 1.04, 1.12)}`}} />
+    </AbsoluteFill>
   );
 };
 
@@ -128,25 +149,56 @@ const Chat: React.FC<{t: number; s: Shot}> = ({t, s}) => {
   const k = popAt(t, a);
   const o = 1 - tween(t, b, 0.3, EASE_IN);
   return (
-    <div style={{position: 'absolute', left: (1080 - s.w) / 2, top: s.y, width: s.w, borderRadius: 26, overflow: 'hidden', boxShadow: '0 26px 50px -18px rgba(0,0,0,0.7)', rotate: `${s.rot}deg`,
+    <div style={{position: 'absolute', left: (1080 - s.w) / 2, top: s.y, width: s.w, borderRadius: 26, overflow: 'hidden', boxShadow: '0 26px 50px -18px rgba(0,0,0,0.7)',
       scale: `${lerp(Math.min(1.05, k), 0.6, 1)}`, opacity: Math.min(1, k * 3) * o, translate: `0 ${lerp(Math.min(1, k), 40, 0)}px`}}>
       <Img src={staticFile(s.src)} style={{width: '100%', display: 'block'}} />
     </div>
   );
 };
 
+/** Her gym clip, full screen, on "whatever gym her layover had". */
 const Gym: React.FC<{t: number}> = ({t}) => {
   const a = O(37.91), b = O(41.6);
-  if (t < a || t > b + 0.3) return null;
-  const k = popAt(t, a);
-  const o = 1 - tween(t, b, 0.3, EASE_IN);
+  if (t < a || t > b + 0.25) return null;
+  const k = tween(t, a, 0.25, EASE_OUT);
+  const o = 1 - tween(t, b, 0.25, EASE_IN);
   return (
-    <div style={{position: 'absolute', left: 340, top: 120, width: 400, height: 546, borderRadius: 24, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 24px 50px -16px rgba(0,0,0,0.6)', rotate: '-3deg',
-      scale: `${lerp(Math.min(1.05, k), 0.6, 1)}`, opacity: Math.min(1, k * 3) * o}}>
+    <AbsoluteFill style={{opacity: Math.min(k, o)}}>
       <Sequence from={Math.round(a * FPS)} layout="none">
-        <OffthreadVideo src={staticFile('priya/gym.mp4')} startFrom={30} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        <OffthreadVideo src={staticFile('priya/gym.mp4')} startFrom={30} muted style={{width: 1080, height: 1920, objectFit: 'cover', scale: `${lerp(clamp((t - a) / 3.7), 1.0, 1.06)}`}} />
       </Sequence>
-    </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Wall of her appreciation messages, popping in one by one (Bhavika keeps talking underneath). */
+const WALL = {a: O(61.0), b: O(68.2)};
+const MSGS = [
+  {src: 'priya/m1.png', x: 60, y: 110, w: 460},
+  {src: 'priya/m3.png', x: 560, y: 90, w: 460},
+  {src: 'priya/m2.png', x: 80, y: 640, w: 460},
+  {src: 'priya/m5.png', x: 580, y: 600, w: 420},
+  {src: 'priya/m4.png', x: 70, y: 900, w: 380},
+  {src: 'priya/chat_abs.png', x: 470, y: 1030, w: 560},
+];
+const Wall: React.FC<{t: number}> = ({t}) => {
+  if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;
+  const bg = Math.min(tween(t, WALL.a, 0.3, EASE_OUT), 1 - tween(t, WALL.b, 0.3, EASE_IN));
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{background: 'rgba(10,10,14,0.62)', backdropFilter: 'blur(14px)', opacity: bg}} />
+      {MSGS.map((m, i) => {
+        const at = WALL.a + 0.25 + i * 1.0;
+        if (t < at) return null;
+        const k = popAt(t, at);
+        return (
+          <div key={m.src} style={{position: 'absolute', left: m.x, top: m.y, width: m.w, borderRadius: 22, overflow: 'hidden', boxShadow: '0 24px 50px -16px rgba(0,0,0,0.8)',
+            opacity: Math.min(1, k * 3) * (1 - tween(t, WALL.b, 0.3, EASE_IN)), scale: `${lerp(Math.min(1.04, k), 0.7, 1)}`, translate: `0 ${lerp(Math.min(1, k), 40, 0)}px`}}>
+            <Img src={staticFile(m.src)} style={{width: '100%', display: 'block'}} />
+          </div>
+        );
+      })}
+    </AbsoluteFill>
   );
 };
 
@@ -186,8 +238,8 @@ const Photo: React.FC<{t: number; at: number; src: string; x: number; y: number;
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
   if (t < at) return null;
   return (
-    <div style={{position: 'absolute', left: x, top: y, width: w, rotate: `${rot}deg`, scale: `${lerp(Math.min(1.05, k), 0.5, 1)}`, opacity: Math.min(1, k * 3) * o, translate: `0 ${lerp(Math.min(1, k), 60, 0)}px`}}>
-      <div style={{width: w, height: h, borderRadius: 8, overflow: 'hidden', border: `5px solid ${W}`, boxShadow: '0 22px 44px -14px rgba(0,0,0,0.7)'}}>
+    <div style={{position: 'absolute', left: x, top: y, width: w, scale: `${lerp(Math.min(1.05, k), 0.5, 1)}`, opacity: Math.min(1, k * 3) * o, translate: `0 ${lerp(Math.min(1, k), 60, 0)}px`}}>
+      <div style={{width: w, height: h, borderRadius: 18, overflow: 'hidden', border: `4px solid ${W}`, boxShadow: '0 22px 44px -14px rgba(0,0,0,0.7)'}}>
         <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </div>
       <div style={{marginTop: 10, textAlign: 'center', fontFamily: GROT, fontWeight: 800, fontSize: 40, letterSpacing: 2, color: W, textShadow: '0 3px 12px rgba(0,0,0,0.7)'}}>{label}</div>
@@ -200,27 +252,28 @@ const BeforeAfter: React.FC<{t: number}> = ({t}) => {
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
   return (
     <AbsoluteFill>
-      <Photo t={t} at={a} src="priya/b1_before.jpg" x={90} y={190} w={270} h={540} label="BEFORE" rot={-3} />
-      <Photo t={t} at={a + 0.35} src="priya/b1_after.jpg" x={420} y={160} w={270} h={540} label="AFTER" rot={2} />
-      <div style={{opacity: o}}>{t >= a + 0.25 ? <Arrow x={290} y={95} t={t} at={a + 0.25} /> : null}</div>
-      <Photo t={t} at={p2} src="priya/b2_before.jpg" x={380} y={860} w={250} h={520} label="BEFORE" rot={-2} />
-      <Photo t={t} at={p2 + 0.35} src="priya/b2_after.jpg" x={710} y={830} w={250} h={520} label="AFTER" rot={3} />
-      <div style={{opacity: o}}>{t >= p2 + 0.25 ? <Arrow x={570} y={770} t={t} at={p2 + 0.25} /> : null}</div>
+      <Photo t={t} at={a} src="priya/b1_before.jpg" x={90} y={150} w={400} h={620} label="BEFORE" rot={0} />
+      <Photo t={t} at={a + 0.35} src="priya/b1_after.jpg" x={590} y={150} w={400} h={620} label="AFTER" rot={0} />
+      <div style={{opacity: o}}>{t >= a + 0.25 ? <Arrow x={470} y={70} t={t} at={a + 0.25} /> : null}</div>
+      <Photo t={t} at={p2} src="priya/b2_before.jpg" x={90} y={930} w={400} h={620} label="BEFORE" rot={0} />
+      <Photo t={t} at={p2 + 0.35} src="priya/b2_after.jpg" x={590} y={930} w={400} h={620} label="AFTER" rot={0} />
+      <div style={{opacity: o}}>{t >= p2 + 0.25 ? <Arrow x={470} y={850} t={t} at={p2 + 0.25} /> : null}</div>
     </AbsoluteFill>
   );
 };
 
-/** Purple light flare sweep (reference transition). */
+/** Purple light flare sweep (reference transition), strong. */
 const Flare: React.FC<{t: number; at: number}> = ({t, at}) => {
-  const p = (t - at) / 0.75;
+  const p = (t - at) / 0.95;
   if (p < 0 || p > 1) return null;
-  const x = lerp(p, -30, 130);
+  const x = lerp(p, -40, 140);
   const o = Math.sin(p * Math.PI);
   return (
     <AbsoluteFill style={{mixBlendMode: 'screen', opacity: o}}>
-      <AbsoluteFill style={{background: `radial-gradient(55% 40% at ${x}% 40%, rgba(150,110,255,0.95) 0%, rgba(120,80,255,0.55) 35%, rgba(90,60,255,0) 75%)`}} />
-      <AbsoluteFill style={{background: `radial-gradient(35% 28% at ${x + 18}% 62%, rgba(255,130,220,0.9) 0%, rgba(255,120,210,0) 70%)`}} />
-      <AbsoluteFill style={{background: 'rgba(255,255,255,0.18)', opacity: o}} />
+      <AbsoluteFill style={{background: `radial-gradient(80% 55% at ${x}% 42%, rgba(160,110,255,1) 0%, rgba(125,80,255,0.85) 30%, rgba(90,60,255,0.25) 60%, rgba(90,60,255,0) 85%)`}} />
+      <AbsoluteFill style={{background: `radial-gradient(50% 38% at ${x + 22}% 64%, rgba(255,120,220,1) 0%, rgba(255,120,210,0.5) 40%, rgba(255,120,210,0) 80%)`}} />
+      <AbsoluteFill style={{background: `radial-gradient(30% 22% at ${x - 10}% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 75%)`}} />
+      <AbsoluteFill style={{background: 'rgba(170,140,255,0.35)', opacity: o}} />
     </AbsoluteFill>
   );
 };
@@ -254,6 +307,7 @@ export const PriyaReel: React.FC = () => {
         <IconView key={i} t={t} ic={ic} />
       ))}
       <Gym t={t} />
+      <Wall t={t} />
       {CHATS.map((s, i) => (
         <Chat key={i} t={t} s={s} />
       ))}

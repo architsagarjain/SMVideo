@@ -6,7 +6,7 @@ import json, os, subprocess, glob
 R = 'footage/batch6/raw'
 os.makedirs('public/priya', exist_ok=True); os.makedirs('analysis/priya', exist_ok=True)
 TMP = 'footage/batch6/parts'; os.makedirs(TMP, exist_ok=True)
-VF = 'fps=30,scale=1080:1920:flags=lanczos,eq=gamma=1.1:saturation=1.08,format=yuv420p'
+VF = 'fps=30,scale=1080:1920:flags=lanczos,eq=gamma=1.04,format=yuv420p'
 clips = sorted(glob.glob(f'{R}/IMG_41*.MOV'))
 parts, words, o = [], [], 0.0
 for ci, f in enumerate(clips):

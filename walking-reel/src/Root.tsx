@@ -9,6 +9,7 @@ import {DahiWide, DAHIW_FRAMES} from './dahiw/Reel';
 import {EpgReel, EPG_FRAMES} from './epg/Reel';
 import {CheeseReel, CHEESE_FRAMES} from './cheese/Reel';
 import {PriyaReel, PRIYA_FRAMES} from './priya/Reel';
+import {PriyaBaMock} from './priya/BaMock';
 import {BoardMock} from './choc/boardMock';
 import {ChocMock} from './choc/chocMock';
 import {DahiMock} from './dahiw/Mock';
@@ -81,6 +82,7 @@ export const Root: React.FC = () => {
     <Composition id="DahiMock" component={DahiMock} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{v: 'a'}} />
     <Composition id="DahiMock2" component={DahiMock2} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{v: 'w1'}} />
     <Composition id="Dahi916Mock" component={Dahi916Mock} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{v: 'h1'}} />
+    <Composition id="PriyaBaMock" component={PriyaBaMock} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{v: 'a'}} />
     <Composition id="PriyaReel" component={PriyaReel} durationInFrames={PRIYA_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="CheeseReel" component={CheeseReel} durationInFrames={CHEESE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="EpgReel" component={EpgReel} durationInFrames={EPG_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
