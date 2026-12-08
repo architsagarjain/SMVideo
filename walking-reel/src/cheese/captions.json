@@ -1,0 +1,1238 @@
+[
+[
+{
+"text": "You",
+"start": 0.0,
+"end": 0.56,
+"k": false
+},
+{
+"text": "might",
+"start": 0.56,
+"end": 0.76,
+"k": false
+},
+{
+"text": "be",
+"start": 0.76,
+"end": 0.94,
+"k": false
+}
+],
+[
+{
+"text": "eating",
+"start": 0.94,
+"end": 1.24,
+"k": false
+},
+{
+"text": "the",
+"start": 1.24,
+"end": 1.62,
+"k": false
+},
+{
+"text": "wrong",
+"start": 1.62,
+"end": 1.88,
+"k": true
+}
+],
+[
+{
+"text": "cheese.",
+"start": 1.88,
+"end": 2.24,
+"k": true
+}
+],
+[
+{
+"text": "Britannia,",
+"start": 2.467,
+"end": 3.527,
+"k": false
+}
+],
+[
+{
+"text": "3",
+"start": 3.767,
+"end": 3.867,
+"k": true
+},
+{
+"text": "out",
+"start": 3.867,
+"end": 4.027,
+"k": true
+},
+{
+"text": "of",
+"start": 4.027,
+"end": 4.147,
+"k": true
+},
+{
+"text": "10,",
+"start": 4.147,
+"end": 4.427,
+"k": true
+}
+],
+[
+{
+"text": "highest",
+"start": 4.633,
+"end": 4.633,
+"k": false
+},
+{
+"text": "sodium",
+"start": 4.633,
+"end": 5.173,
+"k": false
+},
+{
+"text": "on",
+"start": 5.173,
+"end": 5.473,
+"k": false
+}
+],
+[
+{
+"text": "this",
+"start": 5.473,
+"end": 5.773,
+"k": false
+},
+{
+"text": "list,",
+"start": 5.773,
+"end": 6.113,
+"k": false
+}
+],
+[
+{
+"text": "plus",
+"start": 6.333,
+"end": 6.433,
+"k": false
+},
+{
+"text": "7",
+"start": 6.433,
+"end": 7.073,
+"k": false
+},
+{
+"text": "additives,",
+"start": 7.073,
+"end": 7.533,
+"k": false
+}
+],
+[
+{
+"text": "including",
+"start": 7.873,
+"end": 8.273,
+"k": false
+},
+{
+"text": "colors.",
+"start": 8.273,
+"end": 8.773,
+"k": false
+}
+],
+[
+{
+"text": "Milky",
+"start": 9.033,
+"end": 9.593,
+"k": false
+},
+{
+"text": "Mist",
+"start": 9.593,
+"end": 9.913,
+"k": false
+}
+],
+[
+{
+"text": "5",
+"start": 9.913,
+"end": 10.333,
+"k": true
+},
+{
+"text": "out",
+"start": 10.333,
+"end": 10.433,
+"k": true
+},
+{
+"text": "of",
+"start": 10.433,
+"end": 10.533,
+"k": true
+},
+{
+"text": "10,",
+"start": 10.533,
+"end": 10.793,
+"k": true
+}
+],
+[
+{
+"text": "3",
+"start": 11.093,
+"end": 11.113,
+"k": false
+},
+{
+"text": "additives,",
+"start": 11.113,
+"end": 11.593,
+"k": false
+}
+],
+[
+{
+"text": "1",
+"start": 11.893,
+"end": 12.013,
+"k": false
+},
+{
+"text": "preservative,",
+"start": 12.013,
+"end": 12.673,
+"k": false
+}
+],
+[
+{
+"text": "very",
+"start": 12.9,
+"end": 13.22,
+"k": false
+},
+{
+"text": "high",
+"start": 13.22,
+"end": 13.44,
+"k": false
+},
+{
+"text": "sodium",
+"start": 13.44,
+"end": 13.8,
+"k": false
+}
+],
+[
+{
+"text": "and",
+"start": 13.8,
+"end": 14.42,
+"k": false
+},
+{
+"text": "not",
+"start": 14.42,
+"end": 14.72,
+"k": false
+},
+{
+"text": "great",
+"start": 14.72,
+"end": 15.04,
+"k": false
+}
+],
+[
+{
+"text": "protein",
+"start": 15.04,
+"end": 15.44,
+"k": false
+},
+{
+"text": "for",
+"start": 15.44,
+"end": 15.64,
+"k": false
+},
+{
+"text": "the",
+"start": 15.64,
+"end": 15.72,
+"k": false
+}
+],
+[
+{
+"text": "price.",
+"start": 15.72,
+"end": 16.0,
+"k": false
+}
+],
+[
+{
+"text": "Amul",
+"start": 16.233,
+"end": 17.193,
+"k": false
+},
+{
+"text": "processed",
+"start": 17.193,
+"end": 17.513,
+"k": false
+}
+],
+[
+{
+"text": "6",
+"start": 17.513,
+"end": 18.033,
+"k": true
+},
+{
+"text": "on",
+"start": 18.033,
+"end": 18.233,
+"k": true
+},
+{
+"text": "10,",
+"start": 18.233,
+"end": 18.513,
+"k": true
+}
+],
+[
+{
+"text": "5",
+"start": 18.733,
+"end": 18.953,
+"k": false
+},
+{
+"text": "additives",
+"start": 18.953,
+"end": 19.373,
+"k": false
+},
+{
+"text": "and",
+"start": 19.373,
+"end": 20.033,
+"k": false
+}
+],
+[
+{
+"text": "still",
+"start": 20.033,
+"end": 20.293,
+"k": false
+},
+{
+"text": "very",
+"start": 20.293,
+"end": 20.613,
+"k": false
+},
+{
+"text": "high",
+"start": 20.613,
+"end": 20.913,
+"k": false
+}
+],
+[
+{
+"text": "in",
+"start": 20.913,
+"end": 21.033,
+"k": false
+},
+{
+"text": "sodium",
+"start": 21.033,
+"end": 21.413,
+"k": false
+},
+{
+"text": "but",
+"start": 21.413,
+"end": 22.033,
+"k": false
+}
+],
+[
+{
+"text": "good",
+"start": 22.033,
+"end": 22.393,
+"k": false
+},
+{
+"text": "protein",
+"start": 22.393,
+"end": 22.733,
+"k": false
+},
+{
+"text": "for",
+"start": 22.733,
+"end": 22.933,
+"k": false
+}
+],
+[
+{
+"text": "the",
+"start": 22.933,
+"end": 23.013,
+"k": false
+},
+{
+"text": "price.",
+"start": 23.013,
+"end": 23.253,
+"k": false
+}
+],
+[
+{
+"text": "Go,",
+"start": 23.5,
+"end": 24.06,
+"k": false
+}
+],
+[
+{
+"text": "6.5",
+"start": 24.3,
+"end": 24.5,
+"k": true
+},
+{
+"text": "on",
+"start": 24.5,
+"end": 24.65,
+"k": true
+},
+{
+"text": "10,",
+"start": 24.65,
+"end": 25.24,
+"k": true
+}
+],
+[
+{
+"text": "6",
+"start": 25.467,
+"end": 25.627,
+"k": false
+},
+{
+"text": "additives",
+"start": 25.627,
+"end": 26.067,
+"k": false
+},
+{
+"text": "including",
+"start": 26.067,
+"end": 26.747,
+"k": false
+}
+],
+[
+{
+"text": "2",
+"start": 26.747,
+"end": 27.247,
+"k": false
+},
+{
+"text": "stabilizers",
+"start": 27.247,
+"end": 28.007,
+"k": false
+},
+{
+"text": "and",
+"start": 28.007,
+"end": 28.567,
+"k": false
+}
+],
+[
+{
+"text": "a",
+"start": 28.567,
+"end": 28.687,
+"k": false
+},
+{
+"text": "preservative,",
+"start": 28.687,
+"end": 29.307,
+"k": false
+}
+],
+[
+{
+"text": "sodium",
+"start": 29.533,
+"end": 29.813,
+"k": false
+},
+{
+"text": "is",
+"start": 29.813,
+"end": 30.153,
+"k": false
+},
+{
+"text": "pretty",
+"start": 30.153,
+"end": 30.373,
+"k": false
+}
+],
+[
+{
+"text": "decent.",
+"start": 30.373,
+"end": 30.773,
+"k": false
+}
+],
+[
+{
+"text": "Amul A+",
+"start": 31.0,
+"end": 32.02,
+"k": false
+}
+],
+[
+{
+"text": "7",
+"start": 32.02,
+"end": 32.52,
+"k": true
+},
+{
+"text": "on",
+"start": 32.52,
+"end": 32.66,
+"k": true
+},
+{
+"text": "10,",
+"start": 32.66,
+"end": 32.92,
+"k": true
+}
+],
+[
+{
+"text": "it",
+"start": 33.133,
+"end": 33.153,
+"k": false
+},
+{
+"text": "has",
+"start": 33.153,
+"end": 33.393,
+"k": false
+},
+{
+"text": "7",
+"start": 33.393,
+"end": 33.793,
+"k": false
+}
+],
+[
+{
+"text": "additives",
+"start": 33.793,
+"end": 34.233,
+"k": false
+},
+{
+"text": "including",
+"start": 34.233,
+"end": 34.833,
+"k": false
+},
+{
+"text": "a",
+"start": 34.833,
+"end": 35.293,
+"k": false
+}
+],
+[
+{
+"text": "color,",
+"start": 35.293,
+"end": 35.533,
+"k": false
+}
+],
+[
+{
+"text": "but",
+"start": 35.733,
+"end": 35.913,
+"k": false
+},
+{
+"text": "it's",
+"start": 35.913,
+"end": 36.153,
+"k": false
+},
+{
+"text": "lower",
+"start": 36.153,
+"end": 36.353,
+"k": false
+}
+],
+[
+{
+"text": "in",
+"start": 36.353,
+"end": 36.593,
+"k": false
+},
+{
+"text": "sodium",
+"start": 36.593,
+"end": 36.913,
+"k": false
+},
+{
+"text": "and",
+"start": 36.913,
+"end": 37.333,
+"k": false
+}
+],
+[
+{
+"text": "has",
+"start": 37.333,
+"end": 37.573,
+"k": false
+},
+{
+"text": "the",
+"start": 37.573,
+"end": 37.773,
+"k": false
+},
+{
+"text": "best",
+"start": 37.773,
+"end": 38.113,
+"k": false
+}
+],
+[
+{
+"text": "protein",
+"start": 38.113,
+"end": 38.593,
+"k": false
+},
+{
+"text": "for",
+"start": 38.593,
+"end": 38.953,
+"k": false
+},
+{
+"text": "the",
+"start": 38.953,
+"end": 39.093,
+"k": false
+}
+],
+[
+{
+"text": "price.",
+"start": 39.093,
+"end": 39.313,
+"k": false
+}
+],
+[
+{
+"text": "Heritage",
+"start": 39.533,
+"end": 40.293,
+"k": false
+}
+],
+[
+{
+"text": "7.5",
+"start": 40.293,
+"end": 41.353,
+"k": true
+},
+{
+"text": "on",
+"start": 41.353,
+"end": 41.493,
+"k": true
+},
+{
+"text": "10,",
+"start": 41.493,
+"end": 41.753,
+"k": true
+}
+],
+[
+{
+"text": "4",
+"start": 42.073,
+"end": 42.213,
+"k": false
+},
+{
+"text": "additives,",
+"start": 42.213,
+"end": 42.673,
+"k": false
+}
+],
+[
+{
+"text": "sodium",
+"start": 42.9,
+"end": 43.14,
+"k": false
+},
+{
+"text": "is",
+"start": 43.14,
+"end": 43.42,
+"k": false
+},
+{
+"text": "pretty",
+"start": 43.42,
+"end": 43.72,
+"k": false
+}
+],
+[
+{
+"text": "high",
+"start": 43.72,
+"end": 44.08,
+"k": false
+},
+{
+"text": "but",
+"start": 44.08,
+"end": 44.44,
+"k": false
+},
+{
+"text": "the",
+"start": 44.44,
+"end": 44.66,
+"k": false
+}
+],
+[
+{
+"text": "protein",
+"start": 44.66,
+"end": 45.08,
+"k": false
+},
+{
+"text": "is",
+"start": 45.08,
+"end": 45.36,
+"k": false
+},
+{
+"text": "decent",
+"start": 45.36,
+"end": 45.68,
+"k": false
+}
+],
+[
+{
+"text": "for",
+"start": 45.68,
+"end": 45.9,
+"k": false
+},
+{
+"text": "the",
+"start": 45.9,
+"end": 46.0,
+"k": false
+},
+{
+"text": "price.",
+"start": 46.0,
+"end": 46.2,
+"k": false
+}
+],
+[
+{
+"text": "D'lecta,",
+"start": 46.233,
+"end": 47.093,
+"k": false
+}
+],
+[
+{
+"text": "8",
+"start": 47.353,
+"end": 47.393,
+"k": true
+},
+{
+"text": "on",
+"start": 47.393,
+"end": 47.513,
+"k": true
+},
+{
+"text": "10,",
+"start": 47.513,
+"end": 47.713,
+"k": true
+}
+],
+[
+{
+"text": "3",
+"start": 47.933,
+"end": 48.033,
+"k": false
+},
+{
+"text": "additives,",
+"start": 48.033,
+"end": 48.453,
+"k": false
+}
+],
+[
+{
+"text": "no",
+"start": 48.733,
+"end": 48.893,
+"k": false
+},
+{
+"text": "preservatives,",
+"start": 48.893,
+"end": 49.453,
+"k": false
+}
+],
+[
+{
+"text": "but",
+"start": 49.7,
+"end": 49.78,
+"k": false
+},
+{
+"text": "the",
+"start": 49.78,
+"end": 49.9,
+"k": false
+},
+{
+"text": "sodium",
+"start": 49.9,
+"end": 50.24,
+"k": false
+}
+],
+[
+{
+"text": "is",
+"start": 50.24,
+"end": 50.5,
+"k": false
+},
+{
+"text": "quite",
+"start": 50.5,
+"end": 50.58,
+"k": false
+},
+{
+"text": "high",
+"start": 50.58,
+"end": 50.84,
+"k": false
+}
+],
+[
+{
+"text": "though.",
+"start": 50.84,
+"end": 51.02,
+"k": false
+}
+],
+[
+{
+"text": "and",
+"start": 51.267,
+"end": 51.507,
+"k": false
+},
+{
+"text": "this",
+"start": 51.507,
+"end": 51.687,
+"k": false
+},
+{
+"text": "one",
+"start": 51.687,
+"end": 51.907,
+"k": false
+}
+],
+[
+{
+"text": "10",
+"start": 51.907,
+"end": 52.367,
+"k": true
+},
+{
+"text": "on",
+"start": 52.367,
+"end": 52.527,
+"k": true
+},
+{
+"text": "10",
+"start": 52.527,
+"end": 52.787,
+"k": true
+}
+],
+[
+{
+"text": "it",
+"start": 52.787,
+"end": 53.287,
+"k": false
+},
+{
+"text": "has",
+"start": 53.287,
+"end": 53.447,
+"k": false
+},
+{
+"text": "no",
+"start": 53.447,
+"end": 53.687,
+"k": false
+}
+],
+[
+{
+"text": "additives",
+"start": 53.687,
+"end": 54.127,
+"k": false
+},
+{
+"text": "just",
+"start": 54.127,
+"end": 54.527,
+"k": false
+},
+{
+"text": "what's",
+"start": 54.527,
+"end": 54.947,
+"k": false
+}
+],
+[
+{
+"text": "needed",
+"start": 54.947,
+"end": 55.167,
+"k": false
+},
+{
+"text": "to",
+"start": 55.167,
+"end": 55.507,
+"k": false
+},
+{
+"text": "make",
+"start": 55.507,
+"end": 55.847,
+"k": false
+}
+],
+[
+{
+"text": "cheese",
+"start": 55.847,
+"end": 56.267,
+"k": false
+},
+{
+"text": "lower",
+"start": 56.267,
+"end": 56.827,
+"k": false
+},
+{
+"text": "sodium",
+"start": 56.827,
+"end": 57.347,
+"k": false
+}
+],
+[
+{
+"text": "as",
+"start": 57.347,
+"end": 57.507,
+"k": false
+},
+{
+"text": "well",
+"start": 57.507,
+"end": 57.767,
+"k": false
+},
+{
+"text": "so",
+"start": 57.767,
+"end": 58.127,
+"k": false
+}
+],
+[
+{
+"text": "this",
+"start": 58.127,
+"end": 58.367,
+"k": false
+},
+{
+"text": "is",
+"start": 58.367,
+"end": 58.487,
+"k": false
+},
+{
+"text": "a",
+"start": 58.487,
+"end": 58.607,
+"k": false
+}
+],
+[
+{
+"text": "clear",
+"start": 58.607,
+"end": 58.767,
+"k": false
+},
+{
+"text": "winner.",
+"start": 58.767,
+"end": 59.027,
+"k": true
+}
+],
+[
+{
+"text": "Want",
+"start": 59.2,
+"end": 59.82,
+"k": false
+},
+{
+"text": "to",
+"start": 59.82,
+"end": 59.98,
+"k": false
+},
+{
+"text": "know",
+"start": 59.98,
+"end": 60.08,
+"k": false
+}
+],
+[
+{
+"text": "which",
+"start": 60.08,
+"end": 60.3,
+"k": false
+},
+{
+"text": "cheese",
+"start": 60.3,
+"end": 60.6,
+"k": false
+},
+{
+"text": "it",
+"start": 60.6,
+"end": 60.8,
+"k": false
+}
+],
+[
+{
+"text": "is?",
+"start": 60.8,
+"end": 61.1,
+"k": false
+}
+],
+[
+{
+"text": "Send",
+"start": 61.333,
+"end": 61.333,
+"k": false
+},
+{
+"text": "this",
+"start": 61.333,
+"end": 61.533,
+"k": false
+},
+{
+"text": "reel",
+"start": 61.533,
+"end": 61.753,
+"k": false
+}
+],
+[
+{
+"text": "to",
+"start": 61.753,
+"end": 61.953,
+"k": false
+},
+{
+"text": "me",
+"start": 61.953,
+"end": 62.113,
+"k": false
+},
+{
+"text": "in",
+"start": 62.113,
+"end": 62.193,
+"k": false
+}
+],
+[
+{
+"text": "my",
+"start": 62.193,
+"end": 62.373,
+"k": false
+},
+{
+"text": "DMs",
+"start": 62.373,
+"end": 62.713,
+"k": true
+},
+{
+"text": "and",
+"start": 62.713,
+"end": 62.993,
+"k": false
+}
+],
+[
+{
+"text": "I'll",
+"start": 62.993,
+"end": 63.173,
+"k": false
+},
+{
+"text": "send",
+"start": 63.173,
+"end": 63.333,
+"k": false
+},
+{
+"text": "you",
+"start": 63.333,
+"end": 63.493,
+"k": false
+}
+],
+[
+{
+"text": "the",
+"start": 63.493,
+"end": 63.573,
+"k": false
+},
+{
+"text": "full",
+"start": 63.573,
+"end": 63.753,
+"k": false
+},
+{
+"text": "breakdown.",
+"start": 63.753,
+"end": 64.153,
+"k": false
+}
+]
+]
