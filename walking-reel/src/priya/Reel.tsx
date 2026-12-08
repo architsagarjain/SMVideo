@@ -308,7 +308,7 @@ const Subs: React.FC<{t: number; marker?: boolean}> = ({t, marker}) => {
   const k = tween(t, c.s - 0.03, 0.12);
   return (
     <div style={{position: 'absolute', left: 140, right: 140, top: 1560, display: 'flex', justifyContent: 'center', opacity: k}}>
-      <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 44, lineHeight: 1.2, textAlign: 'center', color: W, textShadow: '0 2px 6px rgba(0,0,0,0.75), 0 0 18px rgba(0,0,0,0.45)'}}>{marker ? <MarkedLine t={t} c={c} /> : c.text}</span>
+      <span style={{fontFamily: GROT, fontWeight: 700, fontSize: 44, lineHeight: 1.2, textAlign: 'center', color: W, textShadow: '0 2px 6px rgba(0,0,0,0.75), 0 0 18px rgba(0,0,0,0.45)'}}>{marker && !(c.s >= TEST.a - 0.05 && c.s < TEST.b) ? <MarkedLine t={t} c={c} /> : c.text}</span>
     </div>
   );
 };
