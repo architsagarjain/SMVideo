@@ -301,8 +301,8 @@ const Carousel: React.FC<{t: number; mode: 'carousel' | 'pop'}> = ({t, mode}) =>
 // ------------------------------------------------------------------------------------------------
 // Stickers with handwritten labels
 // ------------------------------------------------------------------------------------------------
-const HandArrow: React.FC<{x: number; y: number; flip?: boolean; d: number; color: string}> = ({x, y, flip, d, color}) => (
-  <svg width={150} height={120} viewBox="0 0 150 120" style={{position: 'absolute', left: x, top: y, scale: flip ? '-1 1' : undefined}}>
+const HandArrow: React.FC<{x: number; y: number; flip?: boolean; d: number; color: string; rot?: number}> = ({x, y, flip, d, color, rot}) => (
+  <svg width={150} height={120} viewBox="0 0 150 120" style={{position: 'absolute', left: x, top: y, scale: flip ? '-1 1' : undefined, rotate: rot ? `${rot}deg` : undefined}}>
     {/* white underlay so the arrow reads on the busy wall */}
     <path d="M12 14 C 70 10, 118 40, 120 100" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
     <path d="M100 84 L120 104 L136 80" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={d > 0.85 ? 1 : 0} />
@@ -388,9 +388,12 @@ const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}>
           <HandArrow x={630} y={262} d={d} color={GREEN_INK} />
         </>
       ) : (
-        <div style={{position: 'absolute', right: 390, top: tag === 'pill' ? 300 : 260}}>
-          <NameTag t={t} at={PRIYA.a + 0.25} name="Priya" role="Cabin crew" mode={tag} align="right" />
-        </div>
+        <>
+          <div style={{position: 'absolute', right: 390, top: tag === 'pill' ? 300 : 260}}>
+            <NameTag t={t} at={PRIYA.a + 0.25} name="Priya" role="Cabin crew" mode={tag} align="right" />
+          </div>
+          <HandArrow x={540} y={400} d={d} color={COACH_GREEN} rot={-70} />
+        </>
       )}
     </AbsoluteFill>
   );
@@ -417,9 +420,12 @@ const BhavikaTag: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}> =
           <HandArrow x={600} y={480} d={d} color={GREEN_INK} flip />
         </>
       ) : (
-        <div style={{position: 'absolute', left: 0, right: 0, top: tag === 'pill' ? 480 : 380}}>
-          <NameTag t={t} at={BHAV.a + 0.1} name="Bhavika" role="Founder, PeakX" mode={tag} align="center" />
-        </div>
+        <>
+          <div style={{position: 'absolute', left: 0, right: 0, top: tag === 'pill' ? 480 : 380}}>
+            <NameTag t={t} at={BHAV.a + 0.1} name="Bhavika" role="Founder, PeakX" mode={tag} align="center" />
+          </div>
+          <HandArrow x={640} y={490} d={d} color={COACH_GREEN} />
+        </>
       )}
     </AbsoluteFill>
   );
@@ -468,7 +474,7 @@ const HerPreview: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', tagMode = 'hand', layer = 'all'}) => {
+export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', tagMode = 'blocks', layer = 'all'}) => {
   const t = useCurrentFrame() / FPS;
   const all = layer === 'all';
   const side = subMode !== 'centre';
