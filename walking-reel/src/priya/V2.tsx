@@ -126,7 +126,7 @@ const Word: React.FC<{t: number; at: number; text: string; k: boolean; color: st
 const SideSubs: React.FC<{t: number; mode: 'side' | 'ink'}> = ({t, mode}) => {
   if (t < HOOK_END || t >= COACH.at - 0.1 || OVERLAYS.some((w) => inWin(t, w)) || inWin(t, {a: WALL.a - 0.1, b: WALL.b + 0.3})) return null;
   const c = chunkAt(t);
-  if (!c || c.test) return null;
+  if (!c || c.test || c === CHUNKS[0] || c === CHUNKS[1]) return null; // the hook lines live on the page
   const ls = lines(c.toks, 9);
   const ink = mode === 'ink';
   const left = c.side === 'L';
@@ -184,7 +184,9 @@ const CentreSubs: React.FC<{t: number; small?: boolean}> = ({t, small}) => {
 const HOOK_WORDS = CHUNKS.slice(0, 2).flatMap((c) => c.toks.map((tk, i) => ({tk, at: c.times[i], k: c.keys[i] || ['cabin', 'crew'].includes(bare(tk))})));
 const HOOK_LINES = [[0, 1], [2, 3], [4], [5], [6, 7], [8]];
 const Hook: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
-  if (t >= HOOK_END) return null;
+  if (t >= HOOK_END + 0.16) return null;
+  // the page slides up off her (with a little motion blur) instead of cutting away
+  const out = tween(t, HOOK_END - 0.24, 0.4, EASE_IN);
   const at = (w: string) => HOOK_WORDS.find((x) => bare(x.tk) === w)?.at ?? 0;
   const card = (src: string, a: number, y: number, h: number, pos: string) => {
     if (t < a) return null;
@@ -196,8 +198,8 @@ const Hook: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
     );
   };
   return (
-    <AbsoluteFill>
-      <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 590, background: dark ? '#0D0D0F' : '#FBFBF8'}} />
+    <AbsoluteFill style={{translate: `0 ${-out * 660}px`, filter: out > 0.02 ? `blur(${out * 7}px)` : undefined}}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 590, background: dark ? '#0D0D0F' : '#FBFBF8', boxShadow: out > 0 ? '0 24px 40px -10px rgba(0,0,0,0.45)' : undefined}} />
       {card('priya/qatar.jpg', at('cabin'), 60, 250, '62% 38%')}
       {card('priya/stock/hotel.jpg', at('kitchen'), 330, 230, '50% 60%')}
       <div style={{position: 'absolute', left: 470, top: 52, fontFamily: TIGHT, fontSize: 86, lineHeight: 0.9, letterSpacing: -2.6}}>
@@ -334,8 +336,8 @@ const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'}> = ({t, mode})
   }
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <div style={{position: 'absolute', left: 770, top: 40, height: 600, scale: `${lerp(Math.min(1.05, k), 0.6, 1)}`, opacity: Math.min(1, k * 3), transformOrigin: '50% 100%'}}>
-        <Img src={staticFile('priya/priya_cut.png')} style={{height: 600, filter: OUTLINE}} />
+      <div style={{position: 'absolute', right: 26, top: 60, height: 560, scale: `${lerp(Math.min(1.05, k), 0.6, 1)}`, opacity: Math.min(1, k * 3), transformOrigin: '50% 100%'}}>
+        <Img src={staticFile('priya/priya_dress_cut.png')} style={{height: 560, filter: OUTLINE}} />
       </div>
       <Hand x={400} y={110} lines={['Priya,', 'cabin crew']} t={t} at={PRIYA.a + 0.25} />
       <HandArrow x={630} y={262} d={d} color={GREEN_INK} />

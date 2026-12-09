@@ -42,12 +42,12 @@ def cues(cue, rng):
     at(0.0, "pack:x_boom", -17)
     at(0.0, "pack:x_clickhit", -14)
     for tk, t in HOOK[1:]:
-        at(t, "pack:y_key", -17)
+        if bare(tk) not in ('cabin', 'kitchen'):  # those two get the photo sounds instead
+            at(t, "pack:y_key", -17)
     for w in ('cabin', 'kitchen'):
         t = next(t for tk, t in HOOK if bare(tk) == w)
         at(t, "pack:whoosh_fast", -16); at(t + 0.02, "pack:y_shutter", -17)
-    at(2.95, "pack:x_whip", -18)                      # hard cut out of the page to her
-    at(2.97, "pack:x_clickhit", -15)
+    at(2.74, "pack:x_whip", -17)                      # the page slides up off her
     # photo carousel: a whoosh each time the strip moves on
     for t in (10.5, 12.74, 14.66, 16.11):
         at(t, "pack:whoosh_fast", -16)
@@ -75,11 +75,13 @@ def cues(cue, rng):
     at(END + 0.45, "pack:x_boom", -12)
     at(END + 0.5, "pack:y_success", -11)
     # every highlighted word: a punchy blip (numbers get a harder click), unless another sound is right there
+    WALLW = (O(61.0) - 0.1, O(68.2) + 0.3)  # message wall: only the message sounds
+    inwall = lambda t: WALLW[0] <= t <= WALLW[1]
     for t, tk in KEYS:
-        if any(abs(t - u) < 0.18 for u in used):
+        if inwall(t) or any(abs(t - u) < 0.45 for u in used):
             continue
         at(t, "pack:x_clickhit" if isnum(tk) or bare(tk) in UNITS else "pack:x_blip", -14)
     # soft swoosh on each hard-cut punch-in, when nothing else is playing
     for t in CUTS:
-        if not any(abs(t - u) < 0.4 for u in used) and not (TEST[0] <= t < TEST[1]):
+        if not any(abs(t - u) < 0.6 for u in used) and not (TEST[0] <= t < TEST[1]) and not inwall(t):
             at(t, "pack:y_swoosh", -23)
