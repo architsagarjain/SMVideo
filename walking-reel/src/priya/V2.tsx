@@ -321,6 +321,23 @@ const Hand: React.FC<{x: number; y: number; lines: string[]; t: number; at: numb
     </div>
   );
 };
+// Curved arrow from a name tag to the person it names: starts at the tag, head lands on the person.
+type Pt = [number, number];
+const Connector: React.FC<{from: Pt; c1: Pt; c2: Pt; to: Pt; d: number; color: string}> = ({from, c1, c2, to, d, color}) => {
+  const path = `M${from[0]} ${from[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${to[0]} ${to[1]}`;
+  const ang = Math.atan2(to[1] - c2[1], to[0] - c2[0]);
+  const L = 26, A = 0.55;
+  const head = `M${to[0] - L * Math.cos(ang - A)} ${to[1] - L * Math.sin(ang - A)} L${to[0]} ${to[1]} L${to[0] - L * Math.cos(ang + A)} ${to[1] - L * Math.sin(ang + A)}`;
+  const hv = d > 0.9 ? 1 : 0;
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+      <path d={path} fill="none" stroke="#fff" strokeWidth={15} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
+      <path d={head} fill="none" stroke="#fff" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" opacity={hv} />
+      <path d={path} fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
+      <path d={head} fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={hv} />
+    </svg>
+  );
+};
 type TagMode = 'hand' | 'blocks' | 'pill' | 'bar';
 const NameTag: React.FC<{t: number; at: number; name: string; role: string; mode: TagMode; align?: 'left' | 'right' | 'center'}> = ({t, at, name, role, mode, align = 'left'}) => {
   const p = tween(t, at, 0.4, EASE_OUT);
@@ -392,7 +409,7 @@ const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}>
           <div style={{position: 'absolute', right: 390, top: tag === 'pill' ? 300 : 260}}>
             <NameTag t={t} at={PRIYA.a + 0.25} name="Priya" role="Cabin crew" mode={tag} align="right" />
           </div>
-          <HandArrow x={540} y={400} d={d} color={COACH_GREEN} rot={-70} />
+          <Connector from={[600, 428]} c1={[615, 530]} c2={[790, 560]} to={[868, 470]} d={d} color={COACH_GREEN} />
         </>
       )}
     </AbsoluteFill>
@@ -424,7 +441,7 @@ const BhavikaTag: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}> =
           <div style={{position: 'absolute', left: 0, right: 0, top: tag === 'pill' ? 480 : 380}}>
             <NameTag t={t} at={BHAV.a + 0.1} name="Bhavika" role="Founder, PeakX" mode={tag} align="center" />
           </div>
-          <HandArrow x={610} y={515} d={d} color={COACH_GREEN} flip />
+          <Connector from={[692, 496]} c1={[800, 496]} c2={[800, 640]} to={[700, 686]} d={d} color={COACH_GREEN} />
         </>
       )}
     </AbsoluteFill>
