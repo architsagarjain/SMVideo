@@ -13,20 +13,20 @@ import words from './words.json';
  * with curved arrows, plus her proof: WhatsApp messages, gym clip, and her own words from the call.
  */
 export const PRIYA_FRAMES = (timemap as {frames: number}).frames;
-const FPS = 30;
+export const FPS = 30;
 const W = '#FFFFFF';
-const S0 = 53.62;
-const G = 11.2;
-const O = (t: number) => (t < S0 ? t : t + G); // source -> output seconds
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const win = (t: number, a: number, b: number, fi = 0.3, fo = 0.25) => (t < a || t > b + fo ? 0 : Math.min(tween(t, a, fi, EASE_OUT), 1 - tween(t, b, fo, EASE_IN)));
+export const S0 = 53.62;
+export const G = 11.2;
+export const O = (t: number) => (t < S0 ? t : t + G); // source -> output seconds
+export const clamp = (x: number) => Math.max(0, Math.min(1, x));
+export const win = (t: number, a: number, b: number, fi = 0.3, fo = 0.25) => (t < a || t > b + fo ? 0 : Math.min(tween(t, a, fi, EASE_OUT), 1 - tween(t, b, fo, EASE_IN)));
 
 // ------------------------------------------------------------------------------------------------
 // Timeline (source seconds unless noted)
 // ------------------------------------------------------------------------------------------------
 const FLARES = [O(27.1), S0 - 0.2, S0 + G - 0.25, O(68.2)]; // output seconds
-const TEST = {a: S0, b: S0 + G}; // testimonial window (output)
-const BA = {a: O(56.0), b: O(61.0), p2: O(58.27)};
+export const TEST = {a: S0, b: S0 + G}; // testimonial window (output)
+export const BA = {a: O(56.0), b: O(61.0), p2: O(58.27)};
 type Icon = {at: number; end: number; k: string; x: number; y: number};
 const ICONS: Icon[] = [
   {at: 2.2, end: 3.0, k: 'pot', x: 450, y: 250},
@@ -43,7 +43,7 @@ const ICONS: Icon[] = [
   {at: 49.51, end: 53.3, k: 'sugar', x: 450, y: 250},
 ];
 type Shot = {at: number; end: number; src: string; w: number; y: number; rot: number};
-const CHATS: Shot[] = [
+export const CHATS: Shot[] = [
   {at: 41.77, end: 44.35, src: 'priya/chat_2kg_hd.png', w: 680, y: 120, rot: 0},
   {at: 53.84, end: 55.95, src: 'priya/chat_6kg_hd.png', w: 400, y: 110, rot: 0},
 ];
@@ -60,8 +60,8 @@ const zoomAt = (src: number) => {
 // ------------------------------------------------------------------------------------------------
 // Her footage, split around the testimonial gap
 // ------------------------------------------------------------------------------------------------
-const COACH = {at: O(71.82), sub: O(69.9)};
-const BehindCoach: React.FC<{t: number}> = ({t}) => {
+export const COACH = {at: O(71.82), sub: O(69.9)};
+export const BehindCoach: React.FC<{t: number}> = ({t}) => {
   if (t < COACH.at - 0.05) return null;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 545, display: 'flex', justifyContent: 'center', gap: 6}}>
@@ -146,7 +146,7 @@ const IconView: React.FC<{t: number; ic: Icon}> = ({t, ic}) => {
 // Photo / clip cards
 // ------------------------------------------------------------------------------------------------
 /** Her Qatar Airways photo, full screen, on "cabin crew". */
-const Polaroid: React.FC<{t: number}> = ({t}) => {
+export const Polaroid: React.FC<{t: number}> = ({t}) => {
   const a = O(1.0), b = O(3.0);
   if (t < a || t > b + 0.25) return null;
   const k = tween(t, a, 0.25, EASE_OUT);
@@ -158,7 +158,7 @@ const Polaroid: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Chat: React.FC<{t: number; s: Shot}> = ({t, s}) => {
+export const Chat: React.FC<{t: number; s: Shot}> = ({t, s}) => {
   const a = O(s.at), b = O(s.end);
   if (t < a || t > b + 0.3) return null;
   const k = popAt(t, a);
@@ -172,7 +172,7 @@ const Chat: React.FC<{t: number; s: Shot}> = ({t, s}) => {
 };
 
 /** Her gym clip, full screen, on "whatever gym her layover had". */
-const Gym: React.FC<{t: number}> = ({t}) => {
+export const Gym: React.FC<{t: number}> = ({t}) => {
   const a = O(37.91), b = O(41.6);
   if (t < a || t > b + 0.25) return null;
   const k = tween(t, a, 0.25, EASE_OUT);
@@ -187,7 +187,7 @@ const Gym: React.FC<{t: number}> = ({t}) => {
 };
 
 /** Wall of her appreciation messages, popping in one by one (Bhavika keeps talking underneath). */
-const WALL = {a: O(61.0), b: O(68.2)};
+export const WALL = {a: O(61.0), b: O(68.2)};
 const MSGS = [
   {src: 'priya/m1.png', x: 60, y: 110, w: 460},
   {src: 'priya/m3.png', x: 560, y: 90, w: 460},
@@ -218,7 +218,7 @@ const Wall: React.FC<{t: number}> = ({t}) => {
 };
 
 /** Her own words from the call: the iPad recording on a soft, dark backdrop. */
-const Testimonial: React.FC<{t: number}> = ({t}) => {
+export const Testimonial: React.FC<{t: number}> = ({t}) => {
   if (t < TEST.a - 0.05 || t > TEST.b + 0.05) return null;
   const k = tween(t, TEST.a, 0.45, EASE_OUT);
   return (
@@ -262,7 +262,7 @@ const Photo: React.FC<{t: number; at: number; src: string; x: number; y: number;
     </div>
   );
 };
-const BeforeAfter: React.FC<{t: number; stat?: boolean}> = ({t, stat}) => {
+export const BeforeAfter: React.FC<{t: number; stat?: boolean}> = ({t, stat}) => {
   if (t < BA.a || t > BA.b + 0.4) return null;
   const a = BA.a, p2 = BA.p2;
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
@@ -295,8 +295,8 @@ const Flare: React.FC<{t: number; at: number}> = ({t, at}) => {
 };
 
 type Cap = {text: string; s: number; e: number};
-const CAPS = captions as Cap[];
-const Subs: React.FC<{t: number; marker?: boolean}> = ({t, marker}) => {
+export const CAPS = captions as Cap[];
+export const Subs: React.FC<{t: number; marker?: boolean}> = ({t, marker}) => {
   let i = -1;
   CAPS.forEach((c, j) => {
     if (c.s - 0.03 <= t) i = j;
@@ -319,7 +319,7 @@ const Subs: React.FC<{t: number; marker?: boolean}> = ({t, marker}) => {
 // ------------------------------------------------------------------------------------------------
 export type PriyaOpts = {iconMode?: 'icons' | 'badge' | 'marker' | 'none'; wallMode?: 'old' | 'feed' | 'stack' | 'grid'; numMode?: 'none' | 'sticker' | 'stat' | 'counter'};
 type Wd = {w: string; s: number; e: number};
-const WORDS = words as Wd[];
+export const WORDS = words as Wd[];
 const wordAt = (w: string, near: number) => O(WORDS.reduce((best, x) => (x.w.replace(/[^\w]/g, '').toLowerCase() === w && Math.abs(x.s - near) < Math.abs(best - near) ? x.s : best), 1e9));
 const N = {w72: wordAt('72', 56), w66: wordAt('66', 57.4), w34: wordAt('34', 58.7), w28: wordAt('28', 59.9)};
 
@@ -343,9 +343,9 @@ const Badge: React.FC<{t: number; ic: Icon; slot: number}> = ({t, ic, slot}) => 
 };
 
 /** B: key words in the subtitles get a soft marker swipe as she says them. */
-const KEYS = ['kitchen', 'routine', 'flights', '6', 'inches', 'waist', '90', 'days', 'layovers', 'meal', '5', 'years', 'hotel', 'country', 'airport', 'gym', 'two', 'kilos', 'sugar', 'full', 'abs', 'mirror', '72', '66', '34', '28'];
+export const KEYS = ['kitchen', 'routine', 'flights', '6', 'inches', 'waist', '90', 'days', 'layovers', 'meal', '5', 'years', 'hotel', 'country', 'airport', 'gym', 'two', 'kilos', 'sugar', 'full', 'abs', 'mirror', '72', '66', '34', '28'];
 const SKIP_MARK = (w: string, text: string) => (w === 'days' && !/90 days/.test(text)) || (w === 'inches' && !/6 inches/.test(text)) || (w === 'years' && !/5 years/.test(text)) || (w === 'two' && !/two kilos/i.test(text)) || (w === 'kilos' && !/two kilos/i.test(text));
-const MarkedLine: React.FC<{t: number; c: {text: string; s: number; e: number}}> = ({t, c}) => {
+export const MarkedLine: React.FC<{t: number; c: {text: string; s: number; e: number}}> = ({t, c}) => {
   const toks = c.text.split(' ');
   const ws = WORDS.filter((x) => O(x.s) >= c.s - 0.15 && O(x.s) <= c.e + 0.1);
   return (
@@ -379,7 +379,7 @@ const WallBg: React.FC<{t: number}> = ({t}) => {
   const bg = Math.min(tween(t, WALL.a, 0.3, EASE_OUT), 1 - tween(t, WALL.b, 0.3, EASE_IN));
   return <AbsoluteFill style={{background: 'rgba(10,10,14,0.66)', backdropFilter: 'blur(18px)', opacity: bg}} />;
 };
-const WallFeed: React.FC<{t: number}> = ({t}) => {
+export const WallFeed: React.FC<{t: number}> = ({t}) => {
   if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;
   const w = 600, gap = 30, bottom = 1780;
   const step = (WALL.b - WALL.a - 0.4) / FEED.length;
@@ -485,7 +485,7 @@ const Pill: React.FC<{t: number; at: number; text: string; x: number; y: number}
       scale: `${lerp(Math.min(1.08, k), 0.3, 1)}`, opacity: Math.min(1, k * 3) * (1 - tween(t, BA.b, 0.35, EASE_IN)), translate: '-50% 0'}}>{text}</div>
   );
 };
-const Numbers: React.FC<{t: number; mode: string}> = ({t, mode}) => {
+export const Numbers: React.FC<{t: number; mode: string}> = ({t, mode}) => {
   if (mode === 'none' || t < BA.a || t > BA.b + 0.4) return null;
   const o = 1 - tween(t, BA.b, 0.35, EASE_IN);
   if (mode === 'sticker') {
