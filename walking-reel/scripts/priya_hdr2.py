@@ -147,7 +147,7 @@ else:
 LIFT = (2.2, 2.4)
 WHITE = float(sdr_to_hlg(np.full((1, 1, 3), 255, np.uint8), *LIFT)[0, 0, 0])
 RING = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))
-GLOW = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))
+GLOW = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))
 GAP0, GAP1 = round(S0 * FPS), round((S0 + G) * FPS)
 last = lastm = None; used = 0
 for f in range(N):
@@ -180,8 +180,8 @@ for f in range(N):
         k = min(1.0, (t - BHAV[0]) / 0.2) * (1 - min(1.0, max(0.0, (t - BHAV[1]) / 0.3)))
         ring = cv2.GaussianBlur(cv2.dilate((m > 0.5).astype(np.uint8), RING).astype(np.float32), (0, 0), 1.2)
         # soft black glow outside the white outline, so she separates from the light wall
-        glow = cv2.GaussianBlur(cv2.dilate((m > 0.5).astype(np.uint8), GLOW).astype(np.float32), (0, 0), 14)
-        g = (np.clip(glow - m, 0, 1) * 0.6 * k)[..., None]
+        glow = cv2.GaussianBlur(cv2.dilate((m > 0.5).astype(np.uint8), GLOW).astype(np.float32), (0, 0), 12)
+        g = (np.clip(glow - m, 0, 1) * 0.85 * k)[..., None]
         base = base * (1 - g)
         o = (np.clip(ring - m, 0, 1) * k)[..., None]
         base = base * (1 - o) + WHITE * o

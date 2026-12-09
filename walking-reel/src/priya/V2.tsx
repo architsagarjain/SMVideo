@@ -424,7 +424,7 @@ const BhavikaTag: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}> =
           <div style={{position: 'absolute', left: 0, right: 0, top: tag === 'pill' ? 480 : 380}}>
             <NameTag t={t} at={BHAV.a + 0.1} name="Bhavika" role="Founder, PeakX" mode={tag} align="center" />
           </div>
-          <HandArrow x={640} y={490} d={d} color={COACH_GREEN} />
+          <HandArrow x={610} y={515} d={d} color={COACH_GREEN} flip />
         </>
       )}
     </AbsoluteFill>
