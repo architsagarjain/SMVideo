@@ -9,7 +9,7 @@ Usage: python3 scripts/priya_hdr2.py <layer_dir> <audio.wav> <out.mp4> [<base.mp
 With a base video and frame ranges (splice fix): only those frames are recomposited, from layers named
 <layer>_<a>.webm rendered with --frames=a-b; every other frame is taken from the base video.
 """
-import glob, json, subprocess, sys
+import glob, json, os, subprocess, sys
 import numpy as np, cv2
 
 LD, audio_p, out_p = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -49,7 +49,8 @@ WALL = (O(61.0), O(68.2))
 BHAV = (27.21, 29.6)
 # front-layer brightness lift: full-screen B-roll (gym, testimonial) a lot, photo cards a little
 BROLL = [(O(37.91) - 0.05, O(41.6) + 0.3, 1.9, 2.15), (S0 - 0.05, S0 + G + 0.05, 1.9, 2.15),
-         (0, 3.15, 1.7, 2.4), (10.4, 19.2, 1.3, 2.3), (18.7, 21.7, 1.3, 2.3)]
+         (0, 3.15, 1.7, 2.4), (10.4, 19.2, 1.3, 2.3), (18.7, 21.7, 1.3, 2.3),
+         (27.1, 30.0, 2.2, 2.4)]  # Bhavika name card: lifted like the subtitle labels
 
 # --- readers -------------------------------------------------------------------------------------
 def reader(args, shape, dtype):
@@ -129,6 +130,7 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
                         '-c:v', 'libx265', '-preset', 'medium', '-crf', '16', '-tag:v', 'hvc1',
                         '-x265-params', 'colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:range=limited:repeat-headers=1:log-level=error',
                         '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv',
+                        *(['-ss', f"{int(os.environ['TRIM']) / FPS:.4f}"] if os.environ.get('TRIM') else []),
                         '-movflags', '+faststart', out_p], stdin=subprocess.PIPE)
 foot, matte = footage_frames(), matte_frames()
 if BASE:

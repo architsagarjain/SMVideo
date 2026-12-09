@@ -39,8 +39,8 @@ def cues(cue, rng):
         else: cue(src(t_out), name, g, off)
         used.append(t_out)
     # hook: a hit as the page slams in, a key tap per word, camera shutter + whoosh as each photo pops
-    at(0.0, "pack:x_boom", -17)
-    at(0.0, "pack:x_clickhit", -14)
+    at(0.57, "pack:x_boom", -17)                       # the video starts as she starts speaking (first 17 frames trimmed)
+    at(0.57, "pack:x_clickhit", -14)
     for tk, t in HOOK[1:]:
         if bare(tk) not in ('cabin', 'kitchen'):  # those two get the photo sounds instead
             at(t, "pack:y_key", -17)

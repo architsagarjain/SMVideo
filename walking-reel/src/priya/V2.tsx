@@ -32,6 +32,7 @@ export type V2Opts = {
   photoMode?: 'carousel' | 'pop';
   stickerMode?: 'cutout' | 'card';
   endMode?: 'button' | 'tagline';
+  tagMode?: 'hand' | 'blocks' | 'pill' | 'bar';
   layer?: 'all' | 'front' | 'behind' | 'top';
 };
 
@@ -302,6 +303,9 @@ const Carousel: React.FC<{t: number; mode: 'carousel' | 'pop'}> = ({t, mode}) =>
 // ------------------------------------------------------------------------------------------------
 const HandArrow: React.FC<{x: number; y: number; flip?: boolean; d: number; color: string}> = ({x, y, flip, d, color}) => (
   <svg width={150} height={120} viewBox="0 0 150 120" style={{position: 'absolute', left: x, top: y, scale: flip ? '-1 1' : undefined}}>
+    {/* white underlay so the arrow reads on the busy wall */}
+    <path d="M12 14 C 70 10, 118 40, 120 100" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
+    <path d="M100 84 L120 104 L136 80" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={d > 0.85 ? 1 : 0} />
     <path d="M12 14 C 70 10, 118 40, 120 100" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />
     <path d="M100 84 L120 104 L136 80" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={d > 0.85 ? 1 : 0} />
   </svg>
@@ -309,15 +313,54 @@ const HandArrow: React.FC<{x: number; y: number; flip?: boolean; d: number; colo
 const Hand: React.FC<{x: number; y: number; lines: string[]; t: number; at: number; color?: string; size?: number}> = ({x, y, lines: ls, t, at, color = INK, size = 72}) => {
   const p = tween(t, at, 0.45, EASE_OUT);
   return (
-    <div style={{position: 'absolute', left: x, top: y, fontFamily: HAND, fontWeight: 700, fontSize: size, lineHeight: 0.92, color, textShadow: color === INK ? '0 0 16px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.8)' : '0 2px 10px rgba(0,0,0,0.45)', clipPath: `inset(0 ${(1 - p) * 100}% 0 0)`}}>
+    <div style={{position: 'absolute', left: x, top: y, fontFamily: HAND, fontWeight: 700, fontSize: size, lineHeight: 0.92, color, clipPath: `inset(-30px ${(1 - p) * 100}% -30px -30px)`,
+      ...(color === INK ? {background: W, borderRadius: 18, padding: '10px 20px 14px', boxShadow: '0 12px 28px -12px rgba(0,0,0,0.5)'} : {textShadow: '0 2px 10px rgba(0,0,0,0.45)'})}}>
       {ls.map((l, i) => (
         <div key={i}>{l}</div>
       ))}
     </div>
   );
 };
+type TagMode = 'hand' | 'blocks' | 'pill' | 'bar';
+const NameTag: React.FC<{t: number; at: number; name: string; role: string; mode: TagMode; align?: 'left' | 'right' | 'center'}> = ({t, at, name, role, mode, align = 'left'}) => {
+  const p = tween(t, at, 0.4, EASE_OUT);
+  const p2 = tween(t, at + 0.12, 0.4, EASE_OUT);
+  const ai = align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start';
+  const sh = '0 14px 30px -12px rgba(0,0,0,0.5)';
+  if (mode === 'blocks') {
+    return (
+      <div style={{display: 'flex', flexDirection: 'column', alignItems: ai, gap: 6}}>
+        <div style={{background: COACH_GREEN, color: W, fontFamily: TIGHT, fontWeight: 800, fontSize: 64, lineHeight: 1, padding: '10px 22px 14px', borderRadius: 12, boxShadow: sh, clipPath: `inset(0 ${(1 - p) * 100}% 0 0 round 12px)`}}>{name}</div>
+        <div style={{background: '#111', color: W, fontFamily: TIGHT, fontWeight: 600, fontSize: 36, lineHeight: 1, padding: '10px 18px 12px', borderRadius: 10, boxShadow: sh, clipPath: `inset(0 ${(1 - p2) * 100}% 0 0 round 10px)`}}>{role}</div>
+      </div>
+    );
+  }
+  if (mode === 'pill') {
+    return (
+      <div style={{display: 'flex', justifyContent: ai}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 16, background: W, borderRadius: 999, padding: '14px 30px 16px 22px', boxShadow: sh, fontFamily: TIGHT, fontSize: 42, lineHeight: 1, opacity: Math.min(1, p * 2), scale: `${lerp(p, 0.8, 1)}`}}>
+          <div style={{width: 22, height: 22, borderRadius: 99, background: COACH_GREEN}} />
+          <span style={{fontWeight: 800, color: INK}}>{name}</span>
+          <span style={{fontWeight: 500, color: '#7A7A7A'}}>{role}</span>
+        </div>
+      </div>
+    );
+  }
+  // bar: white card with a green accent bar on the left
+  return (
+    <div style={{display: 'flex', justifyContent: ai}}>
+      <div style={{display: 'flex', background: W, borderRadius: 14, overflow: 'hidden', boxShadow: sh, translate: `${(1 - p) * (align === 'right' ? 60 : -60)}px 0`, opacity: Math.min(1, p * 2)}}>
+        <div style={{width: 14, background: COACH_GREEN}} />
+        <div style={{padding: '16px 28px 18px 22px', fontFamily: TIGHT, lineHeight: 1.05}}>
+          <div style={{fontWeight: 800, fontSize: 56, color: INK}}>{name}</div>
+          <div style={{fontWeight: 600, fontSize: 32, color: GREEN_INK, marginTop: 6}}>{role}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
 const OUTLINE = 'drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(0 6px 0 #fff) drop-shadow(0 -6px 0 #fff) drop-shadow(0 16px 24px rgba(0,0,0,0.35))';
-const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'}> = ({t, mode}) => {
+const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}> = ({t, mode, tag}) => {
   if (t < PRIYA.a || t > PRIYA.b + 0.3) return null;
   const k = popAt(t, PRIYA.a);
   const o = 1 - tween(t, PRIYA.b, 0.3, EASE_IN);
@@ -339,12 +382,20 @@ const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'}> = ({t, mode})
       <div style={{position: 'absolute', right: 26, top: 60, height: 560, scale: `${lerp(Math.min(1.05, k), 0.6, 1)}`, opacity: Math.min(1, k * 3), transformOrigin: '50% 100%'}}>
         <Img src={staticFile('priya/priya_dress_cut.png')} style={{height: 560, filter: OUTLINE}} />
       </div>
-      <Hand x={400} y={110} lines={['Priya,', 'cabin crew']} t={t} at={PRIYA.a + 0.25} />
-      <HandArrow x={630} y={262} d={d} color={GREEN_INK} />
+      {tag === 'hand' ? (
+        <>
+          <Hand x={400} y={110} lines={['Priya,', 'cabin crew']} t={t} at={PRIYA.a + 0.25} />
+          <HandArrow x={630} y={262} d={d} color={GREEN_INK} />
+        </>
+      ) : (
+        <div style={{position: 'absolute', right: 390, top: tag === 'pill' ? 300 : 260}}>
+          <NameTag t={t} at={PRIYA.a + 0.25} name="Priya" role="Cabin crew" mode={tag} align="right" />
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
-const BhavikaTag: React.FC<{t: number; mode: 'cutout' | 'card'}> = ({t, mode}) => {
+const BhavikaTag: React.FC<{t: number; mode: 'cutout' | 'card'; tag: TagMode}> = ({t, mode, tag}) => {
   if (t < BHAV.a || t > BHAV.b + 0.3) return null;
   const o = 1 - tween(t, BHAV.b, 0.3, EASE_IN);
   const d = tween(t, BHAV.a + 0.3, 0.5, EASE_OUT);
@@ -360,8 +411,16 @@ const BhavikaTag: React.FC<{t: number; mode: 'cutout' | 'card'}> = ({t, mode}) =
   }
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <Hand x={700} y={300} lines={['Bhavika,', 'Founder of', 'PeakX']} t={t} at={BHAV.a + 0.1} />
-      <HandArrow x={600} y={480} d={d} color={GREEN_INK} flip />
+      {tag === 'hand' ? (
+        <>
+          <Hand x={700} y={300} lines={['Bhavika,', 'Founder of', 'PeakX']} t={t} at={BHAV.a + 0.1} />
+          <HandArrow x={600} y={480} d={d} color={GREEN_INK} flip />
+        </>
+      ) : (
+        <div style={{position: 'absolute', left: 0, right: 0, top: tag === 'pill' ? 480 : 380}}>
+          <NameTag t={t} at={BHAV.a + 0.1} name="Bhavika" role="Founder, PeakX" mode={tag} align="center" />
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
@@ -409,7 +468,7 @@ const HerPreview: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', layer = 'all'}) => {
+export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', tagMode = 'hand', layer = 'all'}) => {
   const t = useCurrentFrame() / FPS;
   const all = layer === 'all';
   const side = subMode !== 'centre';
@@ -427,8 +486,8 @@ export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', p
     <>
       {hookMode === 'none' ? <HookNone t={t} /> : <Hook t={t} dark={hookMode === 'dark'} />}
       <Carousel t={t} mode={photoMode} />
-      <PriyaSticker t={t} mode={stickerMode} />
-      <BhavikaTag t={t} mode={stickerMode} />
+      <PriyaSticker t={t} mode={stickerMode} tag={tagMode} />
+      <BhavikaTag t={t} mode={stickerMode} tag={tagMode} />
       <Gym t={t} />
       <WallFeed t={t} />
       {CHATS.map((s, i) => (
