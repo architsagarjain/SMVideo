@@ -61,14 +61,14 @@ const zoomAt = (src: number) => {
 // Her footage, split around the testimonial gap
 // ------------------------------------------------------------------------------------------------
 export const COACH = {at: O(71.82), sub: O(69.9)};
-export const BehindCoach: React.FC<{t: number}> = ({t}) => {
+export const BehindCoach: React.FC<{t: number; color?: string; stroke?: number}> = ({t, color = '#16141C', stroke = 0}) => {
   if (t < COACH.at - 0.05) return null;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 545, display: 'flex', justifyContent: 'center', gap: 6}}>
       {'COACH'.split('').map((ch, i) => {
         const p = tween(t, COACH.at + i * 0.05, 0.4, EASE_OUT);
         return (
-          <span key={i} style={{fontFamily: ANTON, fontSize: 330, lineHeight: 1, color: '#16141C', opacity: Math.min(1, p * 2), translate: `0 ${lerp(p, 160, 0)}px`, display: 'inline-block'}}>{ch}</span>
+          <span key={i} style={{fontFamily: ANTON, fontSize: 330, lineHeight: 1, color, ...(stroke ? {WebkitTextStroke: `${stroke}px #050505`, paintOrder: 'stroke fill'} : {}), opacity: Math.min(1, p * 2), translate: `0 ${lerp(p, 160, 0)}px`, display: 'inline-block'}}>{ch}</span>
         );
       })}
     </div>

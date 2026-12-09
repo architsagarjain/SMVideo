@@ -22,6 +22,7 @@ const W = '#FFFFFF';
 const INK = '#121212';
 const GREEN = BRAND; // PeakX green
 const GREEN_INK = '#178A33';
+const COACH_GREEN = '#14B83A'; // saturated PeakX green that holds up against her light wall
 export const V2_END = 85.42; // end card starts (output s)
 export const V2_FRAMES = Math.round((V2_END + 1.9) * FPS);
 
@@ -123,7 +124,7 @@ const Word: React.FC<{t: number; at: number; text: string; k: boolean; color: st
 /** Side subtitles, stacked beside her head (rendered in the layer behind her, so they tuck behind her hair).
  * Ink mode sits each line on a white label so it reads on the busy wall; a line's label grows word by word. */
 const SideSubs: React.FC<{t: number; mode: 'side' | 'ink'}> = ({t, mode}) => {
-  if (t < HOOK_END || t >= V2_END || OVERLAYS.some((w) => inWin(t, w)) || inWin(t, {a: WALL.a - 0.1, b: WALL.b + 0.3})) return null;
+  if (t < HOOK_END || t >= COACH.at - 0.1 || OVERLAYS.some((w) => inWin(t, w)) || inWin(t, {a: WALL.a - 0.1, b: WALL.b + 0.3})) return null;
   const c = chunkAt(t);
   if (!c || c.test) return null;
   const ls = lines(c.toks, 9);
@@ -337,7 +338,7 @@ const PriyaSticker: React.FC<{t: number; mode: 'cutout' | 'card'}> = ({t, mode})
         <Img src={staticFile('priya/priya_cut.png')} style={{height: 600, filter: OUTLINE}} />
       </div>
       <Hand x={400} y={110} lines={['Priya,', 'cabin crew']} t={t} at={PRIYA.a + 0.25} />
-      <HandArrow x={620} y={190} d={d} color={GREEN_INK} />
+      <HandArrow x={630} y={262} d={d} color={GREEN_INK} />
     </AbsoluteFill>
   );
 };
@@ -416,7 +417,7 @@ export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', p
       {side ? <SideSubs t={t} mode={subMode === 'ink' ? 'ink' : 'side'} /> : null}
       {hookMode === 'none' ? <HookWordsSide t={t} /> : null}
       <AbsoluteFill style={{scale: `${zoom2(t)}`, transformOrigin: `${ZOOM_ORIGIN.x}px ${ZOOM_ORIGIN.y}px`}}>
-        <BehindCoach t={t} />
+        <BehindCoach t={t} color={COACH_GREEN} stroke={16} />
       </AbsoluteFill>
     </>
   );
@@ -455,5 +456,4 @@ export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', p
   );
 };
 void ANTON;
-void COACH;
 void GROT;

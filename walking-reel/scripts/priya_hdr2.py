@@ -5,12 +5,16 @@ src/priya/v2plan.json (about 540, 900), the blur behind the before/after and mes
 gap. Her matte (out/priya_alpha_720.mp4, same frame order as the footage) keeps the "behind" layer (subtitle
 labels, COACH) behind her and draws the white outline round Bhavika. Layers from PriyaV2 `layer`:
   behind - side subtitles + COACH, behind her     front - hook, photos, stickers, inserts     top - small subs, end card
-Usage: python3 scripts/priya_hdr2.py <layer_dir> <audio.wav> <out.mp4>
+Usage: python3 scripts/priya_hdr2.py <layer_dir> <audio.wav> <out.mp4> [<base.mp4> <a-b,c-d>]
+With a base video and frame ranges (splice fix): only those frames are recomposited, from layers named
+<layer>_<a>.webm rendered with --frames=a-b; every other frame is taken from the base video.
 """
 import glob, json, subprocess, sys
 import numpy as np, cv2
 
 LD, audio_p, out_p = sys.argv[1], sys.argv[2], sys.argv[3]
+BASE = sys.argv[4] if len(sys.argv) > 5 else None
+RANGES = [tuple(map(int, r.split('-'))) for r in sys.argv[5].split(',')] if BASE else []
 W, H, FPS = 1080, 1920, 30
 N = 2615
 S0, G = 53.62, 11.2
@@ -127,7 +131,16 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
                         '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv',
                         '-movflags', '+faststart', out_p], stdin=subprocess.PIPE)
 foot, matte = footage_frames(), matte_frames()
-behind, front, top = layer_frames(f'{LD}/behind.webm'), layer_frames(f'{LD}/front.webm'), layer_frames(f'{LD}/top.webm')
+if BASE:
+    base_v = reader(['-i', BASE, '-vf', 'scale=in_color_matrix=bt2020:in_range=tv:flags=lanczos,format=rgb48le', '-pix_fmt', 'rgb48le'], (H, W, 3), np.uint16)
+    def ranged(name):
+        its = {a: layer_frames(f'{LD}/{name}_{a}.webm') for a, b in RANGES}
+        for f in range(N):
+            r = next((a for a, b in RANGES if a <= f <= b), None)
+            yield next(its[r]) if r is not None else None
+    behind, front, top = ranged('behind'), ranged('front'), ranged('top')
+else:
+    behind, front, top = layer_frames(f'{LD}/behind.webm'), layer_frames(f'{LD}/front.webm'), layer_frames(f'{LD}/top.webm')
 # subtitle labels, outline and end card are lifted to sit level with her (bright) wall, not grey against it
 LIFT = (2.2, 2.4)
 WHITE = float(sdr_to_hlg(np.full((1, 1, 3), 255, np.uint8), *LIFT)[0, 0, 0])
@@ -141,6 +154,12 @@ for f in range(N):
         if nxt is not None:
             last = nxt; used += 1
             lastm = next(matte, lastm)
+    if BASE:
+        bf = next(base_v)
+        if not any(a <= f <= b for a, b in RANGES):
+            next(behind); next(front); next(top)
+            enc.stdin.write(bf.astype('<u2').tobytes())
+            continue
     Mt = M(t)
     base = cv2.warpAffine(last, Mt, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     m = cv2.warpAffine(lastm, Mt, (W, H), flags=cv2.INTER_LINEAR)
