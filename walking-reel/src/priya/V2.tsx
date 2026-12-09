@@ -21,7 +21,7 @@ loadFont({family: HAND, url: staticFile('fonts/Caveat.ttf'), weight: '400 700'})
 const W = '#FFFFFF';
 const INK = '#121212';
 const GREEN = BRAND; // PeakX green
-const GREEN_INK = '#1E9E3E';
+const GREEN_INK = '#178A33';
 export const V2_END = 85.42; // end card starts (output s)
 export const V2_FRAMES = Math.round((V2_END + 1.9) * FPS);
 
@@ -75,7 +75,7 @@ export const CHUNKS: Chunk[] = (() => {
   return CAPS.map((c) => {
     const toks = c.text.split(' ');
     const test = c.s >= TEST.a - 0.05 && c.s < TEST.b;
-    const ws = test ? [] : WORDS.filter((w) => O(w.s) >= c.s - 0.12 && O(w.s) <= c.e + 0.05);
+    const ws = test ? [] : WORDS.filter((w) => O(w.s) >= c.s - 0.12 && O(w.s) < c.e - 0.02);
     const times = toks.map((_, i) => (ws.length === toks.length ? O(ws[i].s) : c.s + ((c.e - c.s) * i) / toks.length));
     const keys = toks.map((tk, i) => KEYW.includes(bare(tk)) || isNum(tk) || (UNITS.includes(bare(tk)) && i > 0 && isNum(toks[i - 1])));
     const forced = (plan as {side: Record<string, 'L' | 'R'>}).side[c.s.toFixed(2)];
@@ -115,10 +115,13 @@ const lines = (toks: string[], max: number) => {
 
 const Word: React.FC<{t: number; at: number; text: string; k: boolean; color: string; kc: string}> = ({t, at, text, k, color, kc}) => {
   const p = tween(t, at - 0.02, 0.1, EASE_OUT);
-  return <span style={{opacity: p, color: k ? kc : color, fontWeight: k ? 800 : 600, display: 'inline-block', translate: `0 ${(1 - p) * 10}px`}}>{text}</span>;
+  // key words land with a small punch (they also get a sound)
+  const pk = k ? 1 + 0.22 * (1 - tween(t, at - 0.02, 0.22, EASE_OUT)) : 1;
+  return <span style={{opacity: p, color: k ? kc : color, fontWeight: k ? 800 : 600, display: 'inline-block', translate: `0 ${(1 - p) * 10}px`, scale: `${pk}`}}>{text}</span>;
 };
 
-/** Side subtitles, stacked beside her head (rendered in the layer behind her, so they tuck behind her hair). */
+/** Side subtitles, stacked beside her head (rendered in the layer behind her, so they tuck behind her hair).
+ * Ink mode sits each line on a white label so it reads on the busy wall; a line's label grows word by word. */
 const SideSubs: React.FC<{t: number; mode: 'side' | 'ink'}> = ({t, mode}) => {
   if (t < HOOK_END || t >= V2_END || OVERLAYS.some((w) => inWin(t, w)) || inWin(t, {a: WALL.a - 0.1, b: WALL.b + 0.3})) return null;
   const c = chunkAt(t);
@@ -127,18 +130,24 @@ const SideSubs: React.FC<{t: number; mode: 'side' | 'ink'}> = ({t, mode}) => {
   const ink = mode === 'ink';
   const left = c.side === 'L';
   return (
-    <div style={{position: 'absolute', top: 640, left: left ? 64 : 776, width: 300, fontFamily: TIGHT, fontSize: 64, lineHeight: 0.98, letterSpacing: -1.6,
-      textShadow: ink ? '0 0 14px rgba(255,255,255,0.55)' : '0 2px 12px rgba(0,0,0,0.45), 0 0 2px rgba(0,0,0,0.35)'}}>
-      {ls.map((ln, li) => (
-        <div key={li} style={{whiteSpace: 'nowrap'}}>
-          {ln.map((i, j) => (
-            <React.Fragment key={i}>
-              {j ? ' ' : ''}
-              <Word t={t} at={c.times[i]} text={c.toks[i]} k={c.keys[i]} color={ink ? INK : W} kc={ink ? GREEN_INK : GREEN} />
-            </React.Fragment>
-          ))}
-        </div>
-      ))}
+    <div style={{position: 'absolute', top: 630, ...(left ? {left: 54} : {right: 54}), display: 'flex', flexDirection: 'column', alignItems: left ? 'flex-start' : 'flex-end', gap: 8,
+      fontFamily: TIGHT, fontSize: 62, lineHeight: 1.0, letterSpacing: -1.4,
+      textShadow: ink ? undefined : '0 2px 12px rgba(0,0,0,0.45), 0 0 2px rgba(0,0,0,0.35)'}}>
+      {ls.map((ln, li) => {
+        const shown = ln.filter((i) => t >= c.times[i] - 0.03);
+        if (!shown.length) return null;
+        const k0 = tween(t, c.times[ln[0]] - 0.03, 0.14, EASE_OUT);
+        return (
+          <div key={li} style={{whiteSpace: 'nowrap', ...(ink ? {background: W, borderRadius: 14, padding: '6px 16px 10px', boxShadow: '0 10px 24px -12px rgba(0,0,0,0.45)', opacity: k0, scale: `${lerp(k0, 0.85, 1)}`, transformOrigin: left ? '0% 50%' : '100% 50%'} : {})}}>
+            {shown.map((i, j) => (
+              <React.Fragment key={i}>
+                {j ? ' ' : ''}
+                <Word t={t} at={c.times[i]} text={c.toks[i]} k={c.keys[i]} color={ink ? INK : W} kc={ink ? GREEN_INK : GREEN} />
+              </React.Fragment>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -388,7 +397,7 @@ const HerPreview: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const PriyaV2: React.FC<V2Opts> = ({subMode = 'side', hookMode = 'page', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', layer = 'all'}) => {
+export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', layer = 'all'}) => {
   const t = useCurrentFrame() / FPS;
   const all = layer === 'all';
   const side = subMode !== 'centre';
