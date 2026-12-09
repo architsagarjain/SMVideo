@@ -129,9 +129,13 @@ const SideSubs: React.FC<{t: number; mode: 'side' | 'ink'}> = ({t, mode}) => {
   const ls = lines(c.toks, 9);
   const ink = mode === 'ink';
   const left = c.side === 'L';
+  // keep each label clear of her head: long hyphenated words break in two, and a chunk with a long line shrinks
+  const disp = (tk: string) => (tk.length > 10 && tk.includes('-') ? tk.split('-').map((x, i, a) => (i < a.length - 1 ? x + '-' : x)) : [tk]);
+  const longest = Math.max(...ls.map((ln) => Math.max(ln.map((i) => c.toks[i]).join(' ').length > 10 && ln.length === 1 ? Math.max(...disp(c.toks[ln[0]]).map((x) => x.length)) : ln.map((i) => c.toks[i]).join(' ').length)));
+  const fs = Math.min(62, 300 / (0.5 * longest));
   return (
     <div style={{position: 'absolute', top: 630, ...(left ? {left: 54} : {right: 54}), display: 'flex', flexDirection: 'column', alignItems: left ? 'flex-start' : 'flex-end', gap: 8,
-      fontFamily: TIGHT, fontSize: 62, lineHeight: 1.0, letterSpacing: -1.4,
+      fontFamily: TIGHT, fontSize: fs, lineHeight: 1.0, letterSpacing: -1.4,
       textShadow: ink ? undefined : '0 2px 12px rgba(0,0,0,0.45), 0 0 2px rgba(0,0,0,0.35)'}}>
       {ls.map((ln, li) => {
         const shown = ln.filter((i) => t >= c.times[i] - 0.03);
@@ -142,7 +146,12 @@ const SideSubs: React.FC<{t: number; mode: 'side' | 'ink'}> = ({t, mode}) => {
             {shown.map((i, j) => (
               <React.Fragment key={i}>
                 {j ? ' ' : ''}
-                <Word t={t} at={c.times[i]} text={c.toks[i]} k={c.keys[i]} color={ink ? INK : W} kc={ink ? GREEN_INK : GREEN} />
+                {disp(c.toks[i]).map((part, pi) => (
+                  <React.Fragment key={pi}>
+                    {pi ? <br /> : null}
+                    <Word t={t} at={c.times[i]} text={part} k={c.keys[i]} color={ink ? INK : W} kc={ink ? GREEN_INK : GREEN} />
+                  </React.Fragment>
+                ))}
               </React.Fragment>
             ))}
           </div>
