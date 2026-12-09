@@ -10,6 +10,7 @@ import {EpgReel, EPG_FRAMES} from './epg/Reel';
 import {CheeseReel, CHEESE_FRAMES} from './cheese/Reel';
 import {PriyaReel, PRIYA_FRAMES} from './priya/Reel';
 import {PriyaV2, V2_FRAMES} from './priya/V2';
+import {Landing, LANDING_FRAMES} from './landing/Landing';
 import {PriyaBaMock} from './priya/BaMock';
 import {BoardMock} from './choc/boardMock';
 import {ChocMock} from './choc/chocMock';
@@ -76,6 +77,7 @@ export const Root: React.FC = () => {
     <Composition id="BloodTests" component={M1Reel} durationInFrames={M1_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="BreakfastSwaps" component={M2Reel} durationInFrames={M2_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="LeakClip" component={LeakClip} durationInFrames={34} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{seed: 0}} />
+    <Composition id="Landing" component={Landing} durationInFrames={LANDING_FRAMES} fps={FPS} width={1920} height={1080} defaultProps={{layer: 'all' as const}} />
     <Composition id="LandingPage" component={LpReel} durationInFrames={LP_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="DarkChocolate" component={ChocReel} durationInFrames={CHOC_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="ChocMock" component={ChocMock} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{v: 's1'}} />

@@ -1,16 +1,13 @@
-// Render review stills: node scripts/stills.mjs outDir frame1 frame2 ...
+// Render several stills of one composition from a single bundle.
+// Usage: node scripts/stills.mjs <compId> <outDir> '<props json>' <scale> <frame> [<frame> ...]
 import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition} from '@remotion/renderer';
-import path from 'node:path';
-import fs from 'node:fs';
-
-const [outDir, ...frames] = process.argv.slice(2);
-fs.mkdirSync(outDir, {recursive: true});
-const browserExecutable = process.env.REMOTION_BROWSER || null;
+import path from 'path';
+const [id, outDir, props, scale, ...frames] = process.argv.slice(2);
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
-const composition = await selectComposition({serveUrl, id: process.env.COMP || 'WalkingReel', browserExecutable});
+const inputProps = JSON.parse(props);
+const composition = await selectComposition({serveUrl, id, inputProps});
 for (const f of frames) {
-  await renderStill({composition, serveUrl, frame: Number(f), output: path.join(outDir, `f${String(f).padStart(4, '0')}.png`), browserExecutable, chromiumOptions: {gl: process.env.REMOTION_GL || 'angle'}});
-  process.stdout.write(f + ' ');
+  await renderStill({serveUrl, composition, frame: Number(f), inputProps, output: `${outDir}/f${String(f).padStart(5, '0')}.png`, scale: Number(scale), imageFormat: 'png'});
+  console.log('still', f);
 }
-console.log('done');

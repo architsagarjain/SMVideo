@@ -74,4 +74,5 @@ footage/batch6/
 public/priya/
 # landing page video: raw takes on Drive, proxies rebuilt by scripts/prep_landing.py
 footage/landing/
-public/landing/
+public/landing/*
+!public/landing/emoji/
