@@ -45,7 +45,7 @@ WALL = (O(61.0), O(68.2))
 BHAV = (27.21, 29.6)
 # front-layer brightness lift: full-screen B-roll (gym, testimonial) a lot, photo cards a little
 BROLL = [(O(37.91) - 0.05, O(41.6) + 0.3, 1.9, 2.15), (S0 - 0.05, S0 + G + 0.05, 1.9, 2.15),
-         (0, 2.96, 1.3, 2.3), (10.4, 19.2, 1.3, 2.3), (18.7, 21.7, 1.3, 2.3)]
+         (0, 2.96, 1.7, 2.4), (10.4, 19.2, 1.3, 2.3), (18.7, 21.7, 1.3, 2.3)]
 
 # --- readers -------------------------------------------------------------------------------------
 def reader(args, shape, dtype):
@@ -128,7 +128,9 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
                         '-movflags', '+faststart', out_p], stdin=subprocess.PIPE)
 foot, matte = footage_frames(), matte_frames()
 behind, front, top = layer_frames(f'{LD}/behind.webm'), layer_frames(f'{LD}/front.webm'), layer_frames(f'{LD}/top.webm')
-WHITE = float(sdr_to_hlg(np.full((1, 1, 3), 255, np.uint8))[0, 0, 0])  # reference white in HLG
+# subtitle labels, outline and end card are lifted to sit level with her (bright) wall, not grey against it
+LIFT = (2.2, 2.4)
+WHITE = float(sdr_to_hlg(np.full((1, 1, 3), 255, np.uint8), *LIFT)[0, 0, 0])
 RING = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))
 GAP0, GAP1 = round(S0 * FPS), round((S0 + G) * FPS)
 last = lastm = None; used = 0
@@ -151,7 +153,7 @@ for f in range(N):
     bh = next(behind)
     if bh is not None:
         mm = m[..., None]
-        base = base * mm + over(base.copy(), bh) * (1 - mm)
+        base = base * mm + over(base.copy(), bh, LIFT) * (1 - mm)
     if BHAV[0] <= t <= BHAV[1] + 0.3:  # white outline round Bhavika
         k = min(1.0, (t - BHAV[0]) / 0.2) * (1 - min(1.0, max(0.0, (t - BHAV[1]) / 0.3)))
         ring = cv2.GaussianBlur(cv2.dilate((m > 0.5).astype(np.uint8), RING).astype(np.float32), (0, 0), 1.2)
@@ -159,7 +161,7 @@ for f in range(N):
         base = base * (1 - o) + WHITE * o
     bo = next(((g, gm) for a, b, g, gm in BROLL if a <= t <= b), None)
     base = over(base, next(front), bo)
-    base = over(base, next(top))
+    base = over(base, next(top), LIFT)
     enc.stdin.write((np.clip(base, 0, 1) * 65535).astype('<u2').tobytes())
     if f % 200 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait()

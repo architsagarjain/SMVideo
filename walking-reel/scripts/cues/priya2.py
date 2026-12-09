@@ -33,8 +33,10 @@ CUTS = [z['a'] for z in plan['zoom'][1:]]
 
 def cues(cue, rng):
     used = []
+    LAST = O(74.16)  # last mapped output time; later cues (end card) ride on an output offset from it
     def at(t_out, name, g, off=0.0):
-        cue(src(t_out), name, g, off)
+        if t_out > LAST: cue(src(LAST), name, g, off + t_out - LAST)
+        else: cue(src(t_out), name, g, off)
         used.append(t_out)
     # hook: a hit as the page slams in, a key tap per word, camera shutter + whoosh as each photo pops
     at(0.0, "pack:x_boom", -17)
@@ -44,15 +46,15 @@ def cues(cue, rng):
     for w in ('cabin', 'kitchen'):
         t = next(t for tk, t in HOOK if bare(tk) == w)
         at(t, "pack:whoosh_fast", -16); at(t + 0.02, "pack:y_shutter", -17)
-    at(2.95, "pack:x_whip", -15)                      # hard cut out of the page to her
+    at(2.95, "pack:x_whip", -18)                      # hard cut out of the page to her
     at(2.97, "pack:x_clickhit", -15)
     # photo carousel: a whoosh each time the strip moves on
     for t in (10.5, 12.74, 14.66, 16.11):
         at(t, "pack:whoosh_fast", -16)
     at(18.69, "pack:y_swoosh", -18)
     # stickers: paper slap + pen
-    at(18.77, "pack:x_paper", -15); at(18.8, "pack:x_clickhit", -16)
-    at(27.21, "pack:x_paper", -15); at(27.24, "pack:y_swoosh", -17)
+    at(18.77, "pack:x_paper", -18); at(18.8, "pack:x_clickhit", -16)
+    at(27.21, "pack:x_paper", -18); at(27.24, "pack:y_swoosh", -17)
     # gym clip, chats, before/after, wall (from v1, louder)
     at(O(37.87), "pack:whoosh_fast", -16); at(O(41.55), "pack:whoosh_soft", -19)
     at(O(41.77), "pack:y_notif", -16)
@@ -67,11 +69,11 @@ def cues(cue, rng):
     # CTA: riser into "comment ... coach", a big hit when COACH rises behind her
     at(O(69.75), "pack:y_riser", -19)
     at(O(70.54), "pack:x_clickhit", -14)
-    at(O(71.82), "pack:x_boom", -13); at(O(71.84), "pack:whoosh_deep", -16); at(O(71.82), "pack:hit", -17)
+    at(O(71.82), "pack:x_boom", -16); at(O(71.84), "pack:whoosh_deep", -16); at(O(71.82), "pack:hit", -17)
     # end card: slash whip, logo hit, button ding
-    at(END - 0.05, "pack:x_whip", -14)
-    at(END + 0.45, "pack:x_boom", -17)
-    at(END + 0.5, "pack:y_success", -16)
+    at(END - 0.05, "pack:x_whip", -11)
+    at(END + 0.45, "pack:x_boom", -12)
+    at(END + 0.5, "pack:y_success", -11)
     # every highlighted word: a punchy blip (numbers get a harder click), unless another sound is right there
     for t, tk in KEYS:
         if any(abs(t - u) < 0.18 for u in used):
