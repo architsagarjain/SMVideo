@@ -19,6 +19,9 @@ loadFont({family: TIGHT, url: staticFile('fonts/InterTight.ttf'), weight: '100 9
 
 type Layer = 'all' | 'gfx' | 'media';
 const LayerCtx = createContext<Layer>('all');
+// Style options (defaults = the delivered cut): cap 'tier' | 'box' | 'pop', bg 'dark' | 'blur' | 'grid'
+type Opts = {cap: string; bg: string};
+const OptCtx = createContext<Opts>({cap: 'tier', bg: 'dark'});
 const FPS = plan.fps;
 export const LANDING_FRAMES = plan.frames;
 const S0 = plan.S0, G = plan.G;
@@ -69,9 +72,34 @@ const Photo: React.FC<{img: string; w: number; h: number; pos?: string; radius?:
 // Subtitles: small white words, the key phrase big in green (two-tier, like the reference)
 // ------------------------------------------------------------------------------------------------
 const Captions: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
+  const {cap} = useContext(OptCtx);
   const c = CAPS.find((x) => t >= x.s && t < x.e);
   if (!c) return null;
   const k = c.key;
+  if (cap !== 'tier') {
+    const isKey = (i: number) => !!k && i >= k[0] && i < k[1];
+    const box = cap === 'box';
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: box ? 820 : 800, display: 'flex', justifyContent: 'center'}}>
+        <div style={{display: 'flex', justifyContent: 'center', flexWrap: 'wrap', columnGap: box ? 16 : 30, maxWidth: box ? 1300 : 1400, padding: box ? '14px 34px 18px' : 0,
+          borderRadius: 26, background: box ? 'rgba(8,12,9,0.78)' : 'transparent'}}>
+          {c.w.map((w, i) => {
+            const p = tween(t, w.at - 0.03, 0.18, EASE_OUT);
+            const kk = isKey(i);
+            const st: React.CSSProperties = box
+              ? {fontFamily: TIGHT, fontWeight: kk ? 850 : 650, fontSize: 56, color: kk ? G1 : W}
+              : {fontFamily: TIGHT, fontWeight: 900, fontSize: kk ? 84 : 70, letterSpacing: -1, color: kk ? G1 : W, WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textTransform: 'uppercase',
+                 textShadow: '0 6px 0 rgba(0,0,0,0.9)'};
+            return (
+              <span key={i} style={{...st, lineHeight: 1.15, opacity: p, display: 'inline-block', scale: `${lerp(p, box ? 1 : kk ? 1.35 : 1.15, 1)}`, translate: box ? `0 ${(1 - p) * 8}px` : undefined}}>
+                {w.t}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   const pre = k ? c.w.slice(0, k[0]) : c.w;
   const key = k ? c.w.slice(k[0], k[1]) : [];
   const post = k ? c.w.slice(k[1]) : [];
@@ -115,6 +143,24 @@ const Captions: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
 // ------------------------------------------------------------------------------------------------
 const Dark: React.FC<{t: number; a: number; children?: React.ReactNode}> = ({t, a, children}) => {
   const k = tween(t, a, 0.5, EASE_OUT);
+  const {bg} = useContext(OptCtx);
+  if (bg === 'blur')
+    return (
+      <AbsoluteFill>
+        <AbsoluteFill style={{filter: 'blur(38px) brightness(0.42) saturate(0.7)', scale: '1.12'}}><Footage t={t} /></AbsoluteFill>
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 80% at 50% 45%, rgba(10,40,22,0.35), rgba(0,0,0,0.55))'}} />
+        <AbsoluteFill style={{scale: `${lerp(k, 1.035, 1)}`}}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+    );
+  if (bg === 'grid')
+    return (
+      <AbsoluteFill style={{background: '#030806'}}>
+        <AbsoluteFill style={{backgroundImage: 'linear-gradient(rgba(59,224,106,0.09) 2px, transparent 2px), linear-gradient(90deg, rgba(59,224,106,0.09) 2px, transparent 2px)',
+          backgroundSize: '96px 96px', backgroundPosition: `0 ${-t * 14}px`, maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 85%)'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(circle 620px at 50% 40%, rgba(59,224,106,0.16), rgba(0,0,0,0))', scale: `${lerp(k, 1.15, 1)}`}} />
+        <AbsoluteFill style={{scale: `${lerp(k, 1.035, 1)}`}}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+    );
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 80% at 50% 42%, #10241A 0%, #08120C 48%, #020403 100%)'}}>
       <AbsoluteFill style={{background: 'radial-gradient(circle 520px at 50% 38%, rgba(59,224,106,0.10), rgba(0,0,0,0))', scale: `${lerp(k, 1.15, 1)}`}} />
@@ -241,14 +287,14 @@ const Bullets: React.FC<{t: number; e: Ev}> = ({t, e}) => (
 const PhotoSide: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const o = vis(t, e.a, e.b);
   const p = pop(t, e.a);
-  const w = 440, h = 520;
+  const w = 440, h = 500;
   const other = e.side === 'right' ? 'left' : 'right';
   return (
     <AbsoluteFill style={{opacity: o}}>
       <div style={{position: 'absolute', left: sideX(e.side, w + 16), top: 90, scale: `${Math.max(0.01, p)}`, transformOrigin: '50% 60%'}}>
         <Photo img={e.img} w={w} h={h} pos="50% 30%" />
-        <div style={{position: 'absolute', left: -20, bottom: -88}}>
-          <Block t={t} at={e.a + 0.25} name={e.tag} role={e.role} size={52} />
+        <div style={{position: 'absolute', left: -20, top: h + 18}}>
+          <Block t={t} at={e.a + 0.25} name={e.tag} role={e.role} size={50} />
         </div>
       </div>
       <div style={{position: 'absolute', left: sideX(other, 620), top: 330, width: 620, display: 'flex', flexDirection: 'column', gap: 18, alignItems: other === 'left' ? 'flex-start' : 'flex-end'}}>
@@ -454,8 +500,8 @@ const Feature: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const p = pop(t, e.a);
   return (
     <div style={{position: 'absolute', left: sideX(e.side, 480), top: 70, opacity: o, scale: `${Math.max(0.01, p)}`, transformOrigin: '50% 60%'}}>
-      <Photo img={e.img} w={460} h={554} pos="50% 40%" />
-      <div style={{position: 'absolute', left: -14, bottom: -96}}>
+      <Photo img={e.img} w={460} h={500} pos="50% 40%" />
+      <div style={{position: 'absolute', left: -14, top: 518}}>
         <Block t={t} at={e.a + 0.25} name={e.line1} role={e.line2} size={50} />
       </div>
     </div>
@@ -602,13 +648,14 @@ const Footage: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const Landing: React.FC<{layer?: Layer}> = ({layer = 'all'}) => {
+export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string}> = ({layer = 'all', cap = 'tier', bg = 'dark'}) => {
   const t = useCurrentFrame() / FPS;
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULLSCREEN.includes(e.kind) && t >= e.a && t < e.b);
   const hide = active.some((e) => e.hide && t >= e.a && t < e.b);
   return (
     <LayerCtx.Provider value={layer}>
+     <OptCtx.Provider value={{cap, bg}}>
       <AbsoluteFill style={{backgroundColor: layer === 'all' ? '#000' : 'transparent', visibility: layer === 'media' ? 'hidden' : 'visible'}}>
         {layer === 'all' ? <Footage t={t} /> : null}
         {active
@@ -620,6 +667,7 @@ export const Landing: React.FC<{layer?: Layer}> = ({layer = 'all'}) => {
         {full ? React.createElement(COMPONENTS[full.kind], {t, e: full}) : null}
         {!hide ? <Captions t={t} dark={!!full} /> : null}
       </AbsoluteFill>
+     </OptCtx.Provider>
     </LayerCtx.Provider>
   );
 };

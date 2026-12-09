@@ -3,8 +3,10 @@ hard-cut punch-ins from src/landing/plan.json, then the two Remotion layers on t
 with her bright wall, media - photos, 3D icons, the testimonial - lifted less).
 
 Usage: python3 scripts/landing_hdr.py <layer_dir with gfx.webm + media.webm> <audio.wav> <out.mp4>
+Splice: add <base.mp4> <a-b,c-d>; only those frame ranges are recomposited, from <layer_dir>/{gfx,media}_<a>.webm
+(rendered with --frames=a-b), every other frame is copied from base.mp4.
 """
-import json, subprocess, sys
+import json, os, subprocess, sys
 import numpy as np, cv2
 
 LD, audio_p, out_p = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -85,9 +87,26 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
                         '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv',
                         '-movflags', '+faststart', out_p], stdin=subprocess.PIPE)
 foot = footage_frames()
-gfx, media = layer_frames(f'{LD}/gfx.webm'), layer_frames(f'{LD}/media.webm')
+BASE = sys.argv[4] if len(sys.argv) > 5 else None
+RANGES = [tuple(map(int, r.split('-'))) for r in sys.argv[5].split(',')] if BASE else []
+if BASE:
+    base_in = reader(['-i', BASE, '-vf', 'scale=in_color_matrix=bt2020:in_range=tv,format=rgb48le', '-pix_fmt', 'rgb48le'], (H, W, 3), np.uint16)
+else:
+    gfx, media = layer_frames(f'{LD}/gfx.webm'), layer_frames(f'{LD}/media.webm')
 last = None
 for f in range(N):
+    if BASE:
+        bf = next(base_in)
+        r = next((r for r in RANGES if r[0] <= f <= r[1]), None)
+        if r and f == r[0]:
+            gfx, media = layer_frames(f'{LD}/gfx_{r[0]}.webm'), layer_frames(f'{LD}/media_{r[0]}.webm')
+    if BASE and r is None:
+        if f < GAP0 or f >= GAP1:
+            nxt = next(foot, None)
+            if nxt is not None: last = nxt
+        enc.stdin.write(bf.tobytes())
+        if f % 300 == 0: print('frame', f, flush=True)
+        continue
     t = f / FPS
     if f < GAP0 or f >= GAP1:
         nxt = next(foot, None)
