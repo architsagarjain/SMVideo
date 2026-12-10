@@ -17,6 +17,8 @@ const TIGHT = 'Inter Tight';
 const HAND = 'Caveat';
 loadFont({family: TIGHT, url: staticFile('fonts/InterTight.ttf'), weight: '100 900'});
 loadFont({family: HAND, url: staticFile('fonts/Caveat.ttf'), weight: '400 700'});
+const MONT = 'Montserrat';
+loadFont({family: MONT, url: staticFile('fonts/montserrat-latin-900-normal.woff2'), weight: '900'});
 
 const W = '#FFFFFF';
 const INK = '#121212';
@@ -27,7 +29,7 @@ export const V2_END = 85.42; // end card starts (output s)
 export const V2_FRAMES = Math.round((V2_END + 1.9) * FPS);
 
 export type V2Opts = {
-  subMode?: 'side' | 'ink' | 'centre';
+  subMode?: 'side' | 'ink' | 'centre' | 'lp';
   hookMode?: 'page' | 'dark' | 'none';
   photoMode?: 'carousel' | 'pop';
   stickerMode?: 'cutout' | 'card';
@@ -175,6 +177,115 @@ const CentreSubs: React.FC<{t: number; small?: boolean}> = ({t, small}) => {
       {c.toks.map((tk, i) => (
         <Word key={i} t={t} at={c.times[i]} text={tk} k={c.keys[i] && !c.test} color={W} kc={GREEN} />
       ))}
+    </div>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------
+// "lp" subtitles (as in the landing-page video): words fade up out of a blur, a small white line spread over
+// the key phrase in heavy green; a few key words go big behind her head instead
+// ------------------------------------------------------------------------------------------------
+const LP_GLOW = 'drop-shadow(0 0 18px rgba(46,214,96,0.32)) drop-shadow(0 6px 14px rgba(0,0,0,0.5))';
+const LP_SHADOW = '0 2px 12px rgba(0,0,0,0.7), 0 0 3px rgba(0,0,0,0.6)';
+const LP_GREEN: React.CSSProperties = {backgroundImage: 'linear-gradient(180deg, #B8FFCB 0%, #4BE77A 42%, #13B13E 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'};
+const LP_GREEN_DEEP: React.CSSProperties = {backgroundImage: 'linear-gradient(180deg, #7CF5A0 0%, #2FD862 45%, #0E9C36 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'};
+const clean = (x: string) => x.replace(/[,.]$/, '');
+const wIn = (t: number, at: number, d = 0.3) => tween(t, at - 0.05, d, EASE_OUT);
+const LpSmall: React.FC<{t: number; at: number; text: string; size: number; color?: string; shadow?: boolean}> = ({t, at, text, size, color = W, shadow = true}) => {
+  const p = wIn(t, at);
+  return (
+    <span style={{fontFamily: TIGHT, fontWeight: 600, fontSize: size, color, lineHeight: 1.1, letterSpacing: -0.5, whiteSpace: 'nowrap', display: 'inline-block', textShadow: shadow ? LP_SHADOW : undefined,
+      opacity: p, translate: `0 ${(1 - p) * 12}px`, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined}}>{clean(text)}</span>
+  );
+};
+const LpKey: React.FC<{t: number; at: number; text: string; size: number; deep?: boolean}> = ({t, at, text, size, deep}) => {
+  const p = wIn(t, at, 0.4);
+  return (
+    <span style={{fontFamily: MONT, fontWeight: 900, fontSize: size, letterSpacing: -size * 0.035, lineHeight: 0.98, whiteSpace: 'nowrap', display: 'inline-block', ...(deep ? LP_GREEN_DEEP : LP_GREEN),
+      opacity: p, translate: `0 ${(1 - p) * size * 0.22}px`, scale: `${lerp(p, 1.1, 1)}`, filter: p < 1 ? `blur(${(1 - p) * 14}px) brightness(${lerp(p, 0.5, 1)})` : undefined}}>{clean(text)}</span>
+  );
+};
+const keyRun = (c: Chunk): [number, number] | null => {
+  const i = c.keys.findIndex((k) => k);
+  if (i < 0 || c.test) return null;
+  let j = i;
+  while (j < c.keys.length && c.keys[j] && j - i < 2) j++;
+  return [i, j];
+};
+// top of frame is busy with photos / stickers / chats in these windows: no words behind her head there
+const TOP_BUSY = [{a: 0, b: HOOK_END + 0.4}, CAR, PRIYA, BHAV, ...OVERLAYS, {a: WALL.a - 0.2, b: WALL.b + 0.4},
+  ...CHATS.map((x) => ({a: x.at - 0.3, b: x.end + 0.4})), {a: COACH.sub - 1, b: 999}];
+export const DEPTH = new Set<number>();
+(() => {
+  let last = -99;
+  CHUNKS.forEach((c, n) => {
+    const r = keyRun(c);
+    if (!r || n < 2) return;
+    const txt = c.toks.slice(r[0], r[1]).map(clean).join(' ');
+    if (txt.length < 4 || txt.length > 12 || c.toks.length - r[1] > 2 || r[0] > 3) return;
+    if (TOP_BUSY.some((w) => w.a < c.e + 0.3 && c.s - 0.3 < w.b)) return;
+    if (c.s - last < 9) return;
+    DEPTH.add(n);
+    last = c.s;
+  });
+})();
+const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
+  if (t < HOOK_END || t >= V2_END || inWin(t, {a: WALL.a - 0.1, b: WALL.b + 0.3})) return null;
+  if (t >= COACH.at - 0.1) return null;
+  const c = chunkAt(t);
+  if (!c) return null;
+  const n = CHUNKS.indexOf(c);
+  const out = 1 - tween(t, (CHUNKS[n + 1]?.times[0] ?? c.e + 0.5) - 0.13, 0.1, EASE_IN);
+  const r = keyRun(c);
+  const depth = DEPTH.has(n);
+  if ((where === 'behind') !== depth) return null;
+  const pre = r ? c.toks.slice(0, r[0]) : c.toks;
+  const key = r ? c.toks.slice(r[0], r[1]) : [];
+  const post = r ? c.toks.slice(r[1]) : [];
+  const at = (i: number) => c.times[i];
+  const keyText = key.map(clean).join(' ');
+  if (depth) {
+    const size = Math.min(200, 990 / Math.max(4, keyText.length * 0.68));
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: 440, display: 'flex', justifyContent: 'center', opacity: out}}>
+        <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch'}}>
+          <div style={{display: 'flex', columnGap: 14, paddingLeft: size * 0.06, height: 52}}>
+            {pre.map((w, i) => <LpSmall key={i} t={t} at={at(i)} text={w} size={42} color={INK} shadow={false} />)}
+          </div>
+          <div style={{display: 'flex', justifyContent: 'center', columnGap: size * 0.24, marginTop: -size * 0.1, filter: 'drop-shadow(0 10px 22px rgba(0,0,0,0.28))'}}>
+            {key.map((w, i) => <LpKey key={i} t={t} at={at(r![0] + i)} text={w} size={size} deep />)}
+          </div>
+        </div>
+        {post.length ? (
+          <div style={{position: 'absolute', left: 0, right: 0, top: 820, display: 'flex', justifyContent: 'center', columnGap: 14}}>
+            {post.map((w, i) => <LpSmall key={i} t={t} at={at(r![1] + i)} text={w} size={46} />)}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+  const overlay = OVERLAYS.some((w) => inWin(t, w));
+  const size = Math.min(overlay ? 92 : 112, 900 / Math.max(4, keyText.length * 0.72));
+  const small = key.length ? 44 : 50;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: overlay ? 1540 : 1290, display: 'flex', justifyContent: 'center', opacity: out}}>
+      <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 960}}>
+        {pre.length ? (
+          <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 16, paddingLeft: key.length ? size * 0.05 : 0, paddingRight: key.length ? size * 0.05 : 0}}>
+            {pre.map((w, i) => <LpSmall key={i} t={t} at={at(i)} text={w} size={small} />)}
+          </div>
+        ) : null}
+        {key.length ? (
+          <div style={{display: 'flex', justifyContent: 'center', columnGap: size * 0.24, filter: LP_GLOW}}>
+            {key.map((w, i) => <LpKey key={i} t={t} at={at(r![0] + i)} text={w} size={size} />)}
+          </div>
+        ) : null}
+        {post.length ? (
+          <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length ? 'flex-end' : 'center', columnGap: 14, paddingRight: size * 0.05}}>
+            {post.map((w, i) => <LpSmall key={i} t={t} at={at((r ? r[1] : 0) + i)} text={w} size={key.length ? 40 : small} />)}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 };
@@ -494,11 +605,13 @@ const HerPreview: React.FC<{t: number}> = ({t}) => (
 export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', tagMode = 'blocks', layer = 'all'}) => {
   const t = useCurrentFrame() / FPS;
   const all = layer === 'all';
-  const side = subMode !== 'centre';
+  const side = subMode !== 'centre' && subMode !== 'lp';
+  const lpm = subMode === 'lp';
   const overlay = OVERLAYS.some((w) => inWin(t, w));
   const behind = (
     <>
       {side ? <SideSubs t={t} mode={subMode === 'ink' ? 'ink' : 'side'} /> : null}
+      {lpm ? <LpSubs t={t} where="behind" /> : null}
       {hookMode === 'none' ? <HookWordsSide t={t} /> : null}
       <AbsoluteFill style={{scale: `${zoom2(t)}`, transformOrigin: `${ZOOM_ORIGIN.x}px ${ZOOM_ORIGIN.y}px`}}>
         <BehindCoach t={t} color={COACH_GREEN} stroke={16} />
@@ -523,7 +636,7 @@ export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', p
   );
   const top = (
     <>
-      {!side || overlay ? <CentreSubs t={t} small={overlay} /> : null}
+      {lpm ? <LpSubs t={t} where="top" /> : !side || overlay ? <CentreSubs t={t} small={overlay} /> : null}
       <EndCard t={t} mode={endMode} />
     </>
   );
