@@ -167,8 +167,7 @@ ev('chips', W(249), B(262), side='left', stack=True, items=[
 ev('bullets', B(262), B(292), hide=True, title='The call is a chance to', items=[
     {'at': W(268), 'icon': 'target', 'text': 'Talk through your goals'}, {'at': W(272), 'icon': 'bulb', 'text': 'Understand your challenges'},
     {'at': W(275), 'icon': 'speech', 'text': 'Ask questions'}, {'at': W(278), 'icon': 'check', 'text': 'See if one-on-one coaching fits'}])
-ev('hero', B(292), B(307), hide=True, icon='badminton', small='Before becoming a coach', big='National-level', sub='badminton player',
-   smallAt=W(296), bigAt=W(303), subAt=W(305))
+ev('clip', B(300), B(312), src='badminton.mp4', credit='Footage: Badminton klub Ljubljana, CC BY 3.0')
 ev('chips', W(308), B(325), side='right', stack=True, items=[
     {'at': W(308), 'icon': 'leg', 'text': 'Dislocated knee, 3 times'}, {'at': W(316), 'icon': 'hospital', 'text': 'Told to step away'}])
 ev('chips', W(328), B(347), side='left', stack=True, items=[
@@ -223,7 +222,7 @@ ev('cta', W(882), B(902), hide=True, steps=[
 ev('endcard', SRC_DUR + G - 0.1, OUT_DUR, hide=True)
 
 # --- camera: hard cuts between a normal and a tighter framing (never under a full-screen graphic) ----------
-FULL = [(e['a'], e['b']) for e in EV if e['kind'] in ('stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard')]
+FULL = [(e['a'], e['b']) for e in EV if e['kind'] in ('stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard', 'clip')]
 inful = lambda t: any(a - 0.05 <= t <= b + 0.05 for a, b in FULL)
 cuts, last, s = [0.0], 0.0, 1.0
 zoom = []
@@ -233,6 +232,18 @@ for t in sorted(set(sent_starts + after_full)):
     if inful(t) or t - last < 5.5: continue
     zoom.append({'a': round(last, 3), 'b': round(t, 3), 's': s}); last = t; s = 1.14 if s == 1.0 else 1.0
 zoom.append({'a': round(last, 3), 'b': round(OUT_DUR, 3), 's': s})
+
+busy = [(e['a'] - 0.3, e['b'] + 0.4) for e in EV if e['kind'] not in ('chips', 'nametag')]
+last_depth = -99
+for c in caps:
+    c['pos'] = 'chest'
+    k = c['key']
+    if not k or c['s'] < 3: continue
+    ktxt = ' '.join(w['t'] for w in c['w'][k[0]:k[1]])
+    if not 6 <= len(ktxt) <= 15 or k[1] - k[0] > 2 or k[0] > 4 or len(c['w']) - k[1] > 2: continue
+    if any(a < c['e'] and c['s'] < b for a, b in busy): continue
+    if c['s'] - last_depth < 7: continue
+    c['pos'] = 'depth'; last_depth = c['s']
 
 plan = {'fps': FPS, 'frames': FRAMES, 'dur': round(OUT_DUR, 3), 'srcDur': round(SRC_DUR, 3), 'S0': S0, 'G': G,
         'caps': caps, 'events': EV, 'zoom': zoom, 'origin': [960, 420]}

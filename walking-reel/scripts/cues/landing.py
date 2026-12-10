@@ -10,7 +10,7 @@ S0, G, SRC = P['S0'], P['G'], P['srcDur']
 TS = [e for e in P['events'] if e['kind'] == 'testimonial'][0]
 # the client's call audio, at the voice level, in the testimonial gap
 INSERTS = [(S0, 'footage/landing/raw/6.mp4', s['from'], s['from'] + s['dur'], s['at'] - S0) for s in TS['segs']]
-FULL = ('stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard')
+FULL = ('stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard', 'clip')
 
 
 def cues(cue, rng):
@@ -78,6 +78,9 @@ def cues(cue, rng):
             at(a + 0.5, 'pack:x_boom', -16)
             at(a + 1.0, 'pack:y_success', -13)
 
+    # the big words behind her head land with a deep hit
+    for c in P['caps']:
+        if c.get('pos') == 'depth': at(c['w'][c['key'][0]]['at'], 'pack:whoosh_soft', -14)
     # highlighted subtitle words (not while the subtitles are hidden)
     hidden = [(e['a'], e['b']) for e in ev if e['hide']]
     for c in P['caps']:

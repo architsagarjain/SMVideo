@@ -2,7 +2,8 @@
 hard-cut punch-ins from src/landing/plan.json, then the two Remotion layers on top (gfx lifted to sit level
 with her bright wall, media - photos, 3D icons, the testimonial - lifted less).
 
-Usage: python3 scripts/landing_hdr.py <layer_dir with gfx.webm + media.webm> <audio.wav> <out.mp4>
+Usage: python3 scripts/landing_hdr.py <layer_dir with back.webm + gfx.webm + media.webm> <audio.wav> <out.mp4>
+The back layer (words behind her head) goes under her RVM matte (MATTE env, default out/landing2/matte.mp4).
 Splice: add <base.mp4> <a-b,c-d>; only those frame ranges are recomposited, from <layer_dir>/{gfx,media}_<a>.webm
 (rendered with --frames=a-b), every other frame is copied from base.mp4.
 """
@@ -43,6 +44,16 @@ def footage_frames():
         last = fr
         for _ in range(k['n'] - got):  # never drift: pad a short part with its last frame
             yield last.astype(np.float32) / 65535.0
+
+
+MATTE = os.environ.get('MATTE', 'out/landing2/matte.mp4')
+
+
+def matte_frames():
+    for fr in reader(['-i', MATTE, '-pix_fmt', 'gray'], (H, W), np.uint8):
+        yield fr
+    while True:
+        yield None
 
 
 def layer_frames(path):
@@ -93,17 +104,22 @@ if BASE:
     base_in = reader(['-i', BASE, '-vf', 'scale=in_color_matrix=bt2020:in_range=tv,format=rgb48le', '-pix_fmt', 'rgb48le'], (H, W, 3), np.uint16)
 else:
     gfx, media = layer_frames(f'{LD}/gfx.webm'), layer_frames(f'{LD}/media.webm')
-last = None
+    back = layer_frames(f'{LD}/back.webm')
+mat = matte_frames()
+last, lastm = None, None
 for f in range(N):
     if BASE:
         bf = next(base_in)
         r = next((r for r in RANGES if r[0] <= f <= r[1]), None)
         if r and f == r[0]:
             gfx, media = layer_frames(f'{LD}/gfx_{r[0]}.webm'), layer_frames(f'{LD}/media_{r[0]}.webm')
+            back = layer_frames(f'{LD}/back_{r[0]}.webm')
     if BASE and r is None:
         if f < GAP0 or f >= GAP1:
             nxt = next(foot, None)
             if nxt is not None: last = nxt
+            nm = next(mat)
+            if nm is not None: lastm = nm
         enc.stdin.write(bf.tobytes())
         if f % 300 == 0: print('frame', f, flush=True)
         continue
@@ -111,8 +127,16 @@ for f in range(N):
     if f < GAP0 or f >= GAP1:
         nxt = next(foot, None)
         if nxt is not None: last = nxt
+        nm = next(mat)
+        if nm is not None: lastm = nm
     s = zoom(t)
-    base = last if s == 1.0 else cv2.warpAffine(last, np.float32([[s, 0, (1 - s) * OX], [0, s, (1 - s) * OY]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    A = np.float32([[s, 0, (1 - s) * OX], [0, s, (1 - s) * OY]])
+    base = last if s == 1.0 else cv2.warpAffine(last, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    bk = next(back)
+    if bk is not None and bk[..., 3].max() > 0 and lastm is not None and not (GAP0 <= f < GAP1):
+        m = lastm if s == 1.0 else cv2.warpAffine(lastm, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        m = (m.astype(np.float32) / 255.0)[..., None]
+        base = base * m + over(base, bk, LIFT) * (1 - m)
     base = over(base, next(gfx), LIFT)
     base = over(base, next(media), MEDIA)
     enc.stdin.write((np.clip(base, 0, 1) * 65535).astype('<u2').tobytes())

@@ -16,12 +16,16 @@ import plan from './plan.json';
  */
 const TIGHT = 'Inter Tight';
 loadFont({family: TIGHT, url: staticFile('fonts/InterTight.ttf'), weight: '100 900'});
+const MONT = 'Montserrat';
+loadFont({family: MONT, url: staticFile('fonts/montserrat-latin-900-normal.woff2'), weight: '900'});
+loadFont({family: MONT, url: staticFile('fonts/montserrat-latin-800-normal.woff2'), weight: '800'});
 
-type Layer = 'all' | 'gfx' | 'media';
+// back = text that sits BEHIND her (composited under her matte in scripts/landing_hdr.py)
+type Layer = 'all' | 'gfx' | 'media' | 'back';
 const LayerCtx = createContext<Layer>('all');
 // Style options (defaults = the delivered cut): cap 'tier' | 'box' | 'pop', bg 'dark' | 'blur' | 'grid'
 type Opts = {cap: string; bg: string};
-const OptCtx = createContext<Opts>({cap: 'tier', bg: 'dark'});
+const OptCtx = createContext<Opts>({cap: 'tier', bg: 'grid'});
 const FPS = plan.fps;
 export const LANDING_FRAMES = plan.frames;
 const S0 = plan.S0, G = plan.G;
@@ -39,7 +43,12 @@ const SHADOW_TXT = '0 2px 14px rgba(0,0,0,0.65), 0 0 2px rgba(0,0,0,0.5)';
 
 type Ev = {kind: string; a: number; b: number; hide: boolean; [k: string]: any};
 const EVENTS = plan.events as Ev[];
-const CAPS = plan.caps as {s: number; e: number; w: {t: string; at: number}[]; key: number[] | null}[];
+const CAPS = plan.caps as {s: number; e: number; w: {t: string; at: number}[]; key: number[] | null; pos?: string}[];
+const INK_TEXT = '#0D120E';
+const GREEN_DEEP: React.CSSProperties = {
+  backgroundImage: 'linear-gradient(180deg, #7CF5A0 0%, #2FD862 45%, #0E9C36 100%)',
+  WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+};
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const vis = (t: number, a: number, b: number, fo = 0.22) => (t < a || t > b + fo ? 0 : 1 - tween(t, b, fo, EASE_IN));
@@ -71,71 +80,106 @@ const Photo: React.FC<{img: string; w: number; h: number; pos?: string; radius?:
 // ------------------------------------------------------------------------------------------------
 // Subtitles: small white words, the key phrase big in green (two-tier, like the reference)
 // ------------------------------------------------------------------------------------------------
-const Captions: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
-  const {cap} = useContext(OptCtx);
-  const c = CAPS.find((x) => t >= x.s && t < x.e);
-  if (!c) return null;
+// word entrance, as in the reference: fade up out of a blur
+const wordIn = (t: number, at: number, d = 0.3) => tween(t, at - 0.05, d, EASE_OUT);
+const SmallWord: React.FC<{t: number; at: number; text: string; size: number; color?: string; shadow?: boolean}> = ({t, at, text, size, color = W, shadow = true}) => {
+  const p = wordIn(t, at);
+  return (
+    <span style={{fontFamily: TIGHT, fontWeight: 600, fontSize: size, color, lineHeight: 1.1, whiteSpace: 'nowrap', textShadow: shadow ? SHADOW_TXT : undefined, opacity: p,
+      translate: `0 ${(1 - p) * 14}px`, filter: p < 1 ? `blur(${(1 - p) * 9}px)` : undefined, display: 'inline-block'}}>
+      {text}
+    </span>
+  );
+};
+const KeyWord: React.FC<{t: number; at: number; text: string; size: number; deep?: boolean}> = ({t, at, text, size, deep}) => {
+  const p = wordIn(t, at, 0.42);
+  return (
+    <span style={{fontFamily: MONT, fontWeight: 900, fontSize: size, letterSpacing: -size * 0.035, lineHeight: 0.98, whiteSpace: 'nowrap', display: 'inline-block',
+      ...(deep ? GREEN_DEEP : GREEN_TEXT), opacity: p, translate: `0 ${(1 - p) * size * 0.22}px`, scale: `${lerp(p, 1.1, 1)}`,
+      filter: p < 1 ? `blur(${(1 - p) * 16}px) brightness(${lerp(p, 0.5, 1)})` : undefined}}>
+      {text}
+    </span>
+  );
+};
+
+type Cap = (typeof CAPS)[number];
+const capOut = (t: number, c: Cap) => 1 - tween(t, c.e - 0.12, 0.12, EASE_IN);
+
+// chest block: a small line spread across the width of the big key line, the rest tucked under it on the right
+const ChestCaption: React.FC<{t: number; c: Cap; dark: boolean}> = ({t, c, dark}) => {
   const k = c.key;
-  if (cap !== 'tier') {
-    const isKey = (i: number) => !!k && i >= k[0] && i < k[1];
-    const box = cap === 'box';
-    return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: box ? 820 : 800, display: 'flex', justifyContent: 'center'}}>
-        <div style={{display: 'flex', justifyContent: 'center', flexWrap: 'wrap', columnGap: box ? 16 : 30, maxWidth: box ? 1300 : 1400, padding: box ? '14px 34px 18px' : 0,
-          borderRadius: 26, background: box ? 'rgba(8,12,9,0.78)' : 'transparent'}}>
-          {c.w.map((w, i) => {
-            const p = tween(t, w.at - 0.03, 0.18, EASE_OUT);
-            const kk = isKey(i);
-            const st: React.CSSProperties = box
-              ? {fontFamily: TIGHT, fontWeight: kk ? 850 : 650, fontSize: 56, color: kk ? G1 : W}
-              : {fontFamily: TIGHT, fontWeight: 900, fontSize: kk ? 84 : 70, letterSpacing: -1, color: kk ? G1 : W, WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textTransform: 'uppercase',
-                 textShadow: '0 6px 0 rgba(0,0,0,0.9)'};
-            return (
-              <span key={i} style={{...st, lineHeight: 1.15, opacity: p, display: 'inline-block', scale: `${lerp(p, box ? 1 : kk ? 1.35 : 1.15, 1)}`, translate: box ? `0 ${(1 - p) * 8}px` : undefined}}>
-                {w.t}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
   const pre = k ? c.w.slice(0, k[0]) : c.w;
   const key = k ? c.w.slice(k[0], k[1]) : [];
   const post = k ? c.w.slice(k[1]) : [];
-  const small = (ws: typeof c.w) =>
-    ws.length ? (
-      <div style={{display: 'flex', justifyContent: 'center', columnGap: 16, flexWrap: 'wrap', maxWidth: 1100}}>
-        {ws.map((w, i) => {
-          const p = tween(t, w.at - 0.03, 0.2, EASE_OUT);
-          return (
-            <span key={i} style={{fontFamily: TIGHT, fontWeight: 650, fontSize: 50, color: W, textShadow: SHADOW_TXT, opacity: p, translate: `0 ${(1 - p) * 10}px`, filter: p < 1 ? `blur(${(1 - p) * 5}px)` : undefined, lineHeight: 1.15}}>
-              {w.t}
-            </span>
-          );
-        })}
-      </div>
-    ) : null;
   const keyText = key.map((w) => w.t).join(' ');
-  const size = Math.min(120, 1500 / Math.max(6, keyText.length * 0.62));
+  const size = Math.min(124, 1180 / Math.max(5, keyText.length * 0.72));
+  const smallSize = key.length ? 48 : 54;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: dark ? 790 : 770, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2}}>
-      {small(pre)}
-      {key.length ? (
-        <div style={{display: 'flex', justifyContent: 'center', columnGap: 24, filter: GLOW}}>
-          {key.map((w, i) => {
-            const p = tween(t, w.at - 0.03, 0.3, EASE_OUT);
-            return (
-              <span key={i} style={{fontFamily: TIGHT, fontWeight: 900, fontSize: size, letterSpacing: -2, lineHeight: 1.02, ...GREEN_TEXT, opacity: p, scale: `${lerp(p, 1.28, 1)}`, filter: p < 1 ? `blur(${(1 - p) * 12}px)` : undefined, display: 'inline-block'}}>
-                {w.t}
-              </span>
-            );
-          })}
-        </div>
-      ) : null}
-      {small(post)}
+    <div style={{position: 'absolute', left: 0, right: 0, top: dark ? 800 : key.length ? 735 : 790, display: 'flex', justifyContent: 'center', opacity: capOut(t, c)}}>
+      <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 1500}}>
+        {pre.length ? (
+          <div style={{display: 'flex', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 22, paddingLeft: key.length ? size * 0.06 : 0, paddingRight: key.length ? size * 0.06 : 0}}>
+            {pre.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={smallSize} />)}
+          </div>
+        ) : null}
+        {key.length ? (
+          <div style={{display: 'flex', justifyContent: 'center', columnGap: size * 0.26, filter: GLOW, marginTop: -2}}>
+            {key.map((w, i) => <KeyWord key={i} t={t} at={w.at} text={w.t} size={size} />)}
+          </div>
+        ) : null}
+        {post.length ? (
+          <div style={{display: 'flex', justifyContent: key.length ? 'flex-end' : 'center', columnGap: 16, marginTop: 2, paddingRight: size * 0.06}}>
+            {post.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={key.length ? 42 : smallSize} />)}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
+};
+
+// depth block: the key word huge across the top of the frame, behind her head; small words in dark ink on the wall
+const DepthCaption: React.FC<{t: number; c: Cap}> = ({t, c}) => {
+  const k = c.key as number[];
+  const pre = c.w.slice(0, k[0]);
+  const key = c.w.slice(k[0], k[1]);
+  const post = c.w.slice(k[1]);
+  const keyText = key.map((w) => w.t).join(' ');
+  const size = Math.min(215, 1500 / Math.max(5, keyText.length * 0.7));
+  // a short key word leaves its tail words on her hair: put them beside the word instead of under it
+  const narrow = size * 0.68 * keyText.length < 1000;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 8, display: 'flex', justifyContent: 'center', opacity: capOut(t, c)}}>
+      <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch'}}>
+        <div style={{display: 'flex', justifyContent: 'flex-start', columnGap: 16, paddingLeft: size * 0.06, height: 52}}>
+          {pre.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={44} color={INK_TEXT} shadow={false} />)}
+        </div>
+        <div style={{display: 'flex', alignItems: 'flex-end', columnGap: 18, marginTop: -size * 0.12}}>
+          <div style={{display: 'flex', columnGap: size * 0.24, filter: 'drop-shadow(0 10px 22px rgba(0,0,0,0.28))'}}>
+            {key.map((w, i) => <KeyWord key={i} t={t} at={w.at} text={w.t} size={size} deep />)}
+          </div>
+          {narrow ? (
+            <div style={{display: 'flex', columnGap: 14, marginBottom: size * 0.2}}>
+              {post.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={44} color={INK_TEXT} shadow={false} />)}
+            </div>
+          ) : null}
+        </div>
+        {!narrow ? (
+          <div style={{display: 'flex', justifyContent: 'flex-end', columnGap: 14, marginTop: -size * 0.1, paddingRight: size * 0.04}}>
+            {post.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={44} color={INK_TEXT} shadow={false} />)}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+};
+
+const Captions: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
+  const layer = useContext(LayerCtx);
+  const c = CAPS.find((x) => t >= x.s && t < x.e);
+  if (!c) return null;
+  if (c.pos === 'depth' && !dark) return layer === 'gfx' || layer === 'media' ? null : <DepthCaption t={t} c={c} />;
+  if (layer === 'back') return null;
+  return <ChestCaption t={t} c={c} dark={dark} />;
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -169,12 +213,27 @@ const Dark: React.FC<{t: number; a: number; children?: React.ReactNode}> = ({t, 
   );
 };
 
+// 3D object entrance (the reference swings its 3D props in): spin in from the side out of depth, then float
+const Enter3D: React.FC<{t: number; at: number; from?: 'left' | 'right'; children: React.ReactNode; float?: number}> = ({t, at, from = 'left', children, float = 1}) => {
+  const p = tween(t, at - 0.05, 0.7, EASE_OUT);
+  const dir = from === 'left' ? -1 : 1;
+  const idle = t - at;
+  return (
+    <div style={{perspective: 1400}}>
+      <div style={{opacity: Math.min(1, p * 1.6), transform: `translateX(${dir * (1 - p) * 320}px) translateY(${Math.sin(idle * 1.8) * 10 * float}px) rotateY(${dir * (1 - p) * -80 + Math.sin(idle * 1.2) * 6 * float}deg) rotateZ(${dir * (1 - p) * 18 + Math.sin(idle * 1.5) * 2 * float}deg) scale(${lerp(p, 0.6, 1)})`,
+        filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined}}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
 const Pill: React.FC<{t: number; at: number; icon?: string; text: string; size?: number; green?: boolean; cross?: boolean}> = ({t, at, icon, text, size = 40, green, cross}) => {
   const p = pop(t, at);
   if (p <= 0) return null;
   return (
     <div style={{display: 'inline-flex', alignItems: 'center', gap: size * 0.4, padding: `${size * 0.28}px ${size * 0.75}px ${size * 0.3}px ${icon ? size * 0.36 : size * 0.75}px`, borderRadius: 999,
-      background: green ? `linear-gradient(180deg, ${G1}, ${G2})` : 'rgba(10,14,11,0.9)', border: green ? 'none' : '2px solid rgba(110,240,150,0.28)',
+      background: green ? `linear-gradient(180deg, ${G1}, ${G2})` : 'rgba(255,255,255,0.96)', border: green ? 'none' : '2px solid rgba(255,255,255,0.6)',
       boxShadow: '0 18px 36px -16px rgba(0,0,0,0.6)', scale: `${p}`, opacity: Math.min(1, p * 2), transformOrigin: '20% 50%'}}>
       {icon ? (
         <div style={{position: 'relative'}}>
@@ -182,7 +241,7 @@ const Pill: React.FC<{t: number; at: number; icon?: string; text: string; size?:
           {cross ? <Icon name="cross" size={size * 0.8} style={{position: 'absolute', right: -size * 0.25, bottom: -size * 0.15}} /> : null}
         </div>
       ) : null}
-      <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: size, color: W, letterSpacing: -0.5, whiteSpace: 'nowrap'}}>{text}</span>
+      <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: size, color: green ? W : INK_TEXT, letterSpacing: -0.5, whiteSpace: 'nowrap'}}>{text}</span>
     </div>
   );
 };
@@ -205,7 +264,7 @@ const BigGreen: React.FC<{t: number; at: number; text: string; size: number}> = 
   const p = tween(t, at - 0.03, 0.34, EASE_OUT);
   return (
     <div style={{filter: GLOW, opacity: p, scale: `${lerp(p, 1.25, 1)}`}}>
-      <div style={{fontFamily: TIGHT, fontWeight: 900, fontSize: size, letterSpacing: -size * 0.03, lineHeight: 1, ...GREEN_TEXT, filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined, whiteSpace: 'nowrap'}}>{text}</div>
+      <div style={{fontFamily: MONT, fontWeight: 900, fontSize: size * 0.9, letterSpacing: -size * 0.035, lineHeight: 1, ...GREEN_TEXT, filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined, whiteSpace: 'nowrap'}}>{text}</div>
     </div>
   );
 };
@@ -230,7 +289,7 @@ const Chips: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const grid = !!e.grid;
   const w = grid ? 620 : 600;
   const n = e.items.length;
-  const top = grid ? 250 : Math.max(220, 470 - n * 55) - (e.title ? 40 : 0);
+  const top = grid ? 330 : Math.max(330, 520 - n * 55) - (e.title ? 40 : 0);
   return (
     <div style={{position: 'absolute', left: sideX(e.side, w), top, width: w, opacity: o, display: 'flex', flexDirection: 'column', alignItems: e.side === 'left' ? 'flex-start' : 'flex-end', gap: 18}}>
       {e.title ? <Block t={t} at={e.a} name={e.title} role="" size={36} align={e.side === 'left' ? 'flex-start' : 'flex-end'} /> : null}
@@ -252,7 +311,7 @@ const Stats: React.FC<{t: number; e: Ev}> = ({t, e}) => (
         const n = it.to >= 10 ? Math.round(lerp(c, it.from, it.to)) : it.to;
         return (
           <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: Math.min(1, p * 2), scale: `${Math.max(0.01, p)}`}}>
-            <Icon name={it.icon} size={190} />
+            <Enter3D t={t} at={it.at - 0.15} from={i ? 'right' : 'left'}><Icon name={it.icon} size={190} /></Enter3D>
             <BigGreen t={t} at={it.at} text={`${n}${it.suffix}`} size={150} />
             <SmallText t={t} at={it.at + 0.2} text={it.label} size={44} color="rgba(255,255,255,0.85)" />
           </div>
@@ -262,27 +321,43 @@ const Stats: React.FC<{t: number; e: Ev}> = ({t, e}) => (
   </Dark>
 );
 
-const Bullets: React.FC<{t: number; e: Ev}> = ({t, e}) => (
-  <Dark t={t} a={e.a}>
-    <div style={{position: 'absolute', left: 470, top: 520 - (e.items.length * 118 + 80) / 2, display: 'flex', flexDirection: 'column', gap: e.items.length > 4 ? 26 : 34}}>
-      <SmallText t={t} at={e.a + 0.05} text={e.title} size={46} color="rgba(255,255,255,0.7)" />
-      <div style={{height: 10}} />
-      {e.items.map((it: any, i: number) => {
-        const p = tween(t, it.at - 0.05, 0.32, EASE_OUT);
-        const ip = pop(t, it.at - 0.05);
-        return (
-          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 26, opacity: p, translate: `${(1 - p) * -30}px 0`, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined}}>
-            <div style={{width: 16, height: 16, borderRadius: 99, background: G1, boxShadow: `0 0 18px ${G1}`}} />
-            <div style={{scale: `${Math.max(0.01, ip)}`}}>
-              <Icon name={it.icon} size={84} />
+const Bullets: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const on = e.items.filter((it: any) => t >= it.at - 0.05);
+  const cur = on.length ? on[on.length - 1] : null;
+  const curI = on.length - 1;
+  const top = 540 - (e.items.length * 104 + 90) / 2;
+  return (
+    <Dark t={t} a={e.a}>
+      <div style={{position: 'absolute', left: 170, top, display: 'flex', flexDirection: 'column', gap: 30}}>
+        <div style={{display: 'flex', columnGap: 14}}>
+          {e.title.split(' ').map((w: string, i: number) => <SmallWord key={i} t={t} at={e.a + 0.1 + i * 0.07} text={w} size={44} color="rgba(255,255,255,0.62)" shadow={false} />)}
+        </div>
+        {e.items.map((it: any, i: number) => {
+          const d = tween(t, it.at - 0.05, 0.25, EASE_OUT);
+          return (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 30}}>
+              <div style={{width: 18, height: 18, borderRadius: 99, background: G1, boxShadow: `0 0 18px ${G1}`, scale: `${d}`, flex: 'none'}} />
+              <div style={{display: 'flex', columnGap: 18, flexWrap: 'wrap', maxWidth: 1000}}>
+                {it.text.split(' ').map((w: string, j: number) => (
+                  <span key={j} style={{display: 'inline-block'}}>
+                    <SmallWord t={t} at={it.at + j * 0.08} text={w} size={64} shadow={false} />
+                  </span>
+                ))}
+              </div>
             </div>
-            <div style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 60, color: W, letterSpacing: -1}}>{it.text}</div>
-          </div>
-        );
-      })}
-    </div>
-  </Dark>
-);
+          );
+        })}
+      </div>
+      {cur ? (
+        <div key={curI} style={{position: 'absolute', left: 1330, top: 330}}>
+          <Enter3D t={t} at={cur.at - 0.05} from="right">
+            <Icon name={cur.icon} size={380} />
+          </Enter3D>
+        </div>
+      ) : null}
+    </Dark>
+  );
+};
 
 const PhotoSide: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const o = vis(t, e.a, e.b);
@@ -406,9 +481,7 @@ const Price: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   return (
     <Dark t={t} a={e.a}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 60}}>
-        <div style={{scale: `${Math.max(0.01, p)}`, rotate: `${Math.sin(t * 2.2) * 4}deg`}}>
-          <Icon name="phone" size={300} />
-        </div>
+        <Enter3D t={t} at={e.a + 0.05}><Icon name="phone" size={320} /></Enter3D>
         <div style={{display: 'flex', flexDirection: 'column', gap: 6}}>
           <SmallText t={t} at={e.at} text={e.small} size={56} />
           {t > e.priceAt - 0.05 ? <BigGreen t={t} at={e.priceAt} text="₹99" size={330} /> : <div style={{height: 330}} />}
@@ -424,8 +497,8 @@ const Hero: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   return (
     <Dark t={t} a={e.a}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 70}}>
-        <div style={{position: 'relative', scale: `${Math.max(0.01, p)}`, translate: `0 ${fl}px`}}>
-          <Icon name={e.icon} size={e.photo ? 220 : 300} />
+        <div style={{position: 'relative'}}>
+          <Enter3D t={t} at={e.a + 0.05}><Icon name={e.icon} size={e.photo ? 240 : 320} /></Enter3D>
           {e.cross ? (
             <div style={{position: 'absolute', right: -20, bottom: -10, scale: `${Math.max(0.01, pop(t, e.bigAt))}`}}>
               <Icon name="cross" size={130} />
@@ -518,8 +591,8 @@ const Foods: React.FC<{t: number; e: Ev}> = ({t, e}) => (
         const p = pop(t, it.at);
         return (
           <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, width: 380, opacity: Math.min(1, p * 2)}}>
-            <div style={{position: 'relative', scale: `${Math.max(0.01, p)}`, translate: `0 ${Math.sin(t * 2 + i) * 6}px`}}>
-              <Icon name={it.icon} size={230} />
+            <div style={{position: 'relative'}}>
+              <Enter3D t={t} at={it.at} from={i === 2 ? 'right' : 'left'}><Icon name={it.icon} size={230} /></Enter3D>
               <div style={{position: 'absolute', right: -10, bottom: 0, scale: `${Math.max(0.01, pop(t, it.at + 0.2))}`}}>
                 <Icon name="check" size={90} />
               </div>
@@ -626,12 +699,30 @@ const EndCard: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   );
 };
 
+const Clip: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const layer = useContext(LayerCtx);
+  const k = tween(t, e.a, e.b - e.a, (x: number) => x);
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <Media style={{position: 'absolute', inset: 0, scale: `${lerp(k, 1.0, 1.08)}`}}>
+        {layer !== 'gfx' ? (
+          <Sequence from={Math.round(e.a * FPS)} durationInFrames={Math.round((e.b - e.a + 0.4) * FPS)} layout="none">
+            <OffthreadVideo src={staticFile(`landing/${e.src}`)} muted style={{width: 1920, height: 1080, objectFit: 'cover'}} />
+          </Sequence>
+        ) : null}
+      </Media>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.62) 100%)'}} />
+      <div style={{position: 'absolute', right: 34, bottom: 22, fontFamily: TIGHT, fontWeight: 500, fontSize: 20, color: 'rgba(255,255,255,0.55)'}}>{e.credit}</div>
+    </AbsoluteFill>
+  );
+};
+
 const COMPONENTS: Record<string, React.FC<{t: number; e: Ev}>> = {
   nametag: NameTag, chips: Chips, stats: Stats, bullets: Bullets, photo: PhotoSide, ba: BA, client2: Client2,
   testimonial: TestimonialCut, price: Price, hero: Hero, steps: Steps, certs: Certs, feature: Feature, foods: Foods,
-  chats: Chats, offer: Offer, cta: CTA, endcard: EndCard,
+  chats: Chats, offer: Offer, cta: CTA, endcard: EndCard, clip: Clip,
 };
-const FULLSCREEN = ['stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard'];
+const FULLSCREEN = ['stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard', 'clip'];
 
 // ------------------------------------------------------------------------------------------------
 // SDR preview footage (the HDR export composites the original HLG takes instead)
@@ -648,7 +739,7 @@ const Footage: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string}> = ({layer = 'all', cap = 'tier', bg = 'dark'}) => {
+export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string}> = ({layer = 'all', cap = 'tier', bg = 'grid'}) => {
   const t = useCurrentFrame() / FPS;
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULLSCREEN.includes(e.kind) && t >= e.a && t < e.b);
@@ -658,6 +749,7 @@ export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string}> = ({l
      <OptCtx.Provider value={{cap, bg}}>
       <AbsoluteFill style={{backgroundColor: layer === 'all' ? '#000' : 'transparent', visibility: layer === 'media' ? 'hidden' : 'visible'}}>
         {layer === 'all' ? <Footage t={t} /> : null}
+        {layer === 'back' ? (!hide && !full ? <Captions t={t} dark={false} /> : null) : <>
         {active
           .filter((e) => !FULLSCREEN.includes(e.kind) && !full)
           .map((e, i) => {
@@ -666,6 +758,7 @@ export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string}> = ({l
           })}
         {full ? React.createElement(COMPONENTS[full.kind], {t, e: full}) : null}
         {!hide ? <Captions t={t} dark={!!full} /> : null}
+        </>}
       </AbsoluteFill>
      </OptCtx.Provider>
     </LayerCtx.Provider>
