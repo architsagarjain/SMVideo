@@ -247,7 +247,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   if (depth) {
     const size = Math.min(200, 990 / Math.max(4, keyText.length * 0.68));
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 440, display: 'flex', justifyContent: 'center', opacity: out}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', justifyContent: 'center', opacity: out}}>
         <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch'}}>
           <div style={{display: 'flex', columnGap: 14, paddingLeft: size * 0.06, height: 52}}>
             {pre.map((w, i) => <LpSmall key={i} t={t} at={at(i)} text={w} size={42} color={INK} shadow={false} />)}
