@@ -238,12 +238,21 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   const out = 1 - tween(t, (CHUNKS[n + 1]?.times[0] ?? c.e + 0.5) - 0.13, 0.1, EASE_IN);
   const r = keyRun(c);
   const depth = DEPTH.has(n);
-  if ((where === 'behind') !== depth) return null;
+  if (!depth && where === 'behind') return null;
   const pre = r ? c.toks.slice(0, r[0]) : c.toks;
   const key = r ? c.toks.slice(r[0], r[1]) : [];
   const post = r ? c.toks.slice(r[1]) : [];
   const at = (i: number) => c.times[i];
   const keyText = key.map(clean).join(' ');
+  if (depth && where === 'top') {
+    // words after the big behind-head word go in front, on her chest, so her head never hides them
+    if (!post.length) return null;
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center', columnGap: 16, opacity: out}}>
+        {post.map((w, i) => <LpSmall key={i} t={t} at={at(r![1] + i)} text={w} size={50} />)}
+      </div>
+    );
+  }
   if (depth) {
     const size = Math.min(200, 990 / Math.max(4, keyText.length * 0.68));
     return (
@@ -256,15 +265,10 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
             {key.map((w, i) => <LpKey key={i} t={t} at={at(r![0] + i)} text={w} size={size} deep />)}
           </div>
         </div>
-        {post.length ? (
-          <div style={{position: 'absolute', left: 0, right: 0, top: 820, display: 'flex', justifyContent: 'center', columnGap: 14}}>
-            {post.map((w, i) => <LpSmall key={i} t={t} at={at(r![1] + i)} text={w} size={46} />)}
-          </div>
-        ) : null}
       </div>
     );
   }
-  const overlay = OVERLAYS.some((w) => inWin(t, w));
+  const overlay = OVERLAYS.some((w) => inWin(t, w)) || inWin(t, {a: BA.a - 0.1, b: BA.b + 0.4});
   const size = Math.min(overlay ? 92 : 112, 900 / Math.max(4, keyText.length * 0.72));
   const small = key.length ? 44 : 50;
   return (
@@ -602,7 +606,7 @@ const HerPreview: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const PriyaV2: React.FC<V2Opts> = ({subMode = 'ink', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', tagMode = 'blocks', layer = 'all'}) => {
+export const PriyaV2: React.FC<V2Opts> = ({subMode = 'lp', hookMode = 'dark', photoMode = 'carousel', stickerMode = 'cutout', endMode = 'button', tagMode = 'blocks', layer = 'all'}) => {
   const t = useCurrentFrame() / FPS;
   const all = layer === 'all';
   const side = subMode !== 'centre' && subMode !== 'lp';

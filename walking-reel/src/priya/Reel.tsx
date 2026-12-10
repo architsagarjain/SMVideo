@@ -45,7 +45,7 @@ const ICONS: Icon[] = [
 type Shot = {at: number; end: number; src: string; w: number; y: number; rot: number};
 export const CHATS: Shot[] = [
   {at: 41.77, end: 44.35, src: 'priya/chat_2kg_hd.png', w: 680, y: 120, rot: 0},
-  {at: 53.84, end: 55.95, src: 'priya/chat_6kg_hd.png', w: 400, y: 110, rot: 0},
+  {at: 53.84, end: 55.95, src: 'priya/chat_6kg_hd.png', w: 540, y: 100, rot: 0},
 ];
 
 // gentle push-in per section, reset at each flare
@@ -369,11 +369,11 @@ export const MarkedLine: React.FC<{t: number; c: {text: string; s: number; e: nu
 
 /** Message wall, option feed: one clean centred column, each message slides in at the bottom and the feed scrolls up. */
 const FEED = [
-  {src: 'priya/m1_hd.png', r: 1.086},
-  {src: 'priya/m3_hd.png', r: 1.106},
-  {src: 'priya/chat_abs_hd.png', r: 0.633},
+  {src: 'priya/m1_hd.png', r: 1.132},
+  {src: 'priya/m3_hd.png', r: 1.131},
+  {src: 'priya/chat_abs_hd.png', r: 0.656},
   {src: 'priya/m5_hd.png', r: 1.09},
-  {src: 'priya/m2_hd.png', r: 0.58},
+  {src: 'priya/m2_hd.png', r: 0.61},
 ];
 const WallBg: React.FC<{t: number}> = ({t}) => {
   const bg = Math.min(tween(t, WALL.a, 0.3, EASE_OUT), 1 - tween(t, WALL.b, 0.3, EASE_IN));
@@ -440,12 +440,12 @@ const WallStack: React.FC<{t: number}> = ({t}) => {
 };
 /** Message wall, option grid: a tidy two-column board, equal widths and gutters, filling in one by one. */
 const GRID = [
-  {src: 'priya/m1_hd.png', r: 1.086, c: 0},
-  {src: 'priya/m3_hd.png', r: 1.106, c: 1},
-  {src: 'priya/chat_abs_hd.png', r: 0.633, c: 0},
+  {src: 'priya/m1_hd.png', r: 1.132, c: 0},
+  {src: 'priya/m3_hd.png', r: 1.131, c: 1},
+  {src: 'priya/chat_abs_hd.png', r: 0.656, c: 0},
   {src: 'priya/m5_hd.png', r: 1.09, c: 1},
-  {src: 'priya/m2_hd.png', r: 0.58, c: 0},
-  {src: 'priya/m4_hd.png', r: 1.721, c: 1},
+  {src: 'priya/m2_hd.png', r: 0.61, c: 0},
+  {src: 'priya/m4_hd.png', r: 1.74, c: 1},
 ];
 const WallGrid: React.FC<{t: number}> = ({t}) => {
   if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;
