@@ -248,8 +248,14 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
     // words after the big behind-head word go in front, on her chest, so her head never hides them
     if (!post.length) return null;
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center', columnGap: 16, opacity: out}}>
-        {post.map((w, i) => <LpSmall key={i} t={t} at={at(r![1] + i)} text={w} size={50} />)}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center', alignItems: 'baseline', columnGap: 18, opacity: out}}>
+        {post.map((w, i) =>
+          c.keys[r![1] + i] ? (
+            <span key={i} style={{filter: LP_GLOW}}><LpKey t={t} at={at(r![1] + i)} text={w} size={96} /></span>
+          ) : (
+            <LpSmall key={i} t={t} at={at(r![1] + i)} text={w} size={50} />
+          ),
+        )}
       </div>
     );
   }

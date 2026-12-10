@@ -157,7 +157,8 @@ for f in range(N):
             last = nxt; used += 1
             lastm = next(matte, lastm)
     if BASE:
-        bf = next(base_v)
+        # BASE_TRIM: the base was already trimmed by this many frames; the trimmed-off head is cut again anyway
+        bf = np.zeros((H, W, 3), np.uint16) if f < int(os.environ.get('BASE_TRIM', 0)) else next(base_v)
         if not any(a <= f <= b for a, b in RANGES):
             next(behind); next(front); next(top)
             enc.stdin.write(bf.astype('<u2').tobytes())
