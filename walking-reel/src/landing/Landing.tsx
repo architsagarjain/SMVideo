@@ -24,8 +24,9 @@ loadFont({family: MONT, url: staticFile('fonts/montserrat-latin-800-normal.woff2
 type Layer = 'all' | 'gfx' | 'media' | 'back';
 const LayerCtx = createContext<Layer>('all');
 // Style options (defaults = the delivered cut): cap 'tier' | 'box' | 'pop', bg 'dark' | 'blur' | 'grid'
-type Opts = {cap: string; bg: string};
+type Opts = {cap: string; bg: string; o?: Record<string, string>};
 const OptCtx = createContext<Opts>({cap: 'tier', bg: 'grid'});
+const useO = () => useContext(OptCtx).o ?? {};
 const FPS = plan.fps;
 export const LANDING_FRAMES = plan.frames;
 const S0 = plan.S0, G = plan.G;
@@ -285,6 +286,8 @@ const NameTag: React.FC<{t: number; e: Ev}> = ({t, e}) => (
 );
 
 const Chips: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const opt = useO().chips;
+  if (opt && CHIP_OPTS[opt]) return React.createElement(CHIP_OPTS[opt], {t, e});
   const o = vis(t, e.a, e.b);
   const grid = !!e.grid;
   const w = grid ? 620 : 600;
@@ -302,7 +305,10 @@ const Chips: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   );
 };
 
-const Stats: React.FC<{t: number; e: Ev}> = ({t, e}) => (
+const Stats: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const opt = useO().net;
+  if (opt) return <Dark t={t} a={e.a}><Network t={t} e={e} mode={opt} /></Dark>;
+  return (
   <Dark t={t} a={e.a}>
     <div style={{position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', justifyContent: 'center', gap: 220}}>
       {e.items.map((it: any, i: number) => {
@@ -319,9 +325,12 @@ const Stats: React.FC<{t: number; e: Ev}> = ({t, e}) => (
       })}
     </div>
   </Dark>
-);
+  );
+};
 
 const Bullets: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const opt = useO().bul;
+  if (opt) return <Dark t={t} a={e.a}><BulletsOpt t={t} e={e} mode={opt} /></Dark>;
   const on = e.items.filter((it: any) => t >= it.at - 0.05);
   const cur = on.length ? on[on.length - 1] : null;
   const curI = on.length - 1;
@@ -360,6 +369,8 @@ const Bullets: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const PhotoSide: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const opt = useO().photo;
+  if (opt) return <PhotoFull t={t} e={e} mode={opt} />;
   const o = vis(t, e.a, e.b);
   const p = pop(t, e.a);
   const w = 440, h = 500;
@@ -421,6 +432,8 @@ const BA: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const Client2: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const opt = useO().c2;
+  if (opt) return <Dark t={t} a={e.a}><Client2Opt t={t} e={e} mode={opt} /></Dark>;
   const p = pop(t, e.a + 0.05);
   return (
     <Dark t={t} a={e.a}>
@@ -717,6 +730,596 @@ const Clip: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   );
 };
 
+// ------------------------------------------------------------------------------------------------
+// Option designs for the first minute (props.o): chips / net / bul / photo / c2
+// ------------------------------------------------------------------------------------------------
+const HAND = 'Caveat';
+loadFont({family: HAND, url: staticFile('fonts/Caveat.ttf'), weight: '400 700'});
+const appear = (t: number, at: number, d = 0.45) => tween(t, at - 0.04, d, EASE_OUT);
+const riseIn = (p: number, px = 26): React.CSSProperties => ({opacity: p, translate: `0 ${(1 - p) * px}px`, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined});
+const Check: React.FC<{t: number; at: number; size: number}> = ({t, at, size}) => {
+  const p = appear(t, at, 0.35), d = appear(t, at + 0.12, 0.3);
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" style={{flex: 'none', scale: `${lerp(p, 0.4, 1)}`, opacity: p}}>
+      <circle cx="20" cy="20" r="19" fill={G2} />
+      <path d="M11 20.5l6 6 12-13" fill="none" stroke={W} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="30" strokeDashoffset={30 * (1 - d)} />
+    </svg>
+  );
+};
+
+// --- side point lists ---------------------------------------------------------------------------
+const chipTop = (n: number, rowH: number, extra = 0) => Math.max(150, 430 - (n * rowH + extra) / 2);
+/** A: white card, green ticks check in one by one */
+const ChipCard: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const o = vis(t, e.a, e.b), p = appear(t, e.a, 0.5), n = e.items.length, rowH = n > 4 ? 64 : 76;
+  return (
+    <div style={{position: 'absolute', left: 1920 - 110 - 560, top: chipTop(n, rowH, 60), width: 560, opacity: o * Math.min(1, p * 1.5), translate: `${(1 - p) * 60}px 0`,
+      background: 'rgba(255,255,255,0.96)', borderRadius: 30, padding: '30px 36px', boxShadow: '0 40px 80px -30px rgba(0,0,0,0.55)', display: 'flex', flexDirection: 'column', gap: n > 4 ? 14 : 20}}>
+      {e.items.map((it: any, i: number) => {
+        const q = appear(t, it.at);
+        return (
+          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 22, height: rowH - (n > 4 ? 14 : 20), ...riseIn(q, 16)}}>
+            <Check t={t} at={it.at} size={n > 4 ? 42 : 48} />
+            <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: n > 4 ? 40 : 46, color: INK_TEXT, letterSpacing: -0.8, whiteSpace: 'nowrap'}}>{it.text}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+/** B: no boxes, big ink type on the wall; the newest line in green, older lines step back */
+const ChipStack: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const o = vis(t, e.a, e.b), n = e.items.length, rowH = n > 4 ? 70 : 84;
+  const cur = e.items.filter((it: any) => t >= it.at - 0.05).length - 1;
+  return (
+    <div style={{position: 'absolute', right: 110, top: chipTop(n, rowH), opacity: o, display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
+      {e.items.map((it: any, i: number) => {
+        const q = appear(t, it.at), now = i === cur;
+        const old = i < cur ? tween(t, e.items[i + 1].at - 0.05, 0.3, EASE_OUT) : 0;
+        return (
+          <div key={i} style={{height: rowH, display: 'flex', alignItems: 'center', gap: 18, ...riseIn(q, 30), opacity: q * lerp(old, 1, 0.42)}}>
+            <span style={{fontFamily: MONT, fontWeight: 900, fontSize: n > 4 ? 50 : 52, letterSpacing: -1.6, whiteSpace: 'nowrap', lineHeight: 1,
+              ...(now ? GREEN_DEEP : {color: INK_TEXT}), filter: 'drop-shadow(0 0 18px rgba(255,255,255,0.9))'}}>{it.text}</span>
+            <div style={{width: 10, height: n > 4 ? 46 : 58, borderRadius: 9, background: now ? G2 : INK_TEXT, opacity: now ? 1 : 0.35}} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+/** C: one point at a time, big, with its 3D icon; a small counter shows progress */
+const ChipSwap: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const o = vis(t, e.a, e.b), n = e.items.length;
+  const cur = Math.max(0, e.items.filter((it: any) => t >= it.at - 0.05).length - 1);
+  const it = e.items[cur], q = appear(t, it.at, 0.5);
+  const nx = e.items[cur + 1], out = nx ? tween(t, nx.at - 0.2, 0.15, EASE_IN) : 0;
+  return (
+    <div style={{position: 'absolute', left: 1920 - 90 - 640, top: 170, width: 640, height: 560, opacity: o, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18}}>
+      <div style={{opacity: 1 - out}}>
+        <div key={cur}><Enter3D t={t} at={it.at} from="right" float={0.6}><Icon name={it.icon} size={230} /></Enter3D></div>
+      </div>
+      <div style={{background: 'rgba(255,255,255,0.95)', borderRadius: 26, padding: '16px 34px 20px', boxShadow: '0 30px 60px -26px rgba(0,0,0,0.55)', ...riseIn(q, 24), opacity: q * (1 - out)}}>
+        <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 66, letterSpacing: -2, whiteSpace: 'nowrap', ...GREEN_DEEP}}>{it.text}</span>
+      </div>
+      <div style={{display: 'flex', gap: 10, marginTop: 6}}>
+        {e.items.map((_: any, i: number) => <div key={i} style={{width: i === cur ? 40 : 14, height: 14, borderRadius: 9, background: i <= cur ? G2 : 'rgba(14,17,15,0.3)', boxShadow: '0 0 0 3px rgba(255,255,255,0.85)'}} />)}
+      </div>
+    </div>
+  );
+};
+/** D: dark glass panel with a green edge; 3D icons in one straight column */
+const ChipGlass: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const o = vis(t, e.a, e.b), p = appear(t, e.a, 0.5), n = e.items.length, rowH = n > 4 ? 70 : 84;
+  return (
+    <div style={{position: 'absolute', left: 1920 - 110 - 560, top: chipTop(n, rowH, 50), width: 560, opacity: o * Math.min(1, p * 1.5), translate: `${(1 - p) * 60}px 0`,
+      background: 'rgba(10,16,12,0.78)', backdropFilter: 'blur(14px)', borderRadius: 26, padding: '26px 30px', borderLeft: `8px solid ${G1}`, boxShadow: '0 40px 80px -30px rgba(0,0,0,0.6)'}}>
+      {e.items.map((it: any, i: number) => {
+        const q = appear(t, it.at);
+        return (
+          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 22, height: rowH, ...riseIn(q, 16)}}>
+            <Icon name={it.icon} size={n > 4 ? 50 : 60} />
+            <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: n > 4 ? 40 : 46, color: W, letterSpacing: -0.6, whiteSpace: 'nowrap'}}>{it.text}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+const CHIP_OPTS: Record<string, React.FC<{t: number; e: Ev}>> = {card: ChipCard, stack: ChipStack, swap: ChipSwap, glass: ChipGlass};
+
+// --- community network ----------------------------------------------------------------------------
+const SKIN = ['#F2C7A5', '#E0A982', '#C68A62', '#9C6644', '#F5D4B8', '#B97B56'];
+const HAIR = ['#2B1B14', '#4A2E1F', '#16110E', '#6B4428', '#2E2018', '#3B2417'];
+const Person: React.FC<{size: number; i: number; ring?: boolean}> = ({size, i, ring}) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" style={{display: 'block'}}>
+    <defs><clipPath id={`pc${i}`}><circle cx="32" cy="32" r="30" /></clipPath></defs>
+    <circle cx="32" cy="32" r="31" fill={ring ? G1 : 'rgba(255,255,255,0.9)'} />
+    <g clipPath={`url(#pc${i})`}>
+      <rect x="0" y="0" width="64" height="64" fill={['#123A22', '#0F2E1C', '#1A4A2C'][i % 3]} />
+      <path d="M14 30c0-14 8-20 18-20s18 6 18 20v14H14z" fill={HAIR[i % 6]} />
+      <circle cx="32" cy="29" r="10.5" fill={SKIN[i % 6]} />
+      <path d="M10 66c1-13 10-20 22-20s21 7 22 20z" fill={['#3BE06A', '#F4F4F4', '#13B13E', '#A8E6BF'][i % 4]} />
+    </g>
+  </svg>
+);
+const Counter: React.FC<{t: number; e: Ev; x: number; y: number; align?: 'center' | 'flex-start'}> = ({t, e, x, y, align = 'flex-start'}) => {
+  const [a, b] = e.items;
+  const second = t >= b.at - 0.1;
+  const it = second ? b : a;
+  const c = tween(t, a.at, 1.4, EASE_OUT);
+  const txt = second ? `1${b.suffix}` : `${Math.round(lerp(c, 0, 500))}+`;
+  const sw = second ? tween(t, b.at - 0.1, 0.4, EASE_OUT) : 1;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, display: 'flex', flexDirection: 'column', alignItems: align, ...riseIn(appear(t, a.at - 0.2), 20)}}>
+      <div key={second ? 2 : 1} style={{...riseIn(sw, 30)}}>
+        <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 150, letterSpacing: -5, lineHeight: 1, ...GREEN_TEXT, filter: GLOW, whiteSpace: 'nowrap'}}>{txt}</div>
+        <div style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 44, color: 'rgba(255,255,255,0.85)', marginTop: 10, textAlign: align === 'center' ? 'center' : 'left'}}>{it.label}</div>
+      </div>
+    </div>
+  );
+};
+type Node = {x: number; y: number; at: number; s: number; z?: number};
+const Edges: React.FC<{nodes: Node[]; pairs: [number, number][]; t: number; color?: string}> = ({nodes, pairs, t, color = G1}) => (
+  <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}>
+    {pairs.map(([i, j], k) => {
+      const a = nodes[i], b = nodes[j];
+      const p = tween(t, Math.max(a.at, b.at) + 0.05, 0.4, EASE_OUT);
+      if (p <= 0) return null;
+      const depth = Math.min(a.z ?? 1, b.z ?? 1);
+      return <line key={k} x1={a.x} y1={a.y} x2={lerp(p, a.x, b.x)} y2={lerp(p, a.y, b.y)} stroke={color} strokeWidth={2.4} strokeOpacity={0.55 * depth} strokeLinecap="round" />;
+    })}
+  </svg>
+);
+const Nodes: React.FC<{nodes: Node[]; t: number; avatars?: boolean}> = ({nodes, t, avatars = true}) => (
+  <>
+    {nodes.map((n, i) => {
+      const p = pop(t, n.at, 0.3);
+      if (p <= 0) return null;
+      return (
+        <div key={i} style={{position: 'absolute', left: n.x - n.s / 2, top: n.y - n.s / 2, width: n.s, height: n.s, scale: `${p}`, opacity: Math.min(1, p * 2) * (n.z ?? 1),
+          filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.5))'}}>
+          {avatars ? <Person size={n.s} i={i} /> : <div style={{width: n.s, height: n.s, borderRadius: 99, background: G1, boxShadow: `0 0 ${n.s}px ${G1}`}} />}
+        </div>
+      );
+    })}
+  </>
+);
+const Network: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const [, b] = e.items;
+  const t0 = e.a + 0.25, rot = (t - e.a) * 0.16;
+  const big = tween(t, b.at - 0.1, 0.9, EASE_OUT);
+  if (mode === 'ring') {
+    const cx = 960, cy = 540, R = 380, N = 18;
+    const nodes: Node[] = Array.from({length: N}, (_, i) => {
+      const a = (i / N) * Math.PI * 2 + rot - Math.PI / 2;
+      return {x: cx + Math.cos(a) * R * 1.25, y: cy + Math.sin(a) * R * 0.95, at: t0 + i * 0.13, s: 86};
+    });
+    const outer: Node[] = Array.from({length: 54}, (_, i) => {
+      const a = (i / 54) * Math.PI * 2 - rot * 0.6;
+      return {x: cx + Math.cos(a) * 620, y: cy + Math.sin(a) * 470, at: b.at - 0.1 + i * 0.012, s: 16};
+    });
+    const pairs: [number, number][] = [];
+    for (let i = 0; i < N; i++) { pairs.push([i, (i + 1) % N]); pairs.push([i, (i + 5) % N]); }
+    return (
+      <AbsoluteFill>
+        <Edges nodes={nodes} pairs={pairs} t={t} />
+        <Nodes nodes={outer} t={t} avatars={false} />
+        <Nodes nodes={nodes} t={t} />
+        <Counter t={t} e={e} x={960 - 300} y={420} align="center" />
+        <div style={{position: 'absolute', left: 660, width: 600, top: 0}} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'orbit') {
+    const cx = 1260, cy = 520;
+    const inner: Node[] = Array.from({length: 8}, (_, i) => {
+      const a = (i / 8) * Math.PI * 2 + rot * 1.4;
+      return {x: cx + Math.cos(a) * 230, y: cy + Math.sin(a) * 230, at: t0 + 0.3 + i * 0.12, s: 78};
+    });
+    const outerN: Node[] = Array.from({length: 14}, (_, i) => {
+      const a = (i / 14) * Math.PI * 2 - rot;
+      return {x: cx + Math.cos(a) * 410, y: cy + Math.sin(a) * 400, at: t0 + 1.2 + i * 0.1, s: 62};
+    });
+    const nodes = [{x: cx, y: cy, at: t0, s: 0}, ...inner, ...outerN];
+    const pairs: [number, number][] = [];
+    for (let i = 1; i <= 8; i++) pairs.push([0, i]);
+    for (let j = 0; j < 14; j++) {
+      const a = Math.atan2(outerN[j].y - cy, outerN[j].x - cx);
+      let best = 1, bd = 9;
+      inner.forEach((n, i) => { const d = Math.abs(Math.atan2(Math.sin(Math.atan2(n.y - cy, n.x - cx) - a), Math.cos(Math.atan2(n.y - cy, n.x - cx) - a))); if (d < bd) { bd = d; best = i + 1; } });
+      pairs.push([best, 9 + j]);
+      pairs.push([9 + j, 9 + ((j + 1) % 14)]);
+    }
+    const cp = pop(t, t0, 0.4);
+    return (
+      <AbsoluteFill>
+        {[230, 410].map((r) => <div key={r} style={{position: 'absolute', left: cx - r, top: cy - r, width: r * 2, height: r * 2, borderRadius: '50%', border: '2px dashed rgba(59,224,106,0.18)', opacity: cp}} />)}
+        <Edges nodes={nodes} pairs={pairs} t={t} />
+        <Nodes nodes={[...inner, ...outerN]} t={t} />
+        <div style={{position: 'absolute', left: cx - 95, top: cy - 95, width: 190, height: 190, borderRadius: '50%', padding: 7, background: `linear-gradient(180deg, ${G1}, ${G2})`, scale: `${Math.max(0.01, cp)}`, boxShadow: `0 0 60px rgba(59,224,106,0.45)`}}>
+          <Media><Img src={staticFile('landing/img/selfie.jpg')} style={{width: 176, height: 176, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 22%', display: 'block'}} /></Media>
+        </div>
+        <Counter t={t} e={e} x={150} y={380} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'globe') {
+    const cx = 1240, cy = 530, R = 380, N = 150;
+    const pts = Array.from({length: N}, (_, i) => {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+      return [Math.cos(th) * r, y, Math.sin(th) * r];
+    });
+    const ang = rot * 2.2, tilt = -0.32;
+    const nodes: Node[] = pts.map(([x, y, z], i) => {
+      const x1 = x * Math.cos(ang) + z * Math.sin(ang), z1 = -x * Math.sin(ang) + z * Math.cos(ang);
+      const y2 = y * Math.cos(tilt) - z1 * Math.sin(tilt), z2 = y * Math.sin(tilt) + z1 * Math.cos(tilt);
+      const depth = (z2 + 1.3) / 2.3;
+      const order = (i * 37) % N;
+      return {x: cx + x1 * R, y: cy + y2 * R, at: order < 60 ? t0 + order * 0.04 : b.at - 0.1 + (order - 60) * 0.008, s: lerp(depth, 8, 22), z: depth};
+    });
+    const pairs: [number, number][] = [];
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1], pts[i][2] - pts[j][2]);
+      if (d < 0.27) pairs.push([i, j]);
+    }
+    const back = nodes.map((n, i) => ({...n, i}));
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: cx - R - 40, top: cy - R - 40, width: (R + 40) * 2, height: (R + 40) * 2, borderRadius: '50%', background: 'radial-gradient(circle, rgba(59,224,106,0.10), rgba(0,0,0,0) 70%)'}} />
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, opacity: appear(t, e.a, 0.6)}}>
+          {pairs.map(([i, j], q) => <line key={q} x1={nodes[i].x} y1={nodes[i].y} x2={nodes[j].x} y2={nodes[j].y} stroke="rgba(255,255,255,0.10)" strokeWidth={1.5} strokeOpacity={Math.min(nodes[i].z!, nodes[j].z!)} />)}
+          {nodes.map((n, q) => <circle key={q} cx={n.x} cy={n.y} r={n.s * 0.22} fill="rgba(255,255,255,0.35)" opacity={n.z} />)}
+        </svg>
+        <Edges nodes={nodes} pairs={pairs} t={t} />
+        <Nodes nodes={back} t={t} avatars={false} />
+        {[3, 21, 44, 67, 88, 109, 128].map((i, k) => {
+          const n = nodes[i];
+          if ((n.z ?? 0) < 0.55) return null;
+          return <div key={k} style={{position: 'absolute', left: n.x - 34, top: n.y - 34, opacity: pop(t, n.at) * n.z!}}><Person size={68} i={k} /></div>;
+        })}
+        <Counter t={t} e={e} x={150} y={380} />
+      </AbsoluteFill>
+    );
+  }
+  // web: people join on a golden-angle spiral, each linking to the nearest people already in
+  const cx = 1240, cy = 540, N = 26;
+  const base: Node[] = Array.from({length: N}, (_, i) => {
+    const r = 70 + Math.sqrt(i) * 78, a = i * 2.39996 + rot;
+    return {x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.9, at: t0 + i * 0.1, s: i < 18 ? 70 : 58};
+  });
+  const pairs: [number, number][] = [];
+  for (let i = 1; i < N; i++) {
+    const d = base.slice(0, i).map((n, j) => [Math.hypot(n.x - base[i].x, n.y - base[i].y), j] as [number, number]).sort((p, q) => p[0] - q[0]);
+    d.slice(0, 2).forEach(([, j]) => pairs.push([j, i]));
+  }
+  const dots: Node[] = Array.from({length: 70}, (_, i) => {
+    const r = 470 + (i % 5) * 26, a = i * 2.39996 - rot * 0.5;
+    return {x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.86, at: b.at - 0.1 + i * 0.01, s: 12};
+  });
+  return (
+    <AbsoluteFill style={{scale: `${lerp(big, 1, 0.92)}`}}>
+      <Edges nodes={base} pairs={pairs} t={t} />
+      <Nodes nodes={dots} t={t} avatars={false} />
+      <Nodes nodes={base} t={t} />
+      <Counter t={t} e={e} x={150} y={380} />
+    </AbsoluteFill>
+  );
+};
+
+// --- bullet screen ---------------------------------------------------------------------------------
+const Title: React.FC<{t: number; e: Ev; x?: number; y: number; center?: boolean; size?: number}> = ({t, e, x = 0, y, center, size = 46}) => (
+  <div style={{position: 'absolute', left: center ? 0 : x, right: center ? 0 : undefined, top: y, display: 'flex', justifyContent: center ? 'center' : 'flex-start', columnGap: 14}}>
+    {e.title.split(' ').map((w: string, i: number) => <SmallWord key={i} t={t} at={e.a + 0.1 + i * 0.07} text={w} size={size} color="rgba(255,255,255,0.7)" shadow={false} />)}
+  </div>
+);
+const BulletsOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const n = e.items.length;
+  const cur = e.items.filter((it: any) => t >= it.at - 0.05).length - 1;
+  if (mode === 'cards') {
+    const cw = 360, gap = 34, x0 = (1920 - (n * cw + (n - 1) * gap)) / 2;
+    return (
+      <AbsoluteFill>
+        <Title t={t} e={e} y={150} center size={50} />
+        {e.items.map((it: any, i: number) => {
+          const p = tween(t, it.at - 0.08, 0.6, EASE_OUT);
+          const on = i === cur;
+          return (
+            <div key={i} style={{position: 'absolute', left: x0 + i * (cw + gap), top: 270, width: cw, height: 440, perspective: 1200}}>
+              <div style={{width: '100%', height: '100%', borderRadius: 30, background: on ? 'linear-gradient(180deg, rgba(59,224,106,0.22), rgba(19,177,62,0.08))' : 'rgba(255,255,255,0.06)',
+                border: `2px solid ${on ? 'rgba(59,224,106,0.75)' : 'rgba(255,255,255,0.12)'}`, boxShadow: on ? '0 0 60px rgba(59,224,106,0.25)' : 'none',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30, padding: 26,
+                opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 120}px) rotateX(${(1 - p) * 55}deg)`, transformOrigin: '50% 100%'}}>
+                <div style={{translate: `0 ${Math.sin((t - it.at) * 1.8) * 6}px`}}><Icon name={it.icon} size={170} /></div>
+                <div style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 42, color: W, textAlign: 'center', lineHeight: 1.12, letterSpacing: -0.6}}>{it.text}</div>
+              </div>
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'inline') {
+    const top = 540 - (n * 130 + 80) / 2 - 40;
+    return (
+      <AbsoluteFill>
+        <Title t={t} e={e} x={420} y={top} />
+        {e.items.map((it: any, i: number) => {
+          const p = appear(t, it.at, 0.5);
+          const dim = i < cur ? 0.45 : 1;
+          return (
+            <div key={i} style={{position: 'absolute', left: 400, top: top + 80 + i * 130, height: 120, display: 'flex', alignItems: 'center', gap: 34, opacity: dim}}>
+              <div style={{width: 110, height: 110, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                {p > 0 ? <Enter3D t={t} at={it.at} from="left" float={i === cur ? 0.6 : 0}><Icon name={it.icon} size={100} /></Enter3D> : null}
+              </div>
+              <div style={{display: 'flex', columnGap: 18}}>
+                {it.text.split(' ').map((w: string, j: number) => <SmallWord key={j} t={t} at={it.at + 0.08 + j * 0.08} text={w} size={i === cur ? 76 : 64} shadow={false} />)}
+              </div>
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'grid') {
+    const tw = 700, th = 220, gx = 40, gy = 36, x0 = (1920 - 2 * tw - gx) / 2, y0 = 250;
+    return (
+      <AbsoluteFill>
+        <Title t={t} e={e} y={150} center size={50} />
+        {e.items.map((it: any, i: number) => {
+          const p = pop(t, it.at - 0.05, 0.4);
+          if (p <= 0) return null;
+          return (
+            <div key={i} style={{position: 'absolute', left: x0 + (i % 2) * (tw + gx), top: y0 + Math.floor(i / 2) * (th + gy), width: tw, height: th, borderRadius: 30,
+              background: 'rgba(255,255,255,0.95)', display: 'flex', alignItems: 'center', gap: 30, padding: '0 40px', boxShadow: '0 30px 60px -30px rgba(0,0,0,0.7)',
+              scale: `${p}`, opacity: Math.min(1, p * 2)}}>
+              <Icon name={it.icon} size={140} />
+              <div style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 50, color: INK_TEXT, lineHeight: 1.08, letterSpacing: -1}}>{it.text}</div>
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
+  // focus: one at a time, big and centred, with the list building as small tags underneath
+  const it = cur >= 0 ? e.items[cur] : null;
+  return (
+    <AbsoluteFill>
+      <Title t={t} e={e} y={120} center size={48} />
+      {it ? (
+        <div key={cur} style={{position: 'absolute', left: 0, right: 0, top: 210, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20}}>
+          <Enter3D t={t} at={it.at} from={cur % 2 ? 'right' : 'left'} float={0.6}><Icon name={it.icon} size={230} /></Enter3D>
+          <div style={{display: 'flex', columnGap: 26}}>
+            {it.text.split(' ').map((w: string, j: number) => {
+              const p = appear(t, it.at + 0.1 + j * 0.09, 0.4);
+              return <span key={j} style={{fontFamily: MONT, fontWeight: 900, fontSize: 96, letterSpacing: -3, color: W, whiteSpace: 'nowrap', ...riseIn(p, 30)}}>{w}</span>;
+            })}
+          </div>
+        </div>
+      ) : null}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 650, display: 'flex', justifyContent: 'center', gap: 18}}>
+        {e.items.map((x: any, i: number) => {
+          const p = appear(t, x.at, 0.4);
+          return (
+            <div key={i} style={{padding: '10px 22px 12px', borderRadius: 999, fontFamily: TIGHT, fontWeight: 650, fontSize: 30, whiteSpace: 'nowrap',
+              background: i === cur ? G2 : 'rgba(255,255,255,0.08)', color: i === cur ? W : 'rgba(255,255,255,0.75)', border: `1px solid ${i === cur ? G1 : 'rgba(255,255,255,0.18)'}`, ...riseIn(p, 14)}}>{x.text}</div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// --- client 1 photo, full screen with a blurred fill ----------------------------------------------
+const PhotoFull: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const k = tween(t, e.a, 0.55, EASE_OUT);
+  const src = staticFile('landing/img/priya_crew_tall.jpg');
+  const H = 720, Wd = Math.round((H * 840) / 1130);
+  const bg = (
+    <AbsoluteFill>
+      <Media style={{position: 'absolute', inset: 0}}>
+        <Img src={src} style={{width: 1920, height: 1080, objectFit: 'cover', filter: 'blur(46px) brightness(0.5) saturate(1.15)', scale: '1.15'}} />
+      </Media>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 80% at 50% 40%, rgba(0,0,0,0), rgba(0,0,0,0.55))'}} />
+    </AbsoluteFill>
+  );
+  const photo = (x: number, y: number, h = H, zoom = 1, frame = true) => {
+    const w = Math.round((h * 840) / 1130);
+    return (
+      <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 26, overflow: 'hidden', boxShadow: '0 40px 90px -30px rgba(0,0,0,0.8)',
+        border: frame ? '6px solid rgba(255,255,255,0.95)' : 'none', scale: `${lerp(k, 0.9, 1)}`, opacity: k}}>
+        <Media style={{width: '100%', height: '100%'}}><Img src={src} style={{width: '100%', height: '100%', objectFit: 'cover', scale: `${zoom}`}} /></Media>
+      </div>
+    );
+  };
+  const pills = (x: number, y: number, align: 'flex-start' | 'flex-end', size = 44) => (
+    <div style={{position: 'absolute', left: x, top: y, width: 640, display: 'flex', flexDirection: 'column', alignItems: align, gap: 22}}>
+      {e.pills.map((it: any, i: number) => <Pill key={i} t={t} at={it.at} icon={it.icon} text={it.text} size={size} cross={it.cross} />)}
+    </div>
+  );
+  if (mode === 'center') {
+    const x = (1920 - Wd) / 2;
+    return (
+      <AbsoluteFill style={{opacity: k}}>
+        {bg}
+        {photo(x, 50)}
+        <div style={{position: 'absolute', right: 1920 - x + 60, top: 300, display: 'flex', justifyContent: 'flex-end'}}><Block t={t} at={e.a + 0.3} name={e.tag} role={e.role} size={64} align="flex-end" /></div>
+        {pills(x + Wd + 60, 260, 'flex-start')}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'side') {
+    const wd2 = Math.round((740 * 840) / 1130);
+    return (
+      <AbsoluteFill style={{opacity: k}}>
+        {bg}
+        {photo(250, 40, 740)}
+        <div style={{position: 'absolute', left: 250 + wd2 + 110, top: 150, display: 'flex', flexDirection: 'column', gap: 26}}>
+          <SmallText t={t} at={e.a + 0.2} text={e.tag} size={44} color="rgba(255,255,255,0.75)" />
+          <BigGreen t={t} at={e.a + 0.35} text={e.role} size={140} />
+          {e.pills.map((it: any, i: number) => {
+            const p = appear(t, it.at, 0.45);
+            return (
+              <div key={i} style={{display: 'flex', alignItems: 'center', gap: 26, marginTop: i ? 0 : 26, ...riseIn(p, 24)}}>
+                <div style={{position: 'relative'}}><Icon name={it.icon} size={84} />{it.cross ? <Icon name="cross" size={44} style={{position: 'absolute', right: -12, bottom: -8}} /> : null}</div>
+                <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 56, color: W, letterSpacing: -1, whiteSpace: 'nowrap'}}>{it.text}</span>
+              </div>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'kenburns') {
+    const x = (1920 - Wd) / 2;
+    const z = lerp(clamp01((t - e.a) / (e.b - e.a)), 1.0, 1.1);
+    return (
+      <AbsoluteFill style={{opacity: k}}>
+        {bg}
+        {photo(x, 50, H, z, false)}
+        <div style={{position: 'absolute', left: x + 26, top: 76}}><Block t={t} at={e.a + 0.3} name={e.tag} role={e.role} size={48} /></div>
+        <div style={{position: 'absolute', right: 1920 - x + 50, top: 330}}><Pill t={t} at={e.pills[0].at} icon={e.pills[0].icon} text={e.pills[0].text} size={44} /></div>
+        <div style={{position: 'absolute', left: x + Wd + 50, top: 430}}><Pill t={t} at={e.pills[1].at} icon={e.pills[1].icon} text={e.pills[1].text} size={44} cross={e.pills[1].cross} /></div>
+      </AbsoluteFill>
+    );
+  }
+  // polaroid: white print frame with a handwritten caption
+  const pw = 520, ph = Math.round((pw * 1130) / 840) - 140;
+  const x = 1920 - 230 - pw - 44;
+  return (
+    <AbsoluteFill style={{opacity: k}}>
+      {bg}
+      <div style={{position: 'absolute', left: x, top: 40, padding: '22px 22px 0', background: '#FAFAF7', borderRadius: 10, boxShadow: '0 50px 100px -30px rgba(0,0,0,0.85)',
+        scale: `${lerp(k, 0.88, 1)}`, translate: `0 ${(1 - k) * 40}px`}}>
+        <Media><Img src={src} style={{width: pw, height: ph, objectFit: 'cover', objectPosition: '50% 30%', display: 'block'}} /></Media>
+        <div style={{height: 110, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HAND, fontWeight: 700, fontSize: 60, color: '#1C2B22', opacity: appear(t, e.a + 0.4)}}>Client 1 · Cabin crew</div>
+      </div>
+      {pills(230, 300, 'flex-start', 46)}
+    </AbsoluteFill>
+  );
+};
+
+// --- client 2 ---------------------------------------------------------------------------------------
+const Client2Opt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const c = tween(t, e.at1, 1.0, EASE_OUT);
+  const kg = t < e.at1 ? e.w0 : Math.round(lerp(c, e.w0, e.w1));
+  if (mode === 'profile') {
+    const p = appear(t, e.a + 0.05, 0.5);
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 200, top: 130, width: 640, padding: '40px 44px', borderRadius: 34, background: 'rgba(255,255,255,0.96)', boxShadow: '0 50px 100px -40px rgba(0,0,0,0.8)',
+          ...riseIn(p, 40), display: 'flex', flexDirection: 'column', gap: 22}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
+            <div style={{width: 150, height: 150, borderRadius: '50%', background: 'linear-gradient(180deg, #E9FBEF, #C8F2D5)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Icon name="woman" size={120} /></div>
+            <div>
+              <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 64, letterSpacing: -2, color: INK_TEXT}}>Client 2</div>
+              <div style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 32, color: 'rgba(14,17,15,0.55)'}}>{e.note}</div>
+            </div>
+          </div>
+          <div style={{height: 2, background: 'rgba(14,17,15,0.08)'}} />
+          {e.items.map((it: any, i: number) => (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 22, ...riseIn(appear(t, it.at), 16)}}>
+              <Icon name={it.icon} size={64} />
+              <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 46, color: INK_TEXT, letterSpacing: -0.8}}>{it.text}</span>
+            </div>
+          ))}
+        </div>
+        <KgStat t={t} e={{...e, who: ''}} x={1080} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'chart') {
+    const X0 = 760, X1 = 1700, Y0 = 210, Y1 = 640;
+    const yOf = (w: number) => lerp((w - 76) / (88 - 76), Y1, Y0);
+    const pts = [[0, 85], [0.2, 84.6], [0.35, 83.4], [0.5, 82.6], [0.68, 81.1], [0.84, 80.2], [1, 79]].map(([f, w]) => [lerp(f, X0, X1), yOf(w)]);
+    const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    const draw = tween(t, e.at0, e.at1 + 0.6 - e.at0, EASE_OUT);
+    const len = 1100;
+    const ax = appear(t, e.a + 0.2, 0.5);
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 150, top: 150, display: 'flex', flexDirection: 'column', gap: 20}}>
+          <Block t={t} at={e.a + 0.1} name="Client 2" role="" size={60} />
+          {e.items.map((it: any, i: number) => (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 18, ...riseIn(appear(t, it.at), 16)}}>
+              <Icon name={it.icon} size={56} />
+              <span style={{fontFamily: TIGHT, fontWeight: 650, fontSize: 40, color: W}}>{it.text}</span>
+            </div>
+          ))}
+        </div>
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, opacity: ax}}>
+          {[0, 1, 2, 3].map((m) => <line key={m} x1={lerp(m / 3, X0, X1)} y1={Y0 - 20} x2={lerp(m / 3, X0, X1)} y2={Y1 + 10} stroke="rgba(255,255,255,0.08)" strokeWidth={2} />)}
+          <line x1={X0} y1={Y1 + 10} x2={X1} y2={Y1 + 10} stroke="rgba(255,255,255,0.25)" strokeWidth={2} />
+          <path d={d} fill="none" stroke={G1} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={len} strokeDashoffset={len * (1 - draw)} style={{filter: 'drop-shadow(0 0 14px rgba(59,224,106,0.7))'}} />
+          {draw > 0.98 ? <circle cx={X1} cy={pts[6][1]} r={16} fill={W} stroke={G1} strokeWidth={7} /> : null}
+          {t > e.at0 ? <circle cx={X0} cy={pts[0][1]} r={12} fill="rgba(255,255,255,0.7)" /> : null}
+        </svg>
+        {['Start', 'Month 1', 'Month 2', 'Month 3'].map((m, i) => (
+          <div key={m} style={{position: 'absolute', left: lerp(i / 3, X0, X1) - 100, width: 200, top: Y1 + 24, textAlign: 'center', fontFamily: TIGHT, fontWeight: 600, fontSize: 28, color: 'rgba(255,255,255,0.55)', opacity: ax}}>{m}</div>
+        ))}
+        <div style={{position: 'absolute', left: X0 - 20, top: pts[0][1] - 110, fontFamily: TIGHT, fontWeight: 800, fontSize: 64, color: 'rgba(255,255,255,0.75)', ...riseIn(appear(t, e.at0), 20)}}>{e.w0} kg</div>
+        {t > e.at1 - 0.05 ? <div style={{position: 'absolute', left: X1 - 380, top: 120}}><BigGreen t={t} at={e.at1} text={`${kg} kg`} size={150} /></div> : null}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'dial') {
+    const cx = 1340, cy = 470, R = 280;
+    const w = t < e.at0 ? 88 : t < e.at1 ? e.w0 : lerp(c, e.w0, e.w1);
+    const ang = (w0: number) => lerp((w0 - 76) / (88 - 76), -120, 120);
+    const a = t < e.at0 ? lerp(appear(t, e.a + 0.2, 0.8), -120, ang(e.w0)) : ang(w);
+    const arc = (a0: number, a1: number, r: number) => {
+      const p0 = [cx + r * Math.sin((a0 * Math.PI) / 180), cy - r * Math.cos((a0 * Math.PI) / 180)], p1 = [cx + r * Math.sin((a1 * Math.PI) / 180), cy - r * Math.cos((a1 * Math.PI) / 180)];
+      return `M${p0[0]} ${p0[1]} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1[0]} ${p1[1]}`;
+    };
+    const ap = appear(t, e.a + 0.1, 0.5);
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 170, top: 200, display: 'flex', flexDirection: 'column', gap: 26}}>
+          <Block t={t} at={e.a + 0.1} name="Client 2" role="" size={64} />
+          {e.items.map((it: any, i: number) => (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 22, ...riseIn(appear(t, it.at), 16)}}>
+              <Icon name={it.icon} size={70} />
+              <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 50, color: W, letterSpacing: -0.8}}>{it.text}</span>
+            </div>
+          ))}
+        </div>
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, opacity: ap}}>
+          <path d={arc(-120, 120, R)} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={34} strokeLinecap="round" />
+          <path d={arc(-120, a, R)} fill="none" stroke={G1} strokeWidth={34} strokeLinecap="round" style={{filter: 'drop-shadow(0 0 16px rgba(59,224,106,0.6))'}} />
+          {Array.from({length: 13}, (_, i) => {
+            const aa = ((lerp(i / 12, -120, 120)) * Math.PI) / 180;
+            return <line key={i} x1={cx + (R - 46) * Math.sin(aa)} y1={cy - (R - 46) * Math.cos(aa)} x2={cx + (R - 62) * Math.sin(aa)} y2={cy - (R - 62) * Math.cos(aa)} stroke="rgba(255,255,255,0.35)" strokeWidth={3} />;
+          })}
+        </svg>
+        <div style={{position: 'absolute', left: cx - 260, width: 520, top: cy - 90, textAlign: 'center', opacity: ap}}>
+          <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 150, letterSpacing: -5, lineHeight: 1, ...(t > e.at1 ? GREEN_TEXT : {color: W}), filter: t > e.at1 ? GLOW : undefined}}>{t < e.at0 ? '' : `${Math.round(w)}`}<span style={{fontSize: 70}}>{t < e.at0 ? '' : ' kg'}</span></div>
+          <div style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 40, color: 'rgba(255,255,255,0.7)', marginTop: 14, opacity: appear(t, e.noteAt)}}>{e.note}</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  // clean: same build as client 1, the profile as plain text rows
+  const p = pop(t, e.a + 0.05);
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 210, top: 150, display: 'flex', flexDirection: 'column', gap: 30}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 34}}>
+          <div style={{width: 200, height: 200, borderRadius: '50%', padding: 6, background: `linear-gradient(180deg, ${G1}, ${G2})`, scale: `${Math.max(0.01, p)}`}}>
+            <div style={{width: '100%', height: '100%', borderRadius: '50%', background: '#0C1A11', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Icon name="woman" size={150} /></div>
+          </div>
+          <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 84, letterSpacing: -3, color: W, ...riseIn(appear(t, e.a + 0.15), 20)}}>Client 2</div>
+        </div>
+        {e.items.map((it: any, i: number) => (
+          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 24, ...riseIn(appear(t, it.at), 18)}}>
+            <div style={{width: 16, height: 16, borderRadius: 99, background: G1, boxShadow: `0 0 16px ${G1}`}} />
+            <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 58, color: W, letterSpacing: -1}}>{it.text}</span>
+          </div>
+        ))}
+      </div>
+      <KgStat t={t} e={{...e, who: ''}} x={1130} />
+    </AbsoluteFill>
+  );
+};
+
 const COMPONENTS: Record<string, React.FC<{t: number; e: Ev}>> = {
   nametag: NameTag, chips: Chips, stats: Stats, bullets: Bullets, photo: PhotoSide, ba: BA, client2: Client2,
   testimonial: TestimonialCut, price: Price, hero: Hero, steps: Steps, certs: Certs, feature: Feature, foods: Foods,
@@ -739,19 +1342,20 @@ const Footage: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string}> = ({layer = 'all', cap = 'tier', bg = 'grid'}) => {
+export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Record<string, string>}> = ({layer = 'all', cap = 'tier', bg = 'grid', o = {}}) => {
   const t = useCurrentFrame() / FPS;
+  const FULL = o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN;
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
-  const full = active.find((e) => FULLSCREEN.includes(e.kind) && t >= e.a && t < e.b);
+  const full = active.find((e) => FULL.includes(e.kind) && t >= e.a && t < e.b);
   const hide = active.some((e) => e.hide && t >= e.a && t < e.b);
   return (
     <LayerCtx.Provider value={layer}>
-     <OptCtx.Provider value={{cap, bg}}>
+     <OptCtx.Provider value={{cap, bg, o}}>
       <AbsoluteFill style={{backgroundColor: layer === 'all' ? '#000' : 'transparent', visibility: layer === 'media' ? 'hidden' : 'visible'}}>
         {layer === 'all' ? <Footage t={t} /> : null}
         {layer === 'back' ? (!hide && !full ? <Captions t={t} dark={false} /> : null) : <>
         {active
-          .filter((e) => !FULLSCREEN.includes(e.kind) && !full)
+          .filter((e) => !FULL.includes(e.kind) && !full)
           .map((e, i) => {
             const C = COMPONENTS[e.kind];
             return <C key={i} t={t} e={e} />;
