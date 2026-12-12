@@ -178,10 +178,10 @@ const DepthCaption: React.FC<{t: number; c: Cap}> = ({t, c}) => {
 const NormalCaption: React.FC<{t: number; c: Cap; left?: number; right?: number; top: number; pill?: boolean; green?: boolean; size?: number}> = ({t, c, left = 0, right = 0, top, pill, green, size = 50}) => {
   const k = c.key;
   return (
-    <div style={{position: 'absolute', left, right, top, display: 'flex', justifyContent: 'center', opacity: capOut(t, c)}}>
+    <div style={{position: 'absolute', left, right, top, display: 'flex', justifyContent: 'center', opacity: capOut(t, c) * (pill ? tween(t, c.s, 0.2, EASE_OUT) : 1)}}>
       <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.28, maxWidth: 1400,
-        ...(pill ? {background: 'rgba(6,10,8,0.62)', backdropFilter: 'blur(10px)', padding: `${size * 0.26}px ${size * 0.55}px ${size * 0.32}px`, borderRadius: 999} : {})}}>
-        {c.w.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={size} color={green && k && i >= k[0] && i < k[1] ? G1 : W} shadow={!pill} />)}
+        ...(pill ? {background: 'rgba(22,28,24,0.88)', border: '1.5px solid rgba(255,255,255,0.14)', boxShadow: '0 18px 40px -18px rgba(0,0,0,0.8)', padding: `${size * 0.26}px ${size * 0.6}px ${size * 0.32}px`, borderRadius: 999} : {})}}>
+        {c.w.map((w, i) => <SmallWord key={i} t={t} at={pill ? c.s + 0.04 : w.at} text={w.t} size={size} color={green && k && i >= k[0] && i < k[1] ? G1 : W} shadow={!pill} />)}
       </div>
     </div>
   );
@@ -203,7 +203,7 @@ const Captions: React.FC<{t: number; dark: boolean; left?: boolean; photo?: bool
   if (photo && o.pc) {
     if (o.pc === 'center') return <NormalCaption t={t} c={c} top={850} />;
     if (o.pc === 'half') return <NormalCaption t={t} c={c} left={120} right={1920 - 1080} top={720} />;
-    if (o.pc === 'pill') return <NormalCaption t={t} c={c} top={840} pill />;
+    if (o.pc === 'pill') return <Media><NormalCaption t={t} c={c} top={840} pill /></Media>;
     if (o.pc === 'green') return <NormalCaption t={t} c={c} top={850} green />;
   }
   return <ChestCaption t={t} c={c} dark={dark} left={left} />;
