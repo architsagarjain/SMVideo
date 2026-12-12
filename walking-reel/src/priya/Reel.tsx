@@ -377,7 +377,7 @@ const FEED = [
 ];
 const WallBg: React.FC<{t: number}> = ({t}) => {
   const bg = Math.min(tween(t, WALL.a, 0.3, EASE_OUT), 1 - tween(t, WALL.b, 0.3, EASE_IN));
-  return <AbsoluteFill style={{background: 'rgba(10,10,14,0.66)', backdropFilter: 'blur(18px)', opacity: bg}} />;
+  return <AbsoluteFill style={{background: 'rgba(10,10,14,0.4)', backdropFilter: 'blur(18px)', opacity: bg}} />;
 };
 export const WallFeed: React.FC<{t: number}> = ({t}) => {
   if (t < WALL.a - 0.05 || t > WALL.b + 0.3) return null;

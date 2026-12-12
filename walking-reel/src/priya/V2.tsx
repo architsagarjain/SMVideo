@@ -74,9 +74,43 @@ const UNITS = ['inches', 'days', 'years', 'kilos', 'weeks'];
 type Chunk = {text: string; s: number; e: number; toks: string[]; times: number[]; keys: boolean[]; side: 'L' | 'R'; test: boolean};
 const bare = (x: string) => x.replace(/[^\w]/g, '').toLowerCase();
 const isNum = (x: string) => /^\d/.test(bare(x)) || ['two', 'six', 'ten'].includes(bare(x));
+// re-split a few lines so a phrase lands as one beat: "90 days" on its own line (both times), and
+// "hotel" / "any country" as two lines so each word can go big behind her head
+const REGROUP: {from: number; to: number; groups: number[]}[] = [
+  {from: 4, to: 5, groups: [5, 2, 3]}, // of her waist in just | 90 days? | Despite long flights,
+  {from: 21, to: 21, groups: [1, 2]}, // hotel, | any country,
+  {from: 39, to: 40, groups: [5, 2, 5]}, // And here we are in | 90 days, | 72 kilos down to 66,
+];
+type Cap0 = {text: string; s: number; e: number};
+const CAPS2: Cap0[] = (() => {
+  const out: Cap0[] = [];
+  for (let i = 0; i < CAPS.length; i++) {
+    const r = REGROUP.find((x) => x.from === i);
+    if (!r) {
+      out.push(CAPS[i]);
+      continue;
+    }
+    const span = CAPS.slice(r.from, r.to + 1);
+    const toks = span.flatMap((c) => c.text.split(' '));
+    const s0 = span[0].s, e0 = span[span.length - 1].e;
+    const ws = WORDS.filter((w) => O(w.s) >= s0 - 0.12 && O(w.s) < e0 - 0.02);
+    const tt = toks.map((_, j) => (ws.length === toks.length ? O(ws[j].s) : s0 + ((e0 - s0) * j) / toks.length));
+    let j = 0;
+    r.groups.forEach((n, g) => {
+      const s1 = g === 0 ? s0 : tt[j] - 0.03;
+      const e1 = g === r.groups.length - 1 ? e0 : tt[j + n] - 0.03;
+      out.push({text: toks.slice(j, j + n).join(' '), s: s1, e: e1});
+      j += n;
+    });
+    i = r.to;
+  }
+  return out;
+})();
+// these always go big behind her head, one after another
+const FORCE_DEPTH = ['hotel,', 'any country,', 'any airport.'];
 export const CHUNKS: Chunk[] = (() => {
   let k = 0;
-  return CAPS.map((c) => {
+  return CAPS2.map((c) => {
     const toks = c.text.split(' ');
     const test = c.s >= TEST.a - 0.05 && c.s < TEST.b;
     const ws = test ? [] : WORDS.filter((w) => O(w.s) >= c.s - 0.12 && O(w.s) < c.e - 0.02);
@@ -220,6 +254,11 @@ export const DEPTH = new Set<number>();
   let last = -99;
   CHUNKS.forEach((c, n) => {
     const r = keyRun(c);
+    if (r && FORCE_DEPTH.includes(c.text)) {
+      DEPTH.add(n);
+      last = c.s;
+      return;
+    }
     if (!r || n < 2) return;
     const txt = c.toks.slice(r[0], r[1]).map(clean).join(' ');
     if (txt.length < 4 || txt.length > 12 || c.toks.length - r[1] > 2 || r[0] > 3) return;
@@ -236,6 +275,9 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   if (!c) return null;
   const n = CHUNKS.indexOf(c);
   const out = 1 - tween(t, (CHUNKS[n + 1]?.times[0] ?? c.e + 0.5) - 0.13, 0.1, EASE_IN);
+  // a line said just before the testimonial is gone by the time the call fills the screen
+  const outT = !c.test && c.e <= TEST.a + 0.01 ? 1 - tween(t, TEST.a - 0.12, 0.1, EASE_IN) : 1;
+  if (outT <= 0) return null;
   const r = keyRun(c);
   const depth = DEPTH.has(n);
   if (!depth && where === 'behind') return null;
@@ -248,7 +290,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
     // words after the big behind-head word go in front, on her chest, so her head never hides them
     if (!post.length) return null;
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center', alignItems: 'baseline', columnGap: 18, opacity: out}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center', alignItems: 'baseline', columnGap: 18, opacity: out * outT}}>
         {post.map((w, i) =>
           c.keys[r![1] + i] ? (
             <span key={i} style={{filter: LP_GLOW}}><LpKey t={t} at={at(r![1] + i)} text={w} size={96} /></span>
@@ -262,7 +304,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   if (depth) {
     const size = Math.min(200, 990 / Math.max(4, keyText.length * 0.68));
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', justifyContent: 'center', opacity: out}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
         <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch'}}>
           <div style={{display: 'flex', columnGap: 14, paddingLeft: size * 0.06, height: 52}}>
             {pre.map((w, i) => <LpSmall key={i} t={t} at={at(i)} text={w} size={42} color={INK} shadow={false} />)}
@@ -278,7 +320,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   const size = Math.min(overlay ? 92 : 112, 900 / Math.max(4, keyText.length * 0.72));
   const small = key.length ? 44 : 50;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: overlay ? 1540 : 1290, display: 'flex', justifyContent: 'center', opacity: out}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: overlay ? 1540 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
       <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 960}}>
         {pre.length ? (
           <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 16, paddingLeft: key.length ? size * 0.05 : 0, paddingRight: key.length ? size * 0.05 : 0}}>

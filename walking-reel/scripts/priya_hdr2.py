@@ -50,7 +50,9 @@ BHAV = (27.21, 29.6)
 # front-layer brightness lift: full-screen B-roll (gym, testimonial) a lot, photo cards a little
 BROLL = [(O(37.91) - 0.05, O(41.6) + 0.3, 1.9, 2.15), (S0 - 0.05, S0 + G + 0.05, 1.9, 2.15),
          (0, 3.15, 1.7, 2.4), (10.4, 19.2, 1.3, 2.3), (18.7, 21.7, 1.3, 2.3),
-         (27.1, 30.0, 2.2, 2.4)]  # Bhavika name card: lifted like the subtitle labels
+         (27.1, 30.0, 2.2, 2.4),  # Bhavika name card: lifted like the subtitle labels
+         (O(56.0) - 0.1, O(61.0) + 0.45, 1.9, 2.2),  # before/after photos and numbers: as bright as the gym clip
+         (O(61.0) - 0.1, O(68.2) + 0.35, 1.9, 2.2)]  # message wall
 
 # --- readers -------------------------------------------------------------------------------------
 def reader(args, shape, dtype):
@@ -101,6 +103,11 @@ REF = 0.2650
 def sdr_to_hlg(rgb8, boost=1.0, gamma=2.4):
     lin = (rgb8.astype(np.float32) / 255.0) ** gamma
     return hlg_oetf((lin @ M709_2020.T) * REF * boost).astype(np.float32)
+
+def hlg_inv(e):
+    return np.where(e <= 0.5, e * e / 3, (np.exp((e - C_) / A_) + B_) / 12)
+GRADE = 2 ** float(os.environ.get('GRADE_STOPS', '0'))  # the brightness option picked for the reel (option 2: 0.33)
+GRADE = None if GRADE == 1 else np.float32(GRADE)
 
 def over(base, rgba, boost=None):
     if rgba is None: return base
@@ -168,7 +175,7 @@ for f in range(N):
     m = cv2.warpAffine(lastm, Mt, (W, H), flags=cv2.INTER_LINEAR)
     ba = win(t, BA[0], BA[1], 0.35, 0.35)
     if ba > 0:
-        base = blur(base, ba * 10) * (1 - ba * 0.35)
+        base = blur(base, ba * 10) * (1 - ba * 0.12)
     if WALL[0] - 0.05 <= t <= WALL[1] + 0.3:
         bg = min(tween(t, WALL[0], 0.3, EASE_OUT), 1 - tween(t, WALL[1], 0.3, EASE_IN))
         if bg > 0: base = base * (1 - bg) + blur(base, 18) * bg
@@ -184,6 +191,7 @@ for f in range(N):
     bo = next(((g, gm) for a, b, g, gm in BROLL if a <= t <= b), None)
     base = over(base, next(front), bo)
     base = over(base, next(top), LIFT)
+    if GRADE: base = hlg_oetf(hlg_inv(np.clip(base, 0, 1)) * GRADE)
     enc.stdin.write((np.clip(base, 0, 1) * 65535).astype('<u2').tobytes())
     if f % 200 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait()

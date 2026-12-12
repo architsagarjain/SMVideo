@@ -26,6 +26,7 @@ def chunks():
         keys = [bare(tk) in KEYW or isnum(tk) or (bare(tk) in UNITS and i > 0 and isnum(toks[i - 1])) for i, tk in enumerate(toks)]
         yield c, toks, times, keys, test
 CH = list(chunks())
+WORDS_AT = [(at, tk, ' '.join(toks)) for c, toks, times, keys, test in CH if not test for tk, at in zip(toks, times)]
 HOOK = [(tk, at) for c, toks, times, keys, test in CH[:2] for tk, at in zip(toks, times)]
 KEYS = [(at, tk) for c, toks, times, keys, test in CH[2:] if not test for tk, at, k in zip(toks, times, keys) if k and at < END]
 plan = json.load(open('src/priya/v2plan.json'))
@@ -41,16 +42,12 @@ def cues(cue, rng):
     # hook: a hit as the page slams in, a key tap per word, camera shutter + whoosh as each photo pops
     at(0.57, "pack:x_boom", -17)                       # the video starts as she starts speaking (first 17 frames trimmed)
     at(0.57, "pack:x_clickhit", -14)
-    for tk, t in HOOK[1:]:
-        if bare(tk) not in ('cabin', 'kitchen'):  # those two get the photo sounds instead
-            at(t, "pack:y_key", -17)
     for w in ('cabin', 'kitchen'):
         t = next(t for tk, t in HOOK if bare(tk) == w)
         at(t, "pack:whoosh_fast", -16); at(t + 0.02, "pack:y_shutter", -17)
     at(2.74, "pack:x_whip", -17)                      # the page slides up off her
     # photo carousel: a whoosh each time the strip moves on
-    for t in (10.5, 12.74, 14.66, 16.11):
-        at(t, "pack:whoosh_fast", -16)
+    at(10.5, "pack:whoosh_fast", -17)                 # photo carousel comes in
     at(18.69, "pack:y_swoosh", -18)
     # stickers: paper slap + pen
     at(18.77, "pack:x_paper", -18); at(18.8, "pack:x_clickhit", -16)
@@ -70,18 +67,21 @@ def cues(cue, rng):
     at(O(69.75), "pack:y_riser", -19)
     at(O(70.54), "pack:x_clickhit", -14)
     at(O(71.82), "pack:x_boom", -16); at(O(71.84), "pack:whoosh_deep", -16); at(O(71.82), "pack:hit", -17)
-    # end card: slash whip, logo hit, button ding
-    at(END - 0.05, "pack:x_whip", -11)
-    at(END + 0.45, "pack:x_boom", -12)
-    at(END + 0.5, "pack:y_success", -11)
-    # every highlighted word: a punchy blip (numbers get a harder click), unless another sound is right there
-    WALLW = (O(61.0) - 0.1, O(68.2) + 0.3)  # message wall: only the message sounds
-    inwall = lambda t: WALLW[0] <= t <= WALLW[1]
-    for t, tk in KEYS:
-        if inwall(t) or any(abs(t - u) < 0.45 for u in used):
-            continue
-        at(t, "pack:x_clickhit" if isnum(tk) or bare(tk) in UNITS else "pack:x_blip", -14)
-    # soft swoosh on each hard-cut punch-in, when nothing else is playing
-    for t in CUTS:
-        if not any(abs(t - u) < 0.6 for u in used) and not (TEST[0] <= t < TEST[1]) and not inwall(t):
-            at(t, "pack:y_swoosh", -23)
+    # end card: a cinematic sweep with the green slash, a clean chime as the logo and button land
+    at(END - 0.1, "pack:whoosh_cine", -13)
+    at(END + 0.5, "pack:chime2", -11)
+    at(END + 0.52, "pack:y_ping", -16)
+    # only the main words get a sound (not every highlighted word): numbers that tell the story,
+    # the words that go big behind her head, and a few emotional beats
+    MAIN = [('lose 6 inches', '6'), ('90 days?', '90'), ('hotel,', 'hotel'), ('any country,', 'country'), ('any airport.', 'airport'),
+            ('she was two kilos down,', 'two'), ('went 10 days without sugar.', 'sugar'), ('she just finally felt full.', 'full'),
+            ('90 days,', '90'), ('72 kilos down to 66,', '72'), ('waist from 34 inches to 28', '34'), ('she left chasing abs.', 'abs')]
+    DEEP = ('hotel', 'country', 'airport')
+    prev = 0.0
+    for phrase, word in MAIN:  # in story order: each match is the first one after the previous
+        hit = [t for t, tk, txt in WORDS_AT if bare(tk) == word and t > prev + 0.05]
+        if not hit: continue
+        t = prev = hit[0]
+        if any(abs(t - u) < 0.4 for u in used): continue
+        if word in DEEP: at(t, "pack:whoosh_soft", -14)
+        else: at(t, "pack:x_clickhit" if isnum(word) else "pack:x_blip", -14)
