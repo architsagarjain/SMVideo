@@ -139,16 +139,12 @@ def ev(kind, a, b, hide=False, **kw):
     EV.append(dict(kind=kind, a=round(a, 3), b=round(b, 3), hide=hide, **kw))
 
 ev('nametag', W(2), B(10), name='Bhavika Agarwal', role='Founder & Head Coach, PeakX')
-ev('chips', W(12), B(27), side='right', items=[
-    {'at': W(12), 'icon': 'gradcap', 'text': 'Certified coach'}, {'at': W(19), 'icon': 'salad', 'text': 'Nutrition'},
-    {'at': W(21), 'icon': 'lifting', 'text': 'Fitness'}, {'at': W(23), 'icon': 'medal', 'text': 'NASM'},
+ev('chips', W(12), B(27), side='right', head='Certified coach', items=[
+    {'at': W(12), 'icon': 'gradcap', 'text': 'Certified coach'}, {'at': W(23), 'icon': 'medal', 'text': 'NASM'},
     {'at': W(24), 'icon': 'medal', 'text': 'ISSA'}, {'at': W(26), 'icon': 'medal', 'text': 'INFS'}])
-ev('stats', B(27), B(40), hide=True, items=[
+ev('stats', B(27), B(45), hide=True, items=[
     {'at': W(29), 'icon': 'woman', 'from': 0, 'to': 500, 'suffix': '+', 'label': 'clients coached'},
     {'at': W(37), 'icon': 'hug', 'from': 0, 'to': 1, 'suffix': ' lakh+', 'label': 'women in the community'}])
-ev('chips', W(46), B(61), side='right', items=[
-    {'at': W(46), 'icon': 'target', 'text': 'Your fitness goals'}, {'at': W(53), 'icon': 'pizza', 'text': 'Favourite foods stay'},
-    {'at': W(58), 'icon': 'pause', 'text': 'Life never on hold'}])
 ev('bullets', B(61), B(81), hide=True, title='Most of the women I work with have', items=[
     {'at': W(69), 'icon': 'briefcase', 'text': 'Demanding jobs'}, {'at': W(71), 'icon': 'house', 'text': 'Family responsibilities'},
     {'at': W(73), 'icon': 'plane', 'text': 'Frequent travel'}, {'at': W(76), 'icon': 'clock', 'text': 'Almost no time for themselves'}])

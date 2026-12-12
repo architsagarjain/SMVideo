@@ -5550,21 +5550,12 @@
    "b": 12.007,
    "hide": false,
    "side": "right",
+   "head": "Certified coach",
    "items": [
     {
      "at": 4.453,
      "icon": "gradcap",
      "text": "Certified coach"
-    },
-    {
-     "at": 7.453,
-     "icon": "salad",
-     "text": "Nutrition"
-    },
-    {
-     "at": 8.473,
-     "icon": "lifting",
-     "text": "Fitness"
     },
     {
      "at": 9.66,
@@ -5586,7 +5577,7 @@
   {
    "kind": "stats",
    "a": 12.007,
-   "b": 16.147,
+   "b": 18.327,
    "hide": true,
    "items": [
     {
@@ -5604,30 +5595,6 @@
      "to": 1,
      "suffix": " lakh+",
      "label": "women in the community"
-    }
-   ]
-  },
-  {
-   "kind": "chips",
-   "a": 18.747,
-   "b": 23.907,
-   "hide": false,
-   "side": "right",
-   "items": [
-    {
-     "at": 18.747,
-     "icon": "target",
-     "text": "Your fitness goals"
-    },
-    {
-     "at": 21.147,
-     "icon": "pizza",
-     "text": "Favourite foods stay"
-    },
-    {
-     "at": 23.107,
-     "icon": "pause",
-     "text": "Life never on hold"
     }
    ]
   },
