@@ -71,7 +71,8 @@ if TM is not None:
 if TM is not None and TM["speed"] == 1.0:
     # real-time: keep her voice exactly as recorded (no time-stretch pass); each kept segment sits at its
     # output time, so a gap in the map (an inserted clip) is silence here
-    n_out = int(round(TM["frames"] / TM["fps"] * SR))
+    # OUT_FRAMES: the finished video can run past the map (an end card); the mix must cover it
+    n_out = int(round(int(os.environ.get("OUT_FRAMES", TM["frames"])) / TM["fps"] * SR))
     voice = np.zeros((n_out, 2))
     for g, part in zip(TM["segs"], parts):
         i0 = int(round(g["o0"] * SR))
