@@ -43,17 +43,21 @@ def cues(cue, rng):
             for it in e.get('items', []) + e.get('pills', []):
                 at(it['at'], pick('pack:y_bubble', 'pack:x_blip'), -15)
         if k in ('photo', 'feature'): at(a, 'pack:y_shutter', -15)
+        if k == 'photo' and e.get('full'):
+            at(a - 0.02, 'pack:whoosh_fast', -15)
+            if nxt - b > 0.3: at(b, 'pack:x_whip', -21)
         if k == 'bullets':
             for it in e['items']: at(it['at'], 'pack:x_blip', -14)
         if k == 'steps':
             for it in e['items']: at(it['at'], pick('pack:y_bubble', 'pack:x_blip'), -15)
         if k == 'stats':
             for it in e['items']: at(it['at'] + 0.9, 'pack:y_ding', -14)
+            at(e['items'][1]['at'] - 0.2, 'pack:whoosh_soft', -15)   # the globe flies past into the network
         if k == 'ba':
             at(a + 0.3, 'pack:y_shutter', -16)
             at(e['at1'] + 0.5, 'pack:y_ding', -13)
         if k == 'client2':
-            for it in e['items']: at(it['at'], 'pack:y_bubble', -15)
+            at(e['at0'] - 0.1, 'pack:whoosh_soft', -16)   # the graph starts to draw
             at(e['at1'] + 0.5, 'pack:y_ding', -13)
         if k == 'testimonial': at(a + 0.4, 'pack:y_notif', -16)
         if k == 'price':

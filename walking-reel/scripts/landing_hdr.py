@@ -13,7 +13,7 @@ import numpy as np, cv2
 LD, audio_p, out_p = sys.argv[1], sys.argv[2], sys.argv[3]
 W, H, FPS = 1920, 1080, 30
 P = json.load(open('src/landing/plan.json'))
-N, S0, G = P['frames'], P['S0'], P['G']
+N, S0, G = int(os.environ.get('NFRAMES', P['frames'])), P['S0'], P['G']
 GAP0, GAP1 = round(S0 * FPS), round((S0 + G) * FPS)
 OX, OY = P['origin']
 LIFT, MEDIA = (2.2, 2.4), (1.6, 2.25)

@@ -148,8 +148,7 @@ ev('stats', B(27), B(45), hide=True, items=[
 ev('bullets', B(61), B(81), hide=True, title='Most of the women I work with have', items=[
     {'at': W(69), 'icon': 'briefcase', 'text': 'Demanding jobs'}, {'at': W(71), 'icon': 'house', 'text': 'Family responsibilities'},
     {'at': W(73), 'icon': 'plane', 'text': 'Frequent travel'}, {'at': W(76), 'icon': 'clock', 'text': 'Almost no time for themselves'}])
-ev('photo', W(120), B(139), side='right', img='priya_crew', tag='Client 1', role='Cabin crew', pills=[
-    {'at': W(129), 'icon': 'plane', 'text': 'Flying out frequently'}, {'at': W(134), 'icon': 'cross', 'text': 'No access to a kitchen'}])
+ev('photo', W(120), B(139), side='right', img='priya_crew', tag='Client 1', role='Cabin crew', full=True, pills=[])
 ev('ba', B(139), B(152), hide=True, before='priya_before', after='priya_after', w0=72, w1=66, at0=W(146), at1=W(150),
    note='in about 3 months', noteAt=W(141), who='Client 1 · Cabin crew')
 ev('client2', B(152), B(175), hide=True, w0=85, w1=79, at0=W(167), at1=W(170), note='in 3 months', noteAt=W(173), items=[

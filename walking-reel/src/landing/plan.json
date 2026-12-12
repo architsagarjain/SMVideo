@@ -5636,18 +5636,8 @@
    "img": "priya_crew",
    "tag": "Client 1",
    "role": "Cabin crew",
-   "pills": [
-    {
-     "at": 45.513,
-     "icon": "plane",
-     "text": "Flying out frequently"
-    },
-    {
-     "at": 47.233,
-     "icon": "cross",
-     "text": "No access to a kitchen"
-    }
-   ]
+   "full": true,
+   "pills": []
   },
   {
    "kind": "ba",
