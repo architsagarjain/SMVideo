@@ -87,6 +87,8 @@ def cues(cue, rng):
         if c.get('pos') == 'depth': at(c['w'][c['key'][0]]['at'], 'pack:whoosh_soft', -14)
     # highlighted subtitle words (not while the subtitles are hidden)
     hidden = [(e['a'], e['b']) for e in ev if e['hide']]
+    # no green key word on screen: the opening lines (name tag instead) and the client 1 photo (plain subtitles)
+    hidden += [(e['a'] - 1.0, e['b']) for e in ev if e['kind'] == 'nametag' or (e['kind'] == 'photo' and e.get('full'))]
     for c in P['caps']:
         if not c['key']: continue
         t = c['w'][c['key'][0]]['at']
