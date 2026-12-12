@@ -188,7 +188,7 @@ const NormalCaption: React.FC<{t: number; c: Cap; left?: number; right?: number;
 };
 
 const TAG = EVENTS.find((e) => e.kind === 'nametag')!;
-const Captions: React.FC<{t: number; dark: boolean; left?: boolean; photo?: boolean}> = ({t, dark, left, photo}) => {
+const Captions: React.FC<{t: number; dark: boolean; left?: boolean; photo?: boolean; plain?: number}> = ({t, dark, left, photo, plain}) => {
   const layer = useContext(LayerCtx);
   const o = useO();
   const c = CAPS.find((x) => t >= x.s && t < x.e);
@@ -200,6 +200,7 @@ const Captions: React.FC<{t: number; dark: boolean; left?: boolean; photo?: bool
     if (o.nm === 'plain') return <NormalCaption t={t} c={c} top={900} />;
     if (o.nm === 'none' || o.nm === 'center') return null;
   }
+  if (plain) return <NormalCaption t={t} c={c} top={plain} />;
   if (photo && o.pc) {
     if (o.pc === 'center') return <NormalCaption t={t} c={c} top={850} />;
     if (o.pc === 'half') return <NormalCaption t={t} c={c} left={120} right={1920 - 1080} top={720} />;
@@ -1677,6 +1678,10 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
 };
 
 // --- 1:00-2:00 options ------------------------------------------------------------------------------
+// testimonial block: label (36) + 30 + call (TST_CARD) + 40 + one subtitle line (~64), centred on the 1080 frame
+const TST_CARD = 620, TST_TOP = Math.round((1080 - (36 + 30 + TST_CARD + 40 + 64)) / 2), TST_CAP = TST_TOP + 36 + 30 + TST_CARD + 40;
+// ₹99 screen: line + price, then the plain subtitle, centred together
+const PRICE_TOP = 370, PRICE_CAP = 830;
 const TVideo: React.FC<{t: number; e: Ev; size: number; style?: React.CSSProperties}> = ({t, e, size, style}) => {
   const layer = useContext(LayerCtx);
   if (layer === 'gfx') return null;
@@ -1698,7 +1703,7 @@ const TestimonialOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}
   const S = 700, x = (1920 - S) / 2, y = 50;
   const card = (frame: React.CSSProperties) => (
     <div style={{position: 'absolute', left: x, top: y, width: S, height: S, borderRadius: 34, overflow: 'hidden', opacity: k, scale: `${lerp(k, 0.92, 1)}`, ...frame}}>
-      <Media style={{width: S, height: S, background: '#000'}}><TVideo t={t} e={e} size={S} /></Media>
+      <Media style={{width: (frame.width as number) ?? S, height: (frame.height as number) ?? S, background: '#000'}}><TVideo t={t} e={e} size={(frame.width as number) ?? S} /></Media>
     </div>
   );
   const tag = (txt: string, p: number) => (
@@ -1732,13 +1737,14 @@ const TestimonialOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}
       </Dark>
     );
   }
-  // glow: the green-lit frame used on the other dark screens, a small label above
+  // glow: label, green-lit call and the plain subtitle form one block, centred on the screen
+  const GS = TST_CARD, gx = (1920 - GS) / 2, gy = TST_TOP + 36 + 30;
   return (
     <Dark t={t} a={e.a}>
-      <div style={{position: 'absolute', left: x - 80, top: y + 40 - 80, width: S + 160, height: S + 160, borderRadius: 90, background: 'radial-gradient(ellipse, rgba(59,224,106,0.28), rgba(59,224,106,0) 70%)', opacity: k}} />
-      {card({top: y + 40, height: S - 40, boxShadow: `0 0 0 3px ${G1}, 0 0 50px rgba(59,224,106,0.45), 0 50px 100px -40px rgba(0,0,0,0.9)`})}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 22, display: 'flex', justifyContent: 'center', ...riseIn(appear(t, e.a + 0.3), 14)}}>
-        <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 30, letterSpacing: 8, textTransform: 'uppercase', color: G1}}>Client testimonial</span>
+      <div style={{position: 'absolute', left: gx - 90, top: gy - 90, width: GS + 180, height: GS + 180, borderRadius: 100, background: 'radial-gradient(ellipse, rgba(59,224,106,0.28), rgba(59,224,106,0) 70%)', opacity: k}} />
+      {card({left: gx, top: gy, width: GS, height: GS, boxShadow: `0 0 0 3px ${G1}, 0 0 50px rgba(59,224,106,0.45), 0 50px 100px -40px rgba(0,0,0,0.9)`})}
+      <div style={{position: 'absolute', left: 0, right: 0, top: TST_TOP, display: 'flex', justifyContent: 'center', ...riseIn(appear(t, e.a + 0.3), 14)}}>
+        <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 30, lineHeight: '36px', letterSpacing: 8, textTransform: 'uppercase', color: G1}}>Client testimonial</span>
       </div>
     </Dark>
   );
@@ -1805,6 +1811,23 @@ const PriceOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
       </AbsoluteFill>
     );
   }
+  if (mode === 'center') {
+    // no phone: the line, then a big glowing ₹99, centred
+    const rp = tween(t, e.priceAt - 0.1, 0.9, EASE_OUT);
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 960 - 330, top: PRICE_TOP + 40, width: 660, height: 460, borderRadius: 999,
+          background: 'radial-gradient(ellipse, rgba(59,224,106,0.30), rgba(59,224,106,0) 68%)', opacity: rp, scale: `${lerp(rp, 0.6, 1)}`}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: PRICE_TOP, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16, ...riseIn(appear(t, e.a + 0.25, 0.45), 18)}}>
+            <div style={{width: 14, height: 14, borderRadius: 99, background: G1, boxShadow: `0 0 14px ${G1}`}} />
+            <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 52, color: W, letterSpacing: -0.5}}>{e.small}</span>
+          </div>
+          <div style={{marginTop: 10}}>{price(330)}</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
   // button: text on the left with a "Book your call" button, the phone on the right
   const bp = appear(t, e.priceAt + 0.3, 0.5);
   const pulse = 1 + Math.max(0, Math.sin((t - e.priceAt) * 5)) * 0.03;
@@ -1849,7 +1872,7 @@ const Footage: React.FC<{t: number}> = ({t}) => (
 
 export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Record<string, string>}> = ({layer = 'all', cap = 'tier', bg = 'grid', o = {}}) => {
   const t = useCurrentFrame() / FPS;
-  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', ...o};
+  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'glow', pr: 'center', ...o};
   const FULL = o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN;
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULL.includes(e.kind) && t >= e.a && t < e.b);
@@ -1867,7 +1890,7 @@ export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Re
             return <C key={i} t={t} e={e} />;
           })}
         {full ? React.createElement(COMPONENTS[full.kind], {t, e: full}) : null}
-        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} photo={full?.kind === 'photo'} /> : null}
+        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} photo={full?.kind === 'photo'} plain={full?.kind === 'testimonial' && o.tst === 'glow' ? TST_CAP : full?.kind === 'price' && o.pr === 'center' ? PRICE_CAP : undefined} /> : null}
         </>}
       </AbsoluteFill>
      </OptCtx.Provider>

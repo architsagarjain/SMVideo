@@ -89,6 +89,8 @@ def cues(cue, rng):
     hidden = [(e['a'], e['b']) for e in ev if e['hide']]
     # no green key word on screen: the opening lines (name tag instead) and the client 1 photo (plain subtitles)
     hidden += [(e['a'] - 1.0, e['b']) for e in ev if e['kind'] == 'nametag' or (e['kind'] == 'photo' and e.get('full'))]
+    # plain subtitles on the testimonial and the ₹99 screen
+    hidden += [(e['a'], e['b']) for e in ev if e['kind'] in ('testimonial', 'price')]
     for c in P['caps']:
         if not c['key']: continue
         t = c['w'][c['key'][0]]['at']

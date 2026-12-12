@@ -109,7 +109,7 @@ mat = matte_frames()
 last, lastm = None, None
 for f in range(N):
     if BASE:
-        bf = next(base_in)
+        bf = next(base_in, None)  # base may be shorter than N: frames past its end must be in a range
         r = next((r for r in RANGES if r[0] <= f <= r[1]), None)
         if r and f == r[0]:
             gfx, media = layer_frames(f'{LD}/gfx_{r[0]}.webm'), layer_frames(f'{LD}/media_{r[0]}.webm')
