@@ -5706,31 +5706,6 @@
    "priceAt": 93.58
   },
   {
-   "kind": "chips",
-   "a": 95.54,
-   "b": 100.207,
-   "hide": false,
-   "side": "left",
-   "stack": true,
-   "items": [
-    {
-     "at": 95.54,
-     "icon": "calendar",
-     "text": "30 days free access"
-    },
-    {
-     "at": 97.16,
-     "icon": "chart",
-     "text": "PeakX Planner"
-    },
-    {
-     "at": 98.9,
-     "icon": "book",
-     "text": "Women's Shredding Guide"
-    }
-   ]
-  },
-  {
    "kind": "bullets",
    "a": 100.207,
    "b": 108.84,
@@ -5766,51 +5741,6 @@
    "hide": false,
    "src": "badminton.mp4",
    "credit": "Footage: Badminton klub Ljubljana, CC BY 3.0"
-  },
-  {
-   "kind": "chips",
-   "a": 113.18,
-   "b": 117.873,
-   "hide": false,
-   "side": "right",
-   "stack": true,
-   "items": [
-    {
-     "at": 113.18,
-     "icon": "leg",
-     "text": "Dislocated knee, 3 times"
-    },
-    {
-     "at": 115.54,
-     "icon": "hospital",
-     "text": "Told to step away"
-    }
-   ]
-  },
-  {
-   "kind": "chips",
-   "a": 118.373,
-   "b": 124.273,
-   "hide": false,
-   "side": "left",
-   "stack": true,
-   "items": [
-    {
-     "at": 118.373,
-     "icon": "bed",
-     "text": "Months of bed rest"
-    },
-    {
-     "at": 120.713,
-     "icon": "scale",
-     "text": "+15 kg of fat"
-    },
-    {
-     "at": 123.5,
-     "icon": "brain",
-     "text": "Mental health struggles"
-    }
-   ]
   },
   {
    "kind": "hero",

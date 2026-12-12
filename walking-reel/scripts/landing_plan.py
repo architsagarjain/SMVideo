@@ -156,18 +156,10 @@ ev('client2', B(152), B(175), hide=True, w0=85, w1=79, at0=W(167), at1=W(170), n
 ev('testimonial', S0, S0 + G, hide=False, segs=[{'at': S0 + LEAD, 'from': TEST_SEGS[0][0], 'dur': round(TEST_SEGS[0][1] - TEST_SEGS[0][0], 3)},
     {'at': round(S0 + LEAD + TEST_SEGS[0][1] - TEST_SEGS[0][0] + JOIN, 3), 'from': TEST_SEGS[1][0], 'dur': round(TEST_SEGS[1][1] - TEST_SEGS[1][0], 3)}])
 ev('price', B(232), B(246), hide=True, small='One-on-one call with me', at=W(239), priceAt=W(244))
-ev('chips', W(249), B(262), side='left', stack=True, items=[
-    {'at': W(249), 'icon': 'calendar', 'text': '30 days free access'}, {'at': W(255), 'icon': 'chart', 'text': 'PeakX Planner'},
-    {'at': W(259), 'icon': 'book', 'text': "Women's Shredding Guide"}])
 ev('bullets', B(262), B(292), hide=True, title='The call is a chance to', items=[
     {'at': W(268), 'icon': 'target', 'text': 'Talk through your goals'}, {'at': W(272), 'icon': 'bulb', 'text': 'Understand your challenges'},
     {'at': W(275), 'icon': 'speech', 'text': 'Ask questions'}, {'at': W(278), 'icon': 'check', 'text': 'See if one-on-one coaching fits'}])
 ev('clip', B(300), B(312), src='badminton.mp4', credit='Footage: Badminton klub Ljubljana, CC BY 3.0')
-ev('chips', W(308), B(325), side='right', stack=True, items=[
-    {'at': W(308), 'icon': 'leg', 'text': 'Dislocated knee, 3 times'}, {'at': W(316), 'icon': 'hospital', 'text': 'Told to step away'}])
-ev('chips', W(328), B(347), side='left', stack=True, items=[
-    {'at': W(328), 'icon': 'bed', 'text': 'Months of bed rest'}, {'at': W(336), 'icon': 'scale', 'text': '+15 kg of fat'},
-    {'at': W(345), 'icon': 'brain', 'text': 'Mental health struggles'}])
 ev('hero', B(347), B(360), hide=True, icon='mobile', small='In', big='2022', sub='I started documenting my journey', photo='gym',
    smallAt=W(347), bigAt=W(348), subAt=W(351))
 ev('steps', W(363), B(387), side='right', items=[

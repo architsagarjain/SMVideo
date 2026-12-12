@@ -365,7 +365,8 @@ const Stats: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const Bullets: React.FC<{t: number; e: Ev}> = ({t, e}) => {
-  const opt = useO().bul;
+  const oo = useO();
+  const opt = e.a > 60 && oo.bul2 ? oo.bul2 : oo.bul;
   if (opt) return <Dark t={t} a={e.a}><BulletsOpt t={t} e={e} mode={opt} /></Dark>;
   const on = e.items.filter((it: any) => t >= it.at - 0.05);
   const cur = on.length ? on[on.length - 1] : null;
@@ -490,6 +491,8 @@ const Client2: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const TestimonialCut: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const tst = useO().tst;
+  if (tst) return <TestimonialOpt t={t} e={e} mode={tst} />;
   const p = pop(t, e.a + 0.05);
   const layer = useContext(LayerCtx);
   return (
@@ -528,6 +531,8 @@ const TestimonialCut: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const Price: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const pr = useO().pr;
+  if (pr) return <Dark t={t} a={e.a}><PriceOpt t={t} e={e} mode={pr} /></Dark>;
   const p = pop(t, e.a + 0.05);
   return (
     <Dark t={t} a={e.a}>
@@ -1092,6 +1097,34 @@ const Title: React.FC<{t: number; e: Ev; x?: number; y: number; center?: boolean
 const BulletsOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   const n = e.items.length;
   const cur = e.items.filter((it: any) => t >= it.at - 0.05).length - 1;
+  if (mode === 'num' || mode === 'tick' || mode === 'grid2') {
+    const two = mode === 'grid2';
+    const cw = two ? 640 : 380, ch = two ? 230 : 460, gap = two ? 36 : 30;
+    const cols = two ? 2 : n, x0 = (1920 - (cols * cw + (cols - 1) * gap)) / 2;
+    return (
+      <AbsoluteFill>
+        <Title t={t} e={e} y={two ? 150 : 140} center size={50} />
+        {e.items.map((it: any, i: number) => {
+          const p = tween(t, it.at - 0.08, 0.6, EASE_OUT);
+          const on = i === cur, done = i <= cur;
+          const cx = x0 + (i % cols) * (cw + gap), cy = (two ? 250 : 250) + Math.floor(i / cols) * (ch + gap);
+          return (
+            <div key={i} style={{position: 'absolute', left: cx, top: cy, width: cw, height: ch, perspective: 1200}}>
+              <div style={{width: '100%', height: '100%', borderRadius: 30, background: on ? 'linear-gradient(180deg, rgba(59,224,106,0.22), rgba(19,177,62,0.08))' : 'rgba(255,255,255,0.06)',
+                border: `2px solid ${on ? 'rgba(59,224,106,0.75)' : 'rgba(255,255,255,0.12)'}`, boxShadow: on ? '0 0 60px rgba(59,224,106,0.25)' : 'none', position: 'relative',
+                display: 'flex', flexDirection: two ? 'row' : 'column', alignItems: 'center', justifyContent: two ? 'flex-start' : 'center', gap: two ? 30 : 28, padding: two ? '0 40px' : 26,
+                opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 120}px) rotateX(${(1 - p) * 55}deg)`, transformOrigin: '50% 100%'}}>
+                {mode === 'num' ? <div style={{position: 'absolute', left: 24, top: 18, fontFamily: MONT, fontWeight: 900, fontSize: 54, letterSpacing: -2, ...(on ? GREEN_TEXT : {color: 'rgba(255,255,255,0.25)'})}}>{`0${i + 1}`}</div> : null}
+                {mode === 'tick' && done ? <div style={{position: 'absolute', right: 20, top: 20}}><Check t={t} at={it.at + 0.25} size={52} /></div> : null}
+                <div style={{translate: `0 ${Math.sin((t - it.at) * 1.8) * 6}px`, flex: 'none'}}><Icon name={it.icon} size={two ? 130 : 160} /></div>
+                <div style={{fontFamily: TIGHT, fontWeight: 750, fontSize: two ? 48 : 42, color: W, textAlign: two ? 'left' : 'center', lineHeight: 1.12, letterSpacing: -0.6}}>{it.text}</div>
+              </div>
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
   if (mode === 'cards') {
     const cw = 360, gap = 34, x0 = (1920 - (n * cw + (n - 1) * gap)) / 2;
     return (
@@ -1639,6 +1672,155 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
       </svg>
       <div style={{position: 'absolute', left: X0, top: Y0 - 70, fontFamily: TIGHT, fontWeight: 700, fontSize: 34, color: 'rgba(255,255,255,0.6)', opacity: started ? 1 : 0}}>{e.w0} kg</div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 490, textAlign: 'center', fontFamily: TIGHT, fontWeight: 600, fontSize: 40, color: 'rgba(255,255,255,0.7)', opacity: appear(t, e.noteAt)}}>{e.note}</div>
+    </AbsoluteFill>
+  );
+};
+
+// --- 1:00-2:00 options ------------------------------------------------------------------------------
+const TVideo: React.FC<{t: number; e: Ev; size: number; style?: React.CSSProperties}> = ({t, e, size, style}) => {
+  const layer = useContext(LayerCtx);
+  if (layer === 'gfx') return null;
+  return (
+    <>
+      {e.segs.map((s: any, i: number) => {
+        const start = i === 0 ? e.a : s.at;
+        return (
+          <Sequence key={i} from={Math.round(start * FPS)} durationInFrames={Math.round((i + 1 < e.segs.length ? e.segs[i + 1].at - start : e.b + 0.3 - start) * FPS)} layout="none">
+            <OffthreadVideo src={staticFile('landing/testimonial.mp4')} startFrom={Math.round((s.from - (s.at - start)) * FPS)} muted style={{width: size, height: size, objectFit: 'cover', display: 'block', ...style}} />
+          </Sequence>
+        );
+      })}
+    </>
+  );
+};
+const TestimonialOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const k = tween(t, e.a, 0.6, EASE_OUT);
+  const S = 700, x = (1920 - S) / 2, y = 50;
+  const card = (frame: React.CSSProperties) => (
+    <div style={{position: 'absolute', left: x, top: y, width: S, height: S, borderRadius: 34, overflow: 'hidden', opacity: k, scale: `${lerp(k, 0.92, 1)}`, ...frame}}>
+      <Media style={{width: S, height: S, background: '#000'}}><TVideo t={t} e={e} size={S} /></Media>
+    </div>
+  );
+  const tag = (txt: string, p: number) => (
+    <div style={{display: 'inline-flex', alignItems: 'center', gap: 12, padding: '10px 22px 12px', borderRadius: 999, background: 'rgba(8,14,10,0.72)', border: '1.5px solid rgba(255,255,255,0.18)', ...riseIn(p, 14)}}>
+      <div style={{width: 12, height: 12, borderRadius: 99, background: G1, boxShadow: `0 0 12px ${G1}`}} />
+      <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 28, letterSpacing: 4, textTransform: 'uppercase', color: W}}>{txt}</span>
+    </div>
+  );
+  if (mode === 'center') {
+    // just the call, big and centred, a thin white edge
+    return <Dark t={t} a={e.a}>{card({boxShadow: '0 50px 100px -40px rgba(0,0,0,0.9), 0 0 0 3px rgba(255,255,255,0.85)'})}</Dark>;
+  }
+  if (mode === 'blur') {
+    // the call fills the background, blurred; the sharp call sits on top in the middle
+    return (
+      <AbsoluteFill style={{background: '#000'}}>
+        <Media style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
+          <div style={{position: 'absolute', left: 0, top: -420, filter: 'blur(50px) brightness(0.45) saturate(1.1)', opacity: k}}><TVideo t={t} e={e} size={1920} /></div>
+        </Media>
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 80% at 50% 40%, rgba(0,0,0,0), rgba(0,0,0,0.6))'}} />
+        {card({boxShadow: '0 60px 120px -40px rgba(0,0,0,0.95)'})}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'label') {
+    // centred call with a small frosted label on its top edge
+    return (
+      <Dark t={t} a={e.a}>
+        {card({boxShadow: '0 50px 100px -40px rgba(0,0,0,0.9), 0 0 0 2px rgba(255,255,255,0.3)'})}
+        <div style={{position: 'absolute', left: x + 28, top: y + 28}}><Media>{tag('Client call', appear(t, e.a + 0.35))}</Media></div>
+      </Dark>
+    );
+  }
+  // glow: the green-lit frame used on the other dark screens, a small label above
+  return (
+    <Dark t={t} a={e.a}>
+      <div style={{position: 'absolute', left: x - 80, top: y + 40 - 80, width: S + 160, height: S + 160, borderRadius: 90, background: 'radial-gradient(ellipse, rgba(59,224,106,0.28), rgba(59,224,106,0) 70%)', opacity: k}} />
+      {card({top: y + 40, height: S - 40, boxShadow: `0 0 0 3px ${G1}, 0 0 50px rgba(59,224,106,0.45), 0 50px 100px -40px rgba(0,0,0,0.9)`})}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 22, display: 'flex', justifyContent: 'center', ...riseIn(appear(t, e.a + 0.3), 14)}}>
+        <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 30, letterSpacing: 8, textTransform: 'uppercase', color: G1}}>Client testimonial</span>
+      </div>
+    </Dark>
+  );
+};
+
+// a phone showing the PeakX booking page, which scrolls a little
+const PhoneBooking: React.FC<{t: number; at: number; h?: number}> = ({t, at, h = 860}) => {
+  const w = Math.round(h * 0.49), bz = Math.round(h * 0.016), sw = w - 2 * bz, sh = h - 2 * bz;
+  const ih = Math.round((sw * 824) / 400);
+  const sc = tween(t, at + 0.7, 2.4, EASE_IN_OUT) * Math.max(0, ih - sh) * 0.6;
+  return (
+    <div style={{width: w, height: h, borderRadius: h * 0.075, background: '#0B0D0C', padding: bz, boxShadow: '0 60px 120px -40px rgba(0,0,0,0.95), 0 0 0 2px rgba(255,255,255,0.16), inset 0 0 0 2px rgba(255,255,255,0.06)', position: 'relative'}}>
+      <div style={{width: sw, height: sh, borderRadius: h * 0.062, overflow: 'hidden', position: 'relative', background: '#050505'}}>
+        <Media><Img src={staticFile('landing/img/booking.png')} style={{width: sw, height: ih, display: 'block', translate: `0 ${-sc}px`}} /></Media>
+        <div style={{position: 'absolute', left: (sw - sw * 0.3) / 2, top: sh * 0.012, width: sw * 0.3, height: sh * 0.034, borderRadius: 99, background: '#000'}} />
+      </div>
+    </div>
+  );
+};
+const PriceOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const k = tween(t, e.a, 0.7, EASE_OUT);
+  const phoneIn = (style: React.CSSProperties, h?: number) => (
+    <div style={{position: 'absolute', opacity: Math.min(1, k * 1.5), translate: `0 ${(1 - k) * 260}px`, ...style}}><PhoneBooking t={t} at={e.a} h={h} /></div>
+  );
+  const price = (size: number) => (t > e.priceAt - 0.05 ? <BigGreen t={t} at={e.priceAt} text="₹99" size={size} /> : <div style={{height: size}} />);
+  if (mode === 'side') {
+    return (
+      <AbsoluteFill>
+        {phoneIn({left: 430, top: 110})}
+        <div style={{position: 'absolute', left: 1000, top: 330, display: 'flex', flexDirection: 'column', gap: 4}}>
+          <SmallText t={t} at={e.at} text={e.small} size={52} />
+          {price(250)}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'split') {
+    // ₹99 on the left, the phone in the middle, "call" on the right
+    const pp = appear(t, e.priceAt, 0.5);
+    return (
+      <AbsoluteFill>
+        {phoneIn({left: (1920 - 421) / 2, top: 110})}
+        <div style={{position: 'absolute', right: 1920 - 700, top: 330, display: 'flex', justifyContent: 'flex-end'}}>{price(230)}</div>
+        <div style={{position: 'absolute', left: 1220, top: 350, fontFamily: MONT, fontWeight: 900, fontSize: 200, letterSpacing: -7, color: W, ...riseIn(pp, 40)}}>call</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 40, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.at} text={e.small} size={46} color="rgba(255,255,255,0.8)" /></div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'tag') {
+    // phone in the middle, a green price sticker on its corner
+    const sp = pop(t, e.priceAt, 0.4);
+    const x = (1920 - 421) / 2;
+    return (
+      <AbsoluteFill>
+        {phoneIn({left: x, top: 110})}
+        <div style={{position: 'absolute', left: x + 300, top: 180, scale: `${Math.max(0.01, sp)}`, opacity: Math.min(1, sp * 2), rotate: '0deg'}}>
+          <div style={{padding: '22px 40px 28px', borderRadius: 34, background: `linear-gradient(180deg, ${G1}, ${G2})`, boxShadow: '0 30px 60px -20px rgba(0,0,0,0.8), 0 0 50px rgba(59,224,106,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+            <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 130, letterSpacing: -5, lineHeight: 1, color: '#041008'}}>₹99</span>
+            <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 36, color: '#041008', marginTop: 4}}>call</span>
+          </div>
+        </div>
+        <div style={{position: 'absolute', right: 1920 - x + 50, top: 470}}><SmallText t={t} at={e.at} text="One-on-one" size={64} /></div>
+        <div style={{position: 'absolute', right: 1920 - x + 50, top: 550}}><SmallText t={t} at={e.at + 0.15} text="call with me" size={64} /></div>
+      </AbsoluteFill>
+    );
+  }
+  // button: text on the left with a "Book your call" button, the phone on the right
+  const bp = appear(t, e.priceAt + 0.3, 0.5);
+  const pulse = 1 + Math.max(0, Math.sin((t - e.priceAt) * 5)) * 0.03;
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 230, top: 250, display: 'flex', flexDirection: 'column', gap: 6}}>
+        <SmallText t={t} at={e.at} text={e.small} size={56} />
+        {price(250)}
+        <div style={{marginTop: 26, ...riseIn(bp, 20)}}>
+          <div style={{display: 'inline-flex', alignItems: 'center', gap: 16, padding: '22px 44px 26px', borderRadius: 999, background: W, scale: `${pulse}`, boxShadow: '0 0 0 6px rgba(59,224,106,0.35), 0 30px 60px -24px rgba(0,0,0,0.8)'}}>
+            <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 44, color: INK_TEXT}}>Book your call</span>
+            <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 44, color: G2}}>→</span>
+          </div>
+        </div>
+      </div>
+      {phoneIn({left: 1920 - 260 - 421, top: 110})}
     </AbsoluteFill>
   );
 };
