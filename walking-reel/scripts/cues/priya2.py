@@ -67,10 +67,9 @@ def cues(cue, rng):
     at(O(69.75), "pack:y_riser", -19)
     at(O(70.54), "pack:x_clickhit", -14)
     at(O(71.82), "pack:x_boom", -16); at(O(71.84), "pack:whoosh_deep", -16); at(O(71.82), "pack:hit", -17)
-    # end card: a cinematic sweep with the green slash, a clean chime as the logo and button land
+    # end card: a cinematic sweep with the green slash, a soft low swell as the logo and button land
     at(END - 0.1, "pack:whoosh_cine", -13)
-    at(END + 0.5, "pack:chime2", -11)
-    at(END + 0.52, "pack:y_ping", -16)
+    at(END + 0.5, "pack:x_deep", -20)                  # a soft low swell as the logo lands (no ding)
     # only the main words get a sound (not every highlighted word): numbers that tell the story,
     # the words that go big behind her head, and a few emotional beats
     MAIN = [('lose 6 inches', '6'), ('90 days?', '90'), ('hotel,', 'hotel'), ('any country,', 'country'), ('any airport.', 'airport'),
