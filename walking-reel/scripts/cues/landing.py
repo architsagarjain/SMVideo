@@ -57,7 +57,7 @@ def cues(cue, rng):
             at(a + 0.3, 'pack:y_shutter', -16)
             at(e['at1'] + 0.5, 'pack:y_ding', -13)
         if k == 'client2':
-            at(e['at0'] - 0.1, 'pack:whoosh_soft', -16)   # the graph starts to draw
+            at(a + 0.6, 'pack:whoosh_soft', -16)   # the graph starts to draw
             at(e['at1'] + 0.5, 'pack:y_ding', -13)
         if k == 'testimonial': at(a + 0.4, 'pack:y_notif', -16)
         if k == 'price':

@@ -107,16 +107,16 @@ type Cap = (typeof CAPS)[number];
 const capOut = (t: number, c: Cap) => 1 - tween(t, c.e - 0.12, 0.12, EASE_IN);
 
 // chest block: a small line spread across the width of the big key line, the rest tucked under it on the right
-const ChestCaption: React.FC<{t: number; c: Cap; dark: boolean}> = ({t, c, dark}) => {
+const ChestCaption: React.FC<{t: number; c: Cap; dark: boolean; left?: boolean}> = ({t, c, dark, left}) => {
   const k = c.key;
   const pre = k ? c.w.slice(0, k[0]) : c.w;
   const key = k ? c.w.slice(k[0], k[1]) : [];
   const post = k ? c.w.slice(k[1]) : [];
   const keyText = key.map((w) => w.t).join(' ');
-  const size = Math.min(124, 1180 / Math.max(5, keyText.length * 0.72));
+  const size = Math.min(left ? 96 : 124, (left ? 820 : 1180) / Math.max(5, keyText.length * 0.72));
   const smallSize = key.length ? 48 : 54;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: dark ? 800 : key.length ? 735 : 790, display: 'flex', justifyContent: 'center', opacity: capOut(t, c)}}>
+    <div style={{position: 'absolute', left: left ? 120 : 0, right: left ? 1920 - 1080 : 0, top: dark ? (left ? 760 : 800) : key.length ? 735 : 790, display: 'flex', justifyContent: 'center', opacity: capOut(t, c)}}>
       <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 1500}}>
         {pre.length ? (
           <div style={{display: 'flex', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 22, paddingLeft: key.length ? size * 0.06 : 0, paddingRight: key.length ? size * 0.06 : 0}}>
@@ -174,13 +174,13 @@ const DepthCaption: React.FC<{t: number; c: Cap}> = ({t, c}) => {
   );
 };
 
-const Captions: React.FC<{t: number; dark: boolean}> = ({t, dark}) => {
+const Captions: React.FC<{t: number; dark: boolean; left?: boolean}> = ({t, dark, left}) => {
   const layer = useContext(LayerCtx);
   const c = CAPS.find((x) => t >= x.s && t < x.e);
   if (!c) return null;
   if (c.pos === 'depth' && !dark) return layer === 'gfx' || layer === 'media' ? null : <DepthCaption t={t} c={c} />;
   if (layer === 'back') return null;
-  return <ChestCaption t={t} c={c} dark={dark} />;
+  return <ChestCaption t={t} c={c} dark={dark} left={left} />;
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -1470,7 +1470,8 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
   const yOf = (w: number) => lerp((w - e.w1) / (e.w0 - e.w1), Y1, Y0);
   const pts = WEEKS.map((w, i) => [lerp(i / (WEEKS.length - 1), X0, X1), yOf(w)]);
   const curve = catmull(pts);
-  const draw = tween(t, e.at0 - 0.1, e.at1 + 0.7 - e.at0, EASE_IN_OUT);
+  const g0 = e.a + 0.6;
+  const draw = tween(t, g0, e.at1 + 0.7 - g0, EASE_IN_OUT);
   const nShow = Math.max(1, Math.round(draw * (curve.length - 1)) + 1);
   const shown = curve.slice(0, nShow);
   const head = shown[shown.length - 1];
@@ -1481,7 +1482,7 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
   const ax = appear(t, e.a + 0.15, 0.6);
   const tp = appear(t, e.a + 0.05, 0.5);
   const pulse = done ? (t - (e.at1 + 0.6)) % 1.2 / 1.2 : 0;
-  const started = t > e.at0 - 0.15;
+  const started = t > g0 - 0.05;
   const title = (
     <div style={{position: 'absolute', left: 0, right: 0, top: big ? 80 : 160, display: 'flex', justifyContent: 'center', ...riseIn(tp, 20)}}>
       <div style={{padding: '10px 30px 14px', borderRadius: 18, background: `linear-gradient(180deg, ${G1}, ${G2})`, fontFamily: MONT, fontWeight: 900, fontSize: 56, letterSpacing: -1.5, color: '#041008', boxShadow: '0 0 40px rgba(59,224,106,0.35)'}}>Client 2</div>
@@ -1521,7 +1522,7 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
         {['Start', 'Month 1', 'Month 2', 'Month 3'].map((m, i) => (
           <div key={m} style={{position: 'absolute', left: lerp(i / 3, X0, X1) - 100, width: 200, top: Y1 + 86, textAlign: 'center', fontFamily: TIGHT, fontWeight: 600, fontSize: 28, color: 'rgba(255,255,255,0.5)', opacity: ax}}>{m}</div>
         ))}
-        {started ? endLabel(X0, pts[0][1], `${e.w0} kg`, false, appear(t, e.at0 - 0.1)) : null}
+        {started ? endLabel(X0, pts[0][1], `${e.w0} kg`, false, appear(t, g0 - 0.1)) : null}
         {started && !done ? <div style={{position: 'absolute', left: head[0] - 90, width: 180, top: head[1] - 82, textAlign: 'center', fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: W}}>{kgNow.toFixed(1)}</div> : null}
         {done ? endLabel(X1, pts[pts.length - 1][1], `${e.w1} kg`, true, appear(t, e.at1 + 0.6, 0.4), true) : null}
       </AbsoluteFill>
@@ -1556,7 +1557,7 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
           })}
           {done ? <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r={18 + pulse * 44} fill="none" stroke={G1} strokeWidth={3} strokeOpacity={1 - pulse} /> : null}
         </svg>
-        {started ? endLabel(X0, pts[0][1], `${e.w0} kg`, false, appear(t, e.at0 - 0.1)) : null}
+        {started ? endLabel(X0, pts[0][1], `${e.w0} kg`, false, appear(t, g0 - 0.1)) : null}
         {done ? endLabel(X1, pts[pts.length - 1][1], `${e.w1} kg`, true, appear(t, e.at1 + 0.55, 0.4), true) : null}
         <div style={{position: 'absolute', left: X1 - 300, width: 300, top: Y1 + 92, textAlign: 'right', fontFamily: TIGHT, fontWeight: 600, fontSize: 30, color: 'rgba(255,255,255,0.55)', opacity: appear(t, e.noteAt)}}>{e.note}</div>
       </AbsoluteFill>
@@ -1571,14 +1572,14 @@ const Client2Graph: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) 
         <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}>
           {defs}
           {pts.map(([x, y], i) => {
-            const p = tween(t, lerp(i / (WEEKS.length - 1), e.at0 - 0.1, e.at1 + 0.5) - 0.1, 0.35, EASE_OUT);
+            const p = tween(t, lerp(i / (WEEKS.length - 1), g0, e.at1 + 0.5) - 0.1, 0.35, EASE_OUT);
             const top = lerp(p, Y1 + 70, y + 26);
             return <rect key={i} x={x - bw / 2} y={top} width={bw} height={Y1 + 70 - top} rx={14} fill={i === pts.length - 1 ? 'rgba(59,224,106,0.55)' : 'rgba(59,224,106,0.16)'} stroke="rgba(59,224,106,0.35)" strokeWidth={1.5} opacity={ax} />;
           })}
           {started ? glowLine(6) : null}
           {started ? <circle cx={head[0]} cy={head[1]} r={12} fill={W} style={{filter: `drop-shadow(0 0 14px ${G1})`}} /> : null}
         </svg>
-        {started ? endLabel(X0, pts[0][1], `${e.w0} kg`, false, appear(t, e.at0 - 0.1)) : null}
+        {started ? endLabel(X0, pts[0][1], `${e.w0} kg`, false, appear(t, g0 - 0.1)) : null}
         {done ? endLabel(X1, pts[pts.length - 1][1], `${e.w1} kg`, true, appear(t, e.at1 + 0.6, 0.4), true) : null}
       </AbsoluteFill>
     );
@@ -1648,7 +1649,7 @@ export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Re
             return <C key={i} t={t} e={e} />;
           })}
         {full ? React.createElement(COMPONENTS[full.kind], {t, e: full}) : null}
-        {!hide ? <Captions t={t} dark={!!full} /> : null}
+        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} /> : null}
         </>}
       </AbsoluteFill>
      </OptCtx.Provider>
