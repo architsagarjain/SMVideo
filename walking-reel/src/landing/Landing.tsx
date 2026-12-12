@@ -174,12 +174,38 @@ const DepthCaption: React.FC<{t: number; c: Cap}> = ({t, c}) => {
   );
 };
 
-const Captions: React.FC<{t: number; dark: boolean; left?: boolean}> = ({t, dark, left}) => {
+// plain one-line subtitle, centred in its box; optionally on a dark pill, optionally key words in green (same size)
+const NormalCaption: React.FC<{t: number; c: Cap; left?: number; right?: number; top: number; pill?: boolean; green?: boolean; size?: number}> = ({t, c, left = 0, right = 0, top, pill, green, size = 50}) => {
+  const k = c.key;
+  return (
+    <div style={{position: 'absolute', left, right, top, display: 'flex', justifyContent: 'center', opacity: capOut(t, c)}}>
+      <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.28, maxWidth: 1400,
+        ...(pill ? {background: 'rgba(6,10,8,0.62)', backdropFilter: 'blur(10px)', padding: `${size * 0.26}px ${size * 0.55}px ${size * 0.32}px`, borderRadius: 999} : {})}}>
+        {c.w.map((w, i) => <SmallWord key={i} t={t} at={w.at} text={w.t} size={size} color={green && k && i >= k[0] && i < k[1] ? G1 : W} shadow={!pill} />)}
+      </div>
+    </div>
+  );
+};
+
+const TAG = EVENTS.find((e) => e.kind === 'nametag')!;
+const Captions: React.FC<{t: number; dark: boolean; left?: boolean; photo?: boolean}> = ({t, dark, left, photo}) => {
   const layer = useContext(LayerCtx);
+  const o = useO();
   const c = CAPS.find((x) => t >= x.s && t < x.e);
   if (!c) return null;
   if (c.pos === 'depth' && !dark) return layer === 'gfx' || layer === 'media' ? null : <DepthCaption t={t} c={c} />;
   if (layer === 'back') return null;
+  // the opening lines say her name and role, which the name tag already shows
+  if (o.nm && c.s < TAG.b - 0.1) {
+    if (o.nm === 'plain') return <NormalCaption t={t} c={c} top={900} />;
+    if (o.nm === 'none' || o.nm === 'center') return null;
+  }
+  if (photo && o.pc) {
+    if (o.pc === 'center') return <NormalCaption t={t} c={c} top={850} />;
+    if (o.pc === 'half') return <NormalCaption t={t} c={c} left={120} right={1920 - 1080} top={720} />;
+    if (o.pc === 'pill') return <NormalCaption t={t} c={c} top={840} pill />;
+    if (o.pc === 'green') return <NormalCaption t={t} c={c} top={850} green />;
+  }
   return <ChestCaption t={t} c={c} dark={dark} left={left} />;
 };
 
@@ -279,11 +305,21 @@ const sideX = (side: string, w: number) => (side === 'left' ? 70 : 1920 - 70 - w
 // ------------------------------------------------------------------------------------------------
 // Event components
 // ------------------------------------------------------------------------------------------------
-const NameTag: React.FC<{t: number; e: Ev}> = ({t, e}) => (
-  <div style={{position: 'absolute', left: 120, top: 420, opacity: vis(t, e.a, e.b)}}>
-    <Block t={t} at={e.a} name={e.name} role={e.role} size={68} />
-  </div>
-);
+const NameTag: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const nm = useO().nm;
+  if (nm === 'caption') return null;
+  if (nm === 'center')
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: 770, display: 'flex', justifyContent: 'center', opacity: vis(t, e.a, e.b)}}>
+        <Block t={t} at={e.a} name={e.name} role={e.role} size={74} align="center" />
+      </div>
+    );
+  return (
+    <div style={{position: 'absolute', left: 120, top: 420, opacity: vis(t, e.a, e.b)}}>
+      <Block t={t} at={e.a} name={e.name} role={e.role} size={68} />
+    </div>
+  );
+};
 
 const Chips: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const opt = useO().chips;
@@ -1649,7 +1685,7 @@ export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Re
             return <C key={i} t={t} e={e} />;
           })}
         {full ? React.createElement(COMPONENTS[full.kind], {t, e: full}) : null}
-        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} /> : null}
+        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} photo={full?.kind === 'photo'} /> : null}
         </>}
       </AbsoluteFill>
      </OptCtx.Provider>
