@@ -1,5 +1,5 @@
-"""Shaadi Mangalam 'Love Wrapped' reel (Spotify-Wrapped style), drawn in code: 8 story slides + SM end screen.
-Usage: python3 wrapped.py END_SCREEN.mp4 OUT.mp4 START END   |   python3 wrapped.py END_SCREEN.mp4 - --stills t1,t2 DIR"""
+"""Shaadi Mangalam 'Love Wrapped' reel (Spotify-Wrapped style), drawn in code: 8 story slides, under 40 s.
+Usage: python3 wrapped.py OUT.mp4 START END   |   python3 wrapped.py - --stills t1,t2 DIR"""
 import sys, os, math, subprocess
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -8,7 +8,9 @@ W, H, FPS = 1080, 1920, 30
 F = {k: os.path.join(FD, v) for k, v in dict(xb="Poppins-ExtraBold.ttf", b="Poppins-Bold.ttf", bi="Poppins-BoldItalic.ttf", sbi="Poppins-SemiBoldItalic.ttf",
                                               mi="Poppins-MediumItalic.ttf", sb="Poppins-SemiBold.ttf", pf="PlayfairDisplay-Var.ttf").items()}
 CREAM = (255, 244, 234); GOLD = (242, 184, 92); ROSE = (229, 84, 118); MAROON = (112, 18, 48); BLUSH = (247, 178, 168)
-SLIDES = [0.0, 5.3, 12.4, 18.3, 25.9, 33.8, 39.8, 46.6]; FOOT = 51.45; END_S, XF = 6.0, .5; TOTAL = FOOT - XF + END_S
+ORIG = [0.0, 5.3, 12.4, 18.3, 25.9, 33.8, 39.8, 46.6, 51.45]          # slide starts the animations were authored on (reference timing)
+NEW = [0.0, 4.4, 9.7, 14.3, 19.8, 25.4, 30.0, 35.1, 39.8]             # tightened to stay under 40 s; each slide's animation is time-scaled to fit
+SLIDES = NEW[:-1]; FOOT = NEW[-1]; TOTAL = FOOT
 def clamp(x, a=0.0, b=1.0): return min(max(x, a), b)
 def smooth(x): x = clamp(x); return x * x * (3 - 2 * x)
 def eo(x): x = clamp(x); return 1 - (1 - x) ** 3
@@ -74,9 +76,21 @@ def icon(kind, s=64, col=CREAM, width=5):
     elif kind == "person": d.ellipse([z * .05, z * .05, z * .95, z * .95], outline=c, width=lw); d.ellipse([z * .36, z * .22, z * .64, z * .5], outline=c, width=lw); d.arc([z * .2, z * .52, z * .8, z * 1.05], 200, 340, fill=c, width=lw)
     return np.asarray(im.resize((s, s), Image.LANCZOS), np.float32) / 255
 def logo_badge():
-    lg = np.asarray(Image.open(os.path.join(HERE, "sm_logo_crop.png")).convert("RGB"), np.float32)
-    a = np.clip((232 - lg.mean(2)) / 105, 0, 1); lg = cv2.resize(np.dstack([np.zeros_like(lg) + np.array(MAROON, np.float32), a * 255]), (170, 136), interpolation=cv2.INTER_AREA) / 255
-    B = pill(250, 160, fill=CREAM, r=26); return stack(B, lg, 40, 12)
+    """Cream lotus mark (traced from the SM logo, re-thresholded for crisp edges) over a tracked serif wordmark."""
+    m = cv2.imread(os.path.join(HERE, "lotus_mask.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+    m = cv2.resize(m, (int(m.shape[1] * 96 / m.shape[0]), 96), interpolation=cv2.INTER_AREA)
+    f1, f2 = font("pf", 44), font("sb", 19); d0 = ImageDraw.Draw(Image.new("L", (4, 4)))
+    def tracked(txt, f, tr):
+        ws = [d0.textlength(c, font=f) for c in txt]; w = int(sum(ws) + tr * (len(txt) - 1)) + 8; asc, desc = f.getmetrics()
+        im = Image.new("L", (w, asc + desc + 6), 0); d = ImageDraw.Draw(im); x = 4
+        for c, cw in zip(txt, ws): d.text((x, 2), c, font=f, fill=255); x += cw + tr
+        return np.asarray(im, np.float32) / 255
+    t1, t2 = tracked("SHAADI", f1, 9), tracked("MANGALAM", f2, 7)
+    Wd = max(m.shape[1], t1.shape[1], t2.shape[1]) + 10; Hd = m.shape[0] + t1.shape[0] + t2.shape[0] + 6; A = np.zeros((Hd, Wd), np.float32); y = 0
+    for part in (m, t1, t2):
+        x = (Wd - part.shape[1]) // 2; A[y:y + part.shape[0], x:x + part.shape[1]] = np.maximum(A[y:y + part.shape[0], x:x + part.shape[1]], part); y += part.shape[0] + (2 if part is m else 0)
+    col = np.zeros((Hd, Wd, 3), np.float32) + np.array(CREAM, np.float32) / 255
+    return np.dstack([col, A])
 BADGE = logo_badge()
 # ---------------- background ----------------
 rng = np.random.default_rng(3); BW, BH = 135, 240
@@ -274,29 +288,26 @@ def slide(i, img, t):
 def progress(img, i, t):
     n = len(SLIDES); gap = 10; w = (W - 80 - gap * (n - 1)) / n
     for k in range(n):
-        x0 = 40 + k * (w + gap); d = (SLIDES[k + 1] if k + 1 < n else FOOT) - SLIDES[k]; f = 1.0 if k < i else (clamp(t / d) if k == i else 0.0)
+        x0 = 40 + k * (w + gap); d = NEW[k + 1] - NEW[k]; f = 1.0 if k < i else (clamp(t / d) if k == i else 0.0)
         cv2.rectangle(img, (int(x0), 52), (int(x0 + w), 58), (110, 80, 90), -1, cv2.LINE_AA)
         if f > 0: cv2.rectangle(img, (int(x0), 52), (int(x0 + w * f), 58), CREAM, -1, cv2.LINE_AA)
     return img
 def frame(n, endf):
     t = n / FPS
-    if t >= FOOT:
-        return endf[min(int((t - FOOT + XF) * FPS), len(endf) - 1)].copy()
-    i = max(k for k, s in enumerate(SLIDES) if t >= s - 1e-6); ts = t - SLIDES[i]; img = background(t, n)
-    end = (SLIDES[i + 1] if i + 1 < len(SLIDES) else FOOT); out = clamp((t - (end - .28)) / .28) if i + 1 < len(SLIDES) else 0.0
+    i = max(k for k, s in enumerate(SLIDES) if t >= s - 1e-6); img = background(t, n)
+    k = (ORIG[i + 1] - ORIG[i]) / (NEW[i + 1] - NEW[i]); ts = (t - SLIDES[i]) * k            # authored slide time
+    end = NEW[i + 1]; out = clamp((t - (end - .25)) / .25) if i + 1 < len(SLIDES) else 0.0
     lay = slide(i, np.zeros((H, W, 3), np.float32) + img, ts)
     if out > 0:                                                            # quick zoom-blur exit into the next slide
         z = 1 + .06 * out; M = np.float32([[z, 0, 540 - 540 * z], [0, z, 960 - 960 * z]]); lay = cv2.GaussianBlur(cv2.warpAffine(lay, M, (W, H)), (0, 0), 1 + 10 * out)
         lay = lay * (1 - out) + img * out
     img = lay
-    bp = clamp(t / .5) if i == 0 else 1.0; img = put(img, BADGE, 540, 190, smooth(bp), .8 + .2 * back(bp))
-    img = progress(img, i, ts)
-    if t > FOOT - XF:
-        e = endf[min(int((t - FOOT + XF) * FPS), len(endf) - 1)].astype(np.float32); p = (t - (FOOT - XF)) / XF; img = img * (1 - p) + e * p
+    bp = smooth(t / .8); img = put(img, BADGE, 540, 185 + (1 - bp) * 10, bp)
+    img = progress(img, i, t - SLIDES[i])
+    if t > FOOT - .4: img = img * (1 - smooth((t - (FOOT - .4)) / .4))      # gentle fade to black at the very end
     return np.clip(img, 0, 255).astype(np.uint8)
 def main():
-    END, OUT = sys.argv[1:3]; a = sys.argv[3:]
-    endf = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", END, "-t", str(END_S + 1), "-vf", f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout, np.uint8).reshape(-1, H, W, 3)
+    OUT = sys.argv[1]; a = sys.argv[2:]; endf = None
     if "--stills" in a:
         ts = [float(x) for x in a[a.index("--stills") + 1].split(",")]; d = a[a.index("--stills") + 2]; os.makedirs(d, exist_ok=True)
         for t in ts: Image.fromarray(frame(int(round(t * FPS)), endf)).save(os.path.join(d, f"t{t:06.2f}.jpg"), quality=88)
