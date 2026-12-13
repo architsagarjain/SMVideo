@@ -80,6 +80,7 @@ const REGROUP: {from: number; to: number; groups: number[]}[] = [
   {from: 4, to: 5, groups: [5, 2, 3]}, // of her waist in just | 90 days? | Despite long flights,
   {from: 21, to: 21, groups: [1, 2]}, // hotel, | any country,
   {from: 39, to: 40, groups: [5, 2, 5]}, // And here we are in | 90 days, | 72 kilos down to 66,
+  {from: 41, to: 42, groups: [4, 3, 4]}, // waist from 34 inches | to 28 inches. | And the best part,
 ];
 type Cap0 = {text: string; s: number; e: number};
 const CAPS2: Cap0[] = (() => {
@@ -272,7 +273,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   if (t < HOOK_END || t >= V2_END || inWin(t, {a: WALL.a - 0.1, b: WALL.b + 0.3})) return null;
   if (t >= COACH.at - 0.1) return null;
   const c = chunkAt(t);
-  if (!c) return null;
+  if (!c || CHUNKS.indexOf(c) < 2) return null;
   const n = CHUNKS.indexOf(c);
   const out = 1 - tween(t, (CHUNKS[n + 1]?.times[0] ?? c.e + 0.5) - 0.13, 0.1, EASE_IN);
   // a line said just before the testimonial is gone by the time the call fills the screen

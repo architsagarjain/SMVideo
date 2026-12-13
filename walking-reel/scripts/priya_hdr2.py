@@ -108,6 +108,7 @@ def hlg_inv(e):
     return np.where(e <= 0.5, e * e / 3, (np.exp((e - C_) / A_) + B_) / 12)
 GRADE = 2 ** float(os.environ.get('GRADE_STOPS', '0'))  # the brightness option picked for the reel (option 2: 0.33)
 GRADE = None if GRADE == 1 else np.float32(GRADE)
+GRADE2 = (np.float32(2 ** float(os.environ['GRADE2_STOPS'])), np.float32(os.environ.get('GRADE2_SAT', '1'))) if os.environ.get('GRADE2_STOPS') else None
 
 def over(base, rgba, boost=None):
     if rgba is None: return base
@@ -165,7 +166,7 @@ for f in range(N):
             lastm = next(matte, lastm)
     if BASE:
         # BASE_TRIM: the base was already trimmed by this many frames; the trimmed-off head is cut again anyway
-        bf = np.zeros((H, W, 3), np.uint16) if f < int(os.environ.get('BASE_TRIM', 0)) else next(base_v)
+        bf = np.zeros((H, W, 3), np.uint16) if f < int(os.environ.get('BASE_TRIM', 0)) else next(base_v, bf if f else None)  # base may end a frame early
         if not any(a <= f <= b for a, b in RANGES):
             next(behind); next(front); next(top)
             enc.stdin.write(bf.astype('<u2').tobytes())
@@ -192,6 +193,10 @@ for f in range(N):
     base = over(base, next(front), bo)
     base = over(base, next(top), LIFT)
     if GRADE: base = hlg_oetf(hlg_inv(np.clip(base, 0, 1)) * GRADE)
+    if GRADE2:  # a second pass on top (colour option 7 on the case study: +0.3 stop, saturation x1.15), as scripts/hdr_grade.py
+        L = hlg_inv(np.clip(base, 0, 1)) * GRADE2[0]
+        Y = (L * np.float32([0.2627, 0.678, 0.0593])).sum(-1, keepdims=True)
+        base = hlg_oetf(np.maximum(Y + (L - Y) * GRADE2[1], 0))
     enc.stdin.write((np.clip(base, 0, 1) * 65535).astype('<u2').tobytes())
     if f % 200 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait()
