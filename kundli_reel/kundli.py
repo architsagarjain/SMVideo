@@ -228,7 +228,7 @@ SCREENS = [m["f"].split("/")[-1].replace(".png", ".jpg") for m in META]
 _simg = {}
 def screen_state(i):
     if i not in _simg:
-        _simg[i] = np.asarray(Image.open(os.path.join(SCR, SCREENS[i])).convert("RGB")).astype(np.float32) / 255
+        _simg[i] = np.asarray(Image.open(os.path.join(SCR, SCREENS[i])).convert("RGB"))
     return _simg[i]
 HEADER = np.asarray(Image.open(os.path.join(SCR, "header.jpg")).convert("RGB")).astype(np.float32) / 255
 
@@ -252,7 +252,7 @@ def screen_img(state, scroll_css, tap=None, tap_t=0.0):
     s = screen_state(state); sc = 3
     y0 = int(scroll_css * sc); y1 = y0 + int(VIEW_CSS * sc)
     y0 = max(0, min(y0, s.shape[0] - int(VIEW_CSS * sc))); y1 = y0 + int(VIEW_CSS * sc)
-    body = cv2.resize(s[y0:y1], (SW, SH - STATUS.shape[0] - HEADER_S.shape[0]), interpolation=cv2.INTER_AREA)
+    body = cv2.resize(s[y0:y1].astype(np.float32) / 255, (SW, SH - STATUS.shape[0] - HEADER_S.shape[0]), interpolation=cv2.INTER_AREA)
     out = np.concatenate([STATUS, HEADER_S, body], 0)[:SH]
     if out.shape[0] < SH: out = np.concatenate([out, np.ones((SH - out.shape[0], SW, 3), np.float32)], 0)
     if tap is not None and 0 <= tap_t <= .6:           # finger tap ripple (css coords on page)
@@ -410,11 +410,15 @@ def scene_A(t):              # 0 - 4.3  hook: the family question
         paste(img, lay, cx, y + fl, min(1, p * 3) * (1 - ramp(t, 3.95, 4.25)), sc)
     return img
 
+yy_, xx_ = np.mgrid[0:H, 0:W]
+TITLE_MASK = np.exp(-(((xx_ - W / 2) / 520) ** 2 + ((yy_ - 450) / 330) ** 2) ** 1.5)[..., None].astype(np.float32)
+del yy_, xx_
+
 def title_kitne(img, t):     # big kinetic "Kitne gun mile?"
     p = ramp(t, 4.25, 4.75); q = 1 - ramp(t, 7.4, 7.9)
     if p <= 0 or q <= 0: return
-    l1 = text_layer("Kitne", "PlayfairDisplay-Var.ttf", 150, wght=800, grad=((255, 236, 190), (226, 160, 70)))
-    l2 = text_layer("gun mile?", "PlayfairDisplay-Var.ttf", 150, wght=800, grad=((255, 236, 190), (226, 160, 70)))
+    l1 = text_layer("Kitne", "CormorantGaramond-Italic[wght].ttf", 170, wght=650, grad=((255, 236, 190), (226, 160, 70)))
+    l2 = text_layer("gun mile?", "CormorantGaramond-Italic[wght].ttf", 170, wght=650, grad=((255, 236, 190), (226, 160, 70)))
     sc = 1.25 - .25 * eout(p)
     paste(img, l1, W / 2 - 40 * (1 - eout(p)), 300, eout(p) * q, sc)
     p2 = ramp(t, 4.45, 4.95)
@@ -428,7 +432,9 @@ def scene_B(t):              # 4.3 - 9.0  golden kundli + meter "searching"
     img = grade(img, warm=.03, con=1.1, sat=1.05)
     s = 1.04 + .16 * ease(lt / 4.7)
     img = zoom(img, s, W / 2, 1000, rot=-2.0 * ease(lt / 4.7))
-    img = vignette(img, .5); img = top_shade(img, 760, .6)
+    img = vignette(img, .5)
+    ta = ease(ramp(t, 4.2, 4.6)) * (1 - ease(ramp(t, 7.4, 7.9)))
+    img = img * (1 - .72 * ta * TITLE_MASK)
     title_kitne(img, t)
     pm = ease(ramp(t, 5.3, 5.9)) * (1 - ease(ramp(t, 8.2, 8.6)))
     guna_meter(img, W / 2, 1180, 170, 0, t, pm, search=True)
@@ -451,7 +457,7 @@ def scene_C(t):              # 9.0 - 22.6  the phone demo
     # header text above phone
     a = ease(ramp(t, 9.6, 10.2)) * (1 - ease(ramp(t, 16.0, 16.4)))
     paste(img, text_layer("FREE  ·  36-POINT", "Poppins-SemiBold.ttf", 34, fill=GOLD2, track=8), W / 2, 215, a)
-    paste(img, text_layer("Kundli Match", "PlayfairDisplay-Var.ttf", 104, wght=700, grad=((255, 240, 205), (232, 172, 84))), W / 2, 320, a)
+    paste(img, text_layer("Kundli Match", "CormorantGaramond-Italic[wght].ttf", 120, wght=650, grad=((255, 240, 205), (232, 172, 84))), W / 2, 320, a)
     # meter counts up as the result arrives
     m_a = ease(ramp(t, 16.3, 16.8))
     lit = 29 * eout(ramp(t, 16.6, REVEAL))
@@ -471,17 +477,17 @@ def scene_D(t):              # 22.6 - 30.0  payoff
     img = grade(img, warm=.04, con=1.05, sat=1.06)
     img = zoom(img, 1.06 + .05 * ease(lt / 1.9) + .08 * math.exp(-lt * 9), W / 2, H / 2)
     if lt < .22: img = zoom_blur(img, .10 * (1 - lt / .22))
-    img = vignette(img, .45); img = top_shade(img, 640, .5); img = bottom_shade(img, 1350, .5)
+    img = vignette(img, .45); img = bottom_shade(img, 1050, .72)
     if lt < .14: img = flash(img, .55 * (1 - lt / .14))
     # kinetic lines
     def kin(txt, s, e, y, size=112):
         p = ramp(t, s, s + .45); q = 1 - ramp(t, e - .3, e)
         if p > 0 and q > 0:
-            lay = text_layer(txt, "PlayfairDisplay-Var.ttf", size, wght=700, grad=((255, 244, 214), (236, 178, 90)))
+            lay = text_layer(txt, "CormorantGaramond-Italic[wght].ttf", size, wght=650, grad=((255, 244, 214), (236, 178, 90)))
             paste(img, lay, W / 2, y + 30 * (1 - eout(p)), eout(p) * q, 1.12 - .12 * eout(p))
-    kin("Gun bhi milenge…", 23.15, 26.2, 300)
-    kin("aur dil bhi.", 24.55, 26.2, 440)
-    kin("Ab rishta pakka.", 26.4, 29.9, 330, 104)
+    kin("Gun bhi milenge…", 23.15, 26.2, 1330, 118)
+    kin("aur dil bhi.", 24.55, 26.2, 1460, 118)
+    kin("Ab rishta pakka.", 26.4, 29.9, 1400, 124)
     # score badge
     ba = ease(ramp(t, 22.75, 23.2)) * (1 - ease(ramp(t, 29.6, 30.0)))
     paste(img, pill("29/36 GUNA  ·  GOOD MATCH", h=70, fs=28), W / 2, 1640, ba)
@@ -498,7 +504,7 @@ def scene_E(t):              # 30.0 - 38.5  CTA
     a = ease(ramp(t, 30.3, 30.9))
     ll = lotus(120); paste(img, ll, W / 2, 130, a)
     paste(img, text_layer("SHAADI MANGALAM", "Poppins-SemiBold.ttf", 32, fill=CREAM, track=9), W / 2, 230, a)
-    paste(img, text_layer("Kitne gun mile?  Abhi jaaniye.", "PlayfairDisplay-Var.ttf", 64, wght=700, grad=((255, 240, 205), (232, 172, 84))), W / 2, 318, ease(ramp(t, 30.7, 31.3)))
+    paste(img, text_layer("Kitne gun mile?  Abhi jaaniye.", "CormorantGaramond-Italic[wght].ttf", 76, wght=650, grad=((255, 240, 205), (232, 172, 84))), W / 2, 318, ease(ramp(t, 30.7, 31.3)))
     pa = ease(ramp(t, 31.6, 32.1)); pulse = 1 + .035 * math.sin((t - 31.6) * 5) * (t > 32.1)
     paste(img, pill("Match Kundli  ·  FREE", h=112, fs=44), W / 2, 1545, pa, (.85 + .15 * back(pa)) * pulse)
     paste(img, text_layer("shaadimangalam.com/kundli-match", "Poppins-Medium.ttf", 36, fill=CREAM), W / 2, 1648, ease(ramp(t, 32.1, 32.6)))
