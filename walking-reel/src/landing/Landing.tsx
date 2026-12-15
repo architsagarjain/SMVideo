@@ -2055,27 +2055,28 @@ const Journey: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
         {Array.from({length: N}).map((_, i) => {
           const ang = (i / N) * Math.PI * 2 + i * 0.4;
           const z = ((t - e.a) * 520 + i * 260) % (N * 260) - (N * 260 - 500);
-          const op = clamp01((z + N * 260 - 500) / 600) * clamp01((560 - z) / 300) * tween(t, e.a, 0.4);
+          const op = clamp01((z + 1100) / 500) * clamp01((560 - z) / 300) * tween(t, e.a, 0.4);
           return (
-            <div key={i} style={{position: 'absolute', left: 960 - 130 + Math.cos(ang) * 620, top: 470 - 170 + Math.sin(ang) * 380, transform: `translateZ(${z}px)`, opacity: op}}>
+            <div key={i} style={{position: 'absolute', left: 960 - 130 + Math.cos(ang) * 760, top: 470 - 170 + Math.sin(ang) * 420, transform: `translateZ(${z}px)`, opacity: op}}>
               <Pic img={JPICS[i % JPICS.length]} w={260} h={340} r={18} />
             </div>
           );
         })}
-        <div style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 40, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><YearHead t={t} e={e} size={250} /></div>
+        <div style={{position: 'absolute', zIndex: 5, left: 960 - 620, top: 540 - 330, width: 1240, height: 560, borderRadius: 999, background: 'radial-gradient(closest-side, rgba(3,8,6,0.97) 55%, rgba(3,8,6,0.8) 75%, rgba(3,8,6,0) 100%)'}} />
+        <div style={{position: 'absolute', zIndex: 6, left: 0, right: 0, top: 0, bottom: 40, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><YearHead t={t} e={e} size={250} /></div>
       </AbsoluteFill>
     );
   }
   if (mode === 'timeline') {
     const years = ['2022', '2023', '2024', '2025', 'Today'];
-    const gx = 420, x0 = 260;
-    const pan = -Math.max(0, (t - e.subAt) * 300);
+    const gx = 380, x0 = 200;
+    const pan = 0;
     const ya = (i: number) => e.subAt - 0.3 + i * 0.6;
     const lineW = tween(t, e.bigAt, (ya(4) - e.bigAt) + 0.4, (x: number) => x) * gx * 4;
     return (
       <AbsoluteFill>
         <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.subAt} text="I started documenting my journey" size={52} /></div>
-        <div style={{position: 'absolute', left: x0 + Math.max(pan, -600), top: 600}}>
+        <div style={{position: 'absolute', left: x0 + pan, top: 600}}>
           <div style={{position: 'absolute', left: 0, top: -3, width: lineW, height: 6, borderRadius: 3, background: G1, boxShadow: `0 0 18px ${G1}`}} />
           {years.map((y, i) => {
             const q = pop(t, i === 0 ? e.bigAt : ya(i), 0.35);
@@ -2170,12 +2171,12 @@ const CertsX: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
     return (
       <AbsoluteFill>
         {title}
-        <div style={{position: 'absolute', left: 0, right: 0, top: flow ? 200 : 180, height: 640, perspective: 1600, perspectiveOrigin: '50% 40%'}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: flow ? 200 : 170, height: 640, perspective: flow ? 1600 : 2200, perspectiveOrigin: '50% 50%'}}>
           {it.map((c, i) => {
             const d = i - fc, q = pop(t, Math.min(c.at, e.a + 0.15 + i * 0.08), 0.4);
             const st: React.CSSProperties = flow
               ? {transform: `translateX(${d === 0 ? 0 : Math.sign(d) * (300 + Math.min(Math.abs(d), 3) * 170 - 170)}px) translateZ(${-Math.min(Math.abs(d), 1) * 260}px) rotateY(${-Math.max(-1, Math.min(1, d)) * 55}deg)`, zIndex: 10 - Math.round(Math.abs(d) * 2)}
-              : {transform: `rotateY(${-d * 72}deg) translateZ(620px)`, zIndex: 10 - Math.round(Math.abs(d) * 2), filter: `brightness(${1 - Math.min(Math.abs(d), 2) * 0.3})`};
+              : {transform: `rotateY(${-d * 72}deg) translateZ(420px) scale(0.82)`, zIndex: 10 - Math.round(Math.abs(d) * 2), filter: `brightness(${1 - Math.min(Math.abs(d), 2) * 0.3})`};
             return (
               <div key={i} style={{position: 'absolute', left: 960 - 340, top: 40, transformStyle: 'preserve-3d', opacity: Math.min(1, q * 2) * (flow ? 1 : clamp01(1.6 - Math.abs(d) * 0.5)), ...st}}>
                 <CertImg img={c.img} w={680} />
@@ -2242,24 +2243,24 @@ const CertsX: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
     return (
       <AbsoluteFill>
         {title}
-        <div style={{position: 'absolute', left: 960 - 150, top: 390 - 150, zIndex: 5}}>
+        <div style={{position: 'absolute', left: 960 - 150, top: 520 - 150, zIndex: 5}}>
           <div style={{width: 300, height: 300, borderRadius: 999, padding: 8, background: `conic-gradient(${G1}, #B8FFCB, ${G2}, ${G1})`, boxShadow: '0 0 70px rgba(59,224,106,0.4)'}}>
             <div style={{borderRadius: 999, overflow: 'hidden', border: '6px solid #030806'}}><Pic img="selfie" w={272} h={272} r={999} pos="50% 30%" /></div>
           </div>
         </div>
-        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}><ellipse cx={960} cy={420} rx={700} ry={250} fill="none" stroke="rgba(59,224,106,0.3)" strokeWidth={3} strokeDasharray="10 14" /></svg>
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}><ellipse cx={960} cy={520} rx={700} ry={210} fill="none" stroke="rgba(59,224,106,0.3)" strokeWidth={3} strokeDasharray="10 14" /></svg>
         {it.map((c, i) => {
           const q = pop(t, c.at, 0.4);
           const ang = (i / n) * Math.PI * 2 + (t - e.a) * 0.5 + Math.PI / 2;
           const depth = (Math.sin(ang) + 1) / 2; // 1 = front
           const w = lerp(depth, 260, 420);
           return (
-            <div key={i} style={{position: 'absolute', left: 960 + Math.cos(ang) * 700 - w / 2, top: 420 + Math.sin(ang) * 250 - w * 0.35, zIndex: depth > 0.5 ? 10 : 1, opacity: Math.min(1, q * 2) * lerp(depth, 0.55, 1), scale: `${Math.max(0.01, q)}`, filter: `brightness(${lerp(depth, 0.6, 1)})`}}>
+            <div key={i} style={{position: 'absolute', left: 960 + Math.cos(ang) * 700 - w / 2, top: 520 + Math.sin(ang) * 210 - w * 0.35, zIndex: depth > 0.5 ? 10 : 1, opacity: Math.min(1, q * 2) * lerp(depth, 0.55, 1), scale: `${Math.max(0.01, q)}`, filter: `brightness(${lerp(depth, 0.6, 1)})`}}>
               <CertImg img={c.img} w={w} />
             </div>
           );
         })}
-        {count(880)}
+        {count(960)}
       </AbsoluteFill>
     );
   }
