@@ -428,50 +428,45 @@ def title_kitne(img, t):     # big kinetic "Kitne gun mile?"
     sub = text_layer("36 GUNA  ·  8 KOOTS  ·  1 SAWAAL", "Poppins-SemiBold.ttf", 30, fill=CREAM, track=6)
     paste(img, sub, W / 2, 650, ease(ramp(t, 5.0, 5.5)) * q)
 
-def scene_B(t):              # 4.3 - 9.0  golden kundli + meter "searching"
+def scene_B(t):              # 4.3 - 9.0  golden kundli (no title)
     lt = t - 4.3
     img = clip("b").at(min(lt, 4.45))
-    img = grade(img, warm=.03, con=1.1, sat=1.05)
+    img = grade(img, warm=.03, con=1.08, sat=1.05)
     s = 1.04 + .16 * ease(lt / 4.7)
     img = zoom(img, s, W / 2, 1000, rot=-2.0 * ease(lt / 4.7))
-    img = vignette(img, .5)
-    ta = ease(ramp(t, 4.2, 4.6)) * (1 - ease(ramp(t, 7.4, 7.9)))
-    img = img * (1 - .72 * ta * TITLE_MASK)
-    title_kitne(img, t)
-    pm = ease(ramp(t, 5.3, 5.9)) * (1 - ease(ramp(t, 8.2, 8.6)))
-    guna_meter(img, W / 2, 1180, 170, 0, t, pm, search=True)
+    img = vignette(img, .4)
     particles(img, t, .8)
     return img
 
-def scene_C(t):              # 9.0 - 22.6  the phone demo
-    img = bg_galaxy(t)
-    particles(img, t, 1.0)
-    ft = ramp(t, 9.0, 9.85)                                  # fly-in
-    sc = .35 + .65 * eout(ft); ry = 35 * (1 - eout(ft)) + 5 * math.sin(t * .7)
-    rx = -4 + 2.5 * math.sin(t * .5); rz = -6 * (1 - eout(ft)) + .8 * math.sin(t * .6)
-    bob = 10 * math.sin(t * 1.1)
-    push = ease(ramp(t, REVEAL - .1, REVEAL + .9)) * (1 - ease(ramp(t, 21.4, 22.4)))
-    sc *= (1 + .06 * push)
+import kundli_looks as LK
+BG_STYLE, SCORE_STYLE = 1, 5
+PH_Y, PH_S = 1040, .86
+MAR_GRAD = ((150, 40, 70), (110, 16, 46))
+def light_bg(t):
+    return LK.bg(BG_STYLE, t).copy()
+
+def scene_C(t):              # 9.0 - 22.6  the phone demo (static, straight phone)
+    img = light_bg(t)
+    ft = ramp(t, 9.0, 9.7)
+    sc = PH_S * (.94 + .06 * eout(ft))
     scr = screen_img(state_at(t), scroll_at(t), *tap_at(t))
-    if t >= 16.2:                                            # glow the score on screen after reveal
-        pass
-    draw_phone(img, scr, W / 2, 1015 + bob + 20 * push, sc * .9, ry, rx, rz, alpha=min(1, ft * 2.5), glow=1 + .8 * push)
-    # header text above phone
-    a = ease(ramp(t, 9.6, 10.2)) * (1 - ease(ramp(t, 16.0, 16.4)))
-    paste(img, text_layer("FREE  ·  36-POINT", "Poppins-SemiBold.ttf", 34, fill=GOLD2, track=8), W / 2, 215, a)
-    paste(img, text_layer("Kundli Match", "CormorantGaramond-Italic[wght].ttf", 120, wght=650, grad=((255, 240, 205), (232, 172, 84))), W / 2, 320, a)
-    # meter counts up as the result arrives
-    m_a = ease(ramp(t, 16.3, 16.8))
-    lit = 29 * eout(ramp(t, 16.6, REVEAL))
-    pop = 1 + .18 * math.exp(-((t - REVEAL) / .12) ** 2) if t > REVEAL - .3 else 1
-    guna_meter(img, W / 2, 255, 135 * pop, lit, t, m_a * (1 - ease(ramp(t, 22.2, 22.6))), glow=1 + 1.2 * math.exp(-max(0, t - REVEAL) * 2) * (t > REVEAL), sub="GOOD MATCH" if t >= REVEAL else "/ 36 GUNA")
-    # burst at reveal
-    if REVEAL <= t <= REVEAL + .6:
-        img[:] = flash(img, .5 * (1 - ramp(t, REVEAL, REVEAL + .6)), (1, .86, .55))
-    if t < 9.35: img[:] = flash(img, 1 - ramp(t, 9.0, 9.35), (1, .9, .7))
+    draw_phone(img, scr, W / 2, PH_Y, sc, 0, 0, 0, alpha=min(1, ft * 2.0), glow=.3)
+    a = ease(ramp(t, 9.5, 10.1)) * (1 - ease(ramp(t, 16.0, 16.4)))
+    paste(img, text_layer("FREE  ·  36-POINT", "Poppins-SemiBold.ttf", 34, fill=(122, 22, 52), track=8, shadow=False), W / 2, 215, a)
+    paste(img, text_layer("Kundli Match", "CormorantGaramond-Italic[wght].ttf", 120, wght=650, grad=MAR_GRAD, shadow=False), W / 2, 320, a)
+    # score: two profiles joined by a heart, counts up to 29
+    m_a = ease(ramp(t, 16.3, 16.8)) * (1 - ease(ramp(t, 22.2, 22.55)))
+    if m_a > 0:
+        n = 29 * eout(ramp(t, 16.6, REVEAL))
+        pop = 1 + .12 * math.exp(-((t - REVEAL) / .14) ** 2) if t > REVEAL - .3 else 1
+        lay = LK.score_layer(SCORE_STYLE, n, light=True)
+        paste(img, lay, W / 2, 235 + 20 * (1 - eout(ramp(t, 16.3, 16.8))), m_a, (.9 + .1 * eout(ramp(t, 16.3, 16.8))) * pop)
+    if REVEAL <= t <= REVEAL + .5:
+        img[:] = flash(img, .35 * (1 - ramp(t, REVEAL, REVEAL + .5)), (1, .93, .8))
+    if t < 9.3: img[:] = flash(img, 1 - ramp(t, 9.0, 9.3), (1, .96, .88))
     return img
 
-E_CUTS = [(22.6, "d", 0.0), (24.5, "e1", 0.1), (26.3, "e2", 1.0), (28.1, "e3", 0.0)]
+E_CUTS = [(22.6, "d", 0.0), (24.5, "e4", 0.0), (26.3, "e5", 0.0), (28.1, "e6", 0.0)]
 def scene_D(t):              # 22.6 - 30.0  payoff
     seg = max(i for i, c in enumerate(E_CUTS) if t >= c[0])
     st, nm, off = E_CUTS[seg]; lt = t - st
@@ -496,23 +491,24 @@ def scene_D(t):              # 22.6 - 30.0  payoff
     particles(img, t, .5)
     return img
 
-def scene_E(t):              # 30.0 - 38.5  CTA
-    img = bg_galaxy(t, dark=.62, tint=.55)
-    particles(img, t, 1.0)
-    ft = ramp(t, 30.0, 30.8)
-    sc = .78 * (.5 + .5 * eout(ft)); ry = -25 * (1 - eout(ft)) + 4 * math.sin(t * .7)
+def scene_E(t):              # 30.0 - 38.5  CTA (same light background, static phone)
+    img = light_bg(t)
+    ft = ramp(t, 30.0, 30.7)
     scr = screen_img(0, 0)
-    draw_phone(img, scr, W / 2, 960 + 8 * math.sin(t * 1.1), sc, ry, -3 + 2 * math.sin(t * .5), 0, alpha=min(1, ft * 2.5))
+    draw_phone(img, scr, W / 2, 970, .76 * (.94 + .06 * eout(ft)), 0, 0, 0, alpha=min(1, ft * 2.0), glow=.3)
     a = ease(ramp(t, 30.3, 30.9))
-    ll = lotus(120); paste(img, ll, W / 2, 130, a)
-    paste(img, text_layer("SHAADI MANGALAM", "Poppins-SemiBold.ttf", 32, fill=CREAM, track=9), W / 2, 230, a)
-    paste(img, text_layer("Kitne gun mile?  Abhi jaaniye.", "CormorantGaramond-Italic[wght].ttf", 76, wght=650, grad=((255, 240, 205), (232, 172, 84))), W / 2, 318, ease(ramp(t, 30.7, 31.3)))
+    ll = lotus(120); ll[..., :3] = np.array([176, 120, 50], np.float32) / 255; paste(img, ll, W / 2, 130, a)
+    paste(img, text_layer("SHAADI MANGALAM", "Poppins-SemiBold.ttf", 32, fill=(122, 22, 52), track=9, shadow=False), W / 2, 230, a)
+    paste(img, text_layer("Kitne gun mile?  Abhi jaaniye.", "CormorantGaramond-Italic[wght].ttf", 76, wght=650, grad=MAR_GRAD, shadow=False), W / 2, 318, ease(ramp(t, 30.7, 31.3)))
     pa = ease(ramp(t, 31.6, 32.1)); pulse = 1 + .035 * math.sin((t - 31.6) * 5) * (t > 32.1)
     paste(img, pill("Match Kundli  ·  FREE", h=112, fs=44), W / 2, 1545, pa, (.85 + .15 * back(pa)) * pulse)
-    paste(img, text_layer("shaadimangalam.com/kundli-match", "Poppins-Medium.ttf", 36, fill=CREAM), W / 2, 1648, ease(ramp(t, 32.1, 32.6)))
-    if t < 30.25: img[:] = flash(img, 1 - ramp(t, 30.0, 30.25), (1, .9, .7))
+    paste(img, text_layer("shaadimangalam.com/kundli-match", "Poppins-Medium.ttf", 36, fill=(122, 22, 52), shadow=False), W / 2, 1648, ease(ramp(t, 32.1, 32.6)))
+    if t < 30.25: img[:] = flash(img, 1 - ramp(t, 30.0, 30.25), (1, .96, .88))
     img[:] = img * (1 - ease(ramp(t, 37.9, 38.5)))
     return img
+
+def brighten(img, k=1.0):
+    return np.clip(img * (1 + .10 * k) + .015 * k, 0, 1) ** (1 - .06 * k)
 
 def frame(t):
     if t < 4.3:
@@ -530,7 +526,11 @@ def frame(t):
         if t > 29.75: img = zoom_blur(img, .25 * ramp(t, 29.75, 30.0))
     else:
         img = scene_E(t)
+    if t < 9.0 or 22.6 <= t < 30.0: img = brighten(img)
+    global CAP_DARK
+    CAP_DARK = 9.0 <= t < 22.6 or t >= 30.0
     captions(img, t)
+    CAP_DARK = False
     # gentle film grain
     g = np.random.default_rng(int(t * FPS)).normal(0, .012, (H // 2, W // 2, 1)).astype(np.float32)
     img = img + cv2.resize(g, (W, H))[..., None]
