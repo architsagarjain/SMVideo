@@ -76,3 +76,8 @@ public/priya/
 footage/landing/
 public/landing/*
 !public/landing/emoji/
+
+# case study 2 (Varuna): client photos, clips and raw footage stay out of git
+public/varuna/*
+!public/varuna/emoji/
+footage/cs2/

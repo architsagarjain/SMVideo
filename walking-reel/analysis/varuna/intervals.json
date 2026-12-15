@@ -1,0 +1,59 @@
+{
+ "pieces": [
+  {
+   "clip": "footage/cs2/raw/IMG_4098.MOV",
+   "f0": 0,
+   "n": 103,
+   "o": 0
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4105.MOV",
+   "f0": 0,
+   "n": 99,
+   "o": 103
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4105.MOV",
+   "f0": 106,
+   "n": 112,
+   "o": 202
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4105.MOV",
+   "f0": 224,
+   "n": 90,
+   "o": 314
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4109.MOV",
+   "f0": 0,
+   "n": 340,
+   "o": 404
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4111.MOV",
+   "f0": 0,
+   "n": 184,
+   "o": 744
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4111.MOV",
+   "f0": 190,
+   "n": 86,
+   "o": 928
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4112.MOV",
+   "f0": 0,
+   "n": 95,
+   "o": 1014
+  },
+  {
+   "clip": "footage/cs2/raw/IMG_4112.MOV",
+   "f0": 103,
+   "n": 138,
+   "o": 1109
+  }
+ ],
+ "frames": 1247
+}

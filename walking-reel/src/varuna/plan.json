@@ -1,0 +1,882 @@
+{
+ "chunks": [
+  {
+   "toks": [
+    "That's",
+    "Varuna"
+   ],
+   "times": [
+    0.0,
+    0.74
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 1.12
+  },
+  {
+   "toks": [
+    "and",
+    "no,",
+    "she",
+    "wasn't",
+    "on",
+    "Ozempic."
+   ],
+   "times": [
+    1.12,
+    1.46,
+    2.0,
+    2.1,
+    2.56,
+    2.68
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 3.22
+  },
+  {
+   "toks": [
+    "She's",
+    "a",
+    "mother",
+    "of",
+    "three"
+   ],
+   "times": [
+    3.433,
+    4.293,
+    4.373,
+    4.553,
+    4.733
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 4.913
+  },
+  {
+   "toks": [
+    "running",
+    "her",
+    "own",
+    "business"
+   ],
+   "times": [
+    4.913,
+    5.213,
+    5.393,
+    5.633
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 5.973
+  },
+  {
+   "toks": [
+    "in",
+    "the",
+    "UAE."
+   ],
+   "times": [
+    5.973,
+    6.193,
+    6.313
+   ],
+   "keys": [
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 6.633
+  },
+  {
+   "toks": [
+    "When",
+    "she",
+    "joined",
+    "us,"
+   ],
+   "times": [
+    6.82,
+    6.94,
+    7.1,
+    7.42
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 7.7
+  },
+  {
+   "toks": [
+    "her",
+    "days",
+    "started",
+    "with",
+    "kids"
+   ],
+   "times": [
+    7.8,
+    7.92,
+    8.18,
+    8.64,
+    8.9
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 9.2
+  },
+  {
+   "toks": [
+    "and",
+    "ended",
+    "with",
+    "work."
+   ],
+   "times": [
+    9.2,
+    9.52,
+    9.82,
+    10.06
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 10.34
+  },
+  {
+   "toks": [
+    "Her",
+    "own",
+    "health",
+    "was",
+    "always"
+   ],
+   "times": [
+    10.56,
+    10.7,
+    11.02,
+    11.34,
+    11.6
+   ],
+   "keys": [
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 12.12
+  },
+  {
+   "toks": [
+    "the",
+    "last",
+    "thing",
+    "on",
+    "the",
+    "list."
+   ],
+   "times": [
+    12.12,
+    12.42,
+    12.66,
+    12.9,
+    13.06,
+    13.18
+   ],
+   "keys": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 13.42
+  },
+  {
+   "toks": [
+    "So",
+    "we",
+    "didn't",
+    "take",
+    "her",
+    "life",
+    "away,"
+   ],
+   "times": [
+    13.467,
+    14.207,
+    14.347,
+    14.567,
+    14.807,
+    14.967,
+    15.187
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "depth": false,
+   "e": 15.507
+  },
+  {
+   "toks": [
+    "we",
+    "built",
+    "the",
+    "plan",
+    "around",
+    "it."
+   ],
+   "times": [
+    15.647,
+    15.727,
+    16.007,
+    16.227,
+    16.427,
+    16.727
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": true,
+   "e": 17.067
+  },
+  {
+   "toks": [
+    "Home",
+    "cooked",
+    "meals,"
+   ],
+   "times": [
+    17.407,
+    17.547,
+    17.787
+   ],
+   "keys": [
+    true,
+    true,
+    false
+   ],
+   "depth": false,
+   "e": 18.107
+  },
+  {
+   "toks": [
+    "the",
+    "same",
+    "food",
+    "that",
+    "she",
+    "was",
+    "preparing"
+   ],
+   "times": [
+    18.367,
+    18.467,
+    18.667,
+    18.927,
+    19.107,
+    19.227,
+    19.367
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 19.787
+  },
+  {
+   "toks": [
+    "for",
+    "her",
+    "family"
+   ],
+   "times": [
+    19.787,
+    20.127,
+    20.327
+   ],
+   "keys": [
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 20.787
+  },
+  {
+   "toks": [
+    "and",
+    "gym",
+    "sessions"
+   ],
+   "times": [
+    20.787,
+    21.387,
+    21.647
+   ],
+   "keys": [
+    false,
+    true,
+    false
+   ],
+   "depth": false,
+   "e": 22.087
+  },
+  {
+   "toks": [
+    "that",
+    "fit",
+    "between",
+    "the",
+    "kids"
+   ],
+   "times": [
+    22.087,
+    22.367,
+    22.667,
+    23.267,
+    23.587
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 23.927
+  },
+  {
+   "toks": [
+    "and",
+    "her",
+    "meetings."
+   ],
+   "times": [
+    23.927,
+    24.287,
+    24.427
+   ],
+   "keys": [
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 24.687
+  },
+  {
+   "toks": [
+    "Just",
+    "15",
+    "days",
+    "in,"
+   ],
+   "times": [
+    24.8,
+    25.4,
+    25.76,
+    26.06
+   ],
+   "keys": [
+    false,
+    true,
+    true,
+    false
+   ],
+   "depth": false,
+   "e": 26.26
+  },
+  {
+   "toks": [
+    "she",
+    "had",
+    "already",
+    "dropped"
+   ],
+   "times": [
+    26.44,
+    26.48,
+    26.66,
+    26.98
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 27.38
+  },
+  {
+   "toks": [
+    "2.5",
+    "kilos"
+   ],
+   "times": [
+    27.38,
+    28.28
+   ],
+   "keys": [
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 28.7
+  },
+  {
+   "toks": [
+    "and",
+    "here",
+    "we",
+    "are,"
+   ],
+   "times": [
+    28.7,
+    29.14,
+    29.4,
+    29.6
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 29.84
+  },
+  {
+   "toks": [
+    "in",
+    "90",
+    "days,"
+   ],
+   "times": [
+    30.04,
+    30.14,
+    30.48
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 30.84
+  },
+  {
+   "toks": [
+    "7",
+    "kilos."
+   ],
+   "times": [
+    31.02,
+    31.24
+   ],
+   "keys": [
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 31.72
+  },
+  {
+   "toks": [
+    "No",
+    "injections,"
+   ],
+   "times": [
+    32.04,
+    32.2
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": true,
+   "e": 32.68
+  },
+  {
+   "toks": [
+    "no",
+    "shortcuts."
+   ],
+   "times": [
+    33.02,
+    33.12
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 33.56
+  },
+  {
+   "toks": [
+    "So",
+    "if",
+    "you",
+    "want",
+    "results"
+   ],
+   "times": [
+    45.333,
+    45.673,
+    45.813,
+    45.953,
+    46.133
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 46.533
+  },
+  {
+   "toks": [
+    "that",
+    "people",
+    "can't",
+    "believe"
+   ],
+   "times": [
+    46.533,
+    46.733,
+    47.013,
+    47.433
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 47.693
+  },
+  {
+   "toks": [
+    "are",
+    "natural,"
+   ],
+   "times": [
+    47.693,
+    47.953
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": true,
+   "e": 48.413
+  },
+  {
+   "toks": [
+    "just",
+    "comment",
+    "or",
+    "DM"
+   ],
+   "times": [
+    48.586,
+    48.626,
+    49.046,
+    49.306
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 49.566
+  },
+  {
+   "toks": [
+    "the",
+    "word",
+    "coach"
+   ],
+   "times": [
+    49.566,
+    49.786,
+    49.986
+   ],
+   "keys": [
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 50.386
+  },
+  {
+   "toks": [
+    "and",
+    "let's",
+    "start",
+    "your",
+    "transformation"
+   ],
+   "times": [
+    50.386,
+    50.706,
+    51.066,
+    51.286,
+    51.546
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 52.226
+  },
+  {
+   "toks": [
+    "the",
+    "right",
+    "way."
+   ],
+   "times": [
+    52.226,
+    52.566,
+    52.746
+   ],
+   "keys": [
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 52.946
+  }
+ ],
+ "test": [
+  {
+   "text": "You know, I keep telling my friends",
+   "s": 33.92,
+   "e": 35.32
+  },
+  {
+   "text": "that the workout is very easy",
+   "s": 35.32,
+   "e": 36.4
+  },
+  {
+   "text": "and I'm leaving the gym in 30 minutes.",
+   "s": 36.4,
+   "e": 38.82
+  },
+  {
+   "text": "According to a lot of people,",
+   "s": 38.82,
+   "e": 40.3
+  },
+  {
+   "text": "I'm actually using injections.",
+   "s": 40.3,
+   "e": 41.68
+  },
+  {
+   "text": "There have been people coming to my fridge",
+   "s": 41.68,
+   "e": 43.72
+  },
+  {
+   "text": "to check if I have injections.",
+   "s": 43.72,
+   "e": 45.283
+  }
+ ],
+ "ev": {
+  "S0": 33.8,
+  "G": 11.5333,
+  "END": 53.296,
+  "FRAMES": 1656,
+  "hook": {
+   "a": 0,
+   "b": 3.313,
+   "before": 0.0,
+   "after": 0.74,
+   "strike": 3.12
+  },
+  "varuna": {
+   "a": 3.433,
+   "b": 6.833,
+   "three": 4.733,
+   "biz": 5.633,
+   "uae": 6.313
+  },
+  "day": {
+   "a": 7.8,
+   "b": 10.49,
+   "kids": 8.9,
+   "work": 10.06
+  },
+  "todo": {
+   "a": 10.56,
+   "b": 13.67,
+   "last": 12.42
+  },
+  "bhav": {
+   "a": 13.467,
+   "b": 15.607
+  },
+  "food": {
+   "a": 17.407,
+   "b": 20.887,
+   "family": 20.327
+  },
+  "gym": {
+   "a": 20.737,
+   "b": 24.787
+  },
+  "d15": {
+   "a": 24.8,
+   "b": 28.85,
+   "kg": 27.38
+  },
+  "ba": {
+   "a": 28.65,
+   "b": 32.17,
+   "p2": 29.4,
+   "kg": 31.02,
+   "waist": 31.47
+  },
+  "test": {
+   "a": 33.8,
+   "b": 45.3333
+  },
+  "coach": {
+   "at": 49.986,
+   "sub": 48.586
+  }
+ },
+ "zoom": [
+  {
+   "a": 0.0,
+   "b": 3.433,
+   "s": 1.0
+  },
+  {
+   "a": 3.433,
+   "b": 6.82,
+   "s": 1.12
+  },
+  {
+   "a": 6.82,
+   "b": 10.56,
+   "s": 1.0
+  },
+  {
+   "a": 10.56,
+   "b": 13.467,
+   "s": 1.12
+  },
+  {
+   "a": 13.467,
+   "b": 17.407,
+   "s": 1.0
+  },
+  {
+   "a": 17.407,
+   "b": 24.8,
+   "s": 1.12
+  },
+  {
+   "a": 24.8,
+   "b": 28.7,
+   "s": 1.0
+  },
+  {
+   "a": 28.7,
+   "b": 32.04,
+   "s": 1.12
+  },
+  {
+   "a": 32.04,
+   "b": 45.333,
+   "s": 1.0
+  },
+  {
+   "a": 45.333,
+   "b": 48.586,
+   "s": 1.12
+  },
+  {
+   "a": 48.586,
+   "b": 999,
+   "s": 1.0
+  }
+ ]
+}
