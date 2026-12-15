@@ -240,7 +240,7 @@ def score_layer(style, n, light=False):
         d.ellipse((hx - hr, hy - hr * .9, hx, hy + hr * .1), fill=(214, 48, 86, 255)); d.ellipse((hx, hy - hr * .9, hx + hr, hy + hr * .1), fill=(214, 48, 86, 255))
         d.polygon([(hx - hr * .98, hy - hr * .25), (hx + hr * .98, hy - hr * .25), (hx, hy + hr * 1.08)], fill=(214, 48, 86, 255))
         _ctext(d, hx, hy - 42 * s, f"{n}", F(CG, 64 * s, 700), (255, 255, 255, 255))
-        _ctext(d, hx, cy + 130 * s, f"{n}/36 GUNAS  ·  GOOD MATCH", F("Poppins-SemiBold.ttf", 30 * s), ((122, 22, 52) if light else GOLD2) + (255,))
+        _ctext(d, hx, cy + 130 * s, f"{n}/36 GUNAS  ·  GOOD MATCH" if n >= 29 else f"{n}/36 GUNAS", F("Poppins-SemiBold.ttf", 30 * s), ((122, 22, 52) if light else GOLD2) + (255,))
         return _shadow(_done(im, s), .35)
     if style == 6:
         w, h = 560, 400; im, s = _layer(w, h); d = ImageDraw.Draw(im)
