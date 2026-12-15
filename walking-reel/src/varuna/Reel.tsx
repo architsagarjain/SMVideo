@@ -91,7 +91,7 @@ const chunkAt = (t: number) => {
   }
   return -1;
 };
-const OVERLAY = [GYM];
+const OVERLAY = [GYM, BA];
 const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   if (t >= COACH.at - 0.1 || inWin(t, TEST, 0.0)) return null;
   const n = chunkAt(t);
@@ -146,7 +146,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   const size = Math.min(overlay ? 96 : 112, 900 / Math.max(4, keyText.length * 0.72));
   const small = key.length ? 44 : 50;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: inWin(t, GYM, 0.1) ? 1545 : overlay ? 1430 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: inWin(t, GYM, 0.1) ? 1545 : inWin(t, BA, 0.1) ? 1620 : overlay ? 1430 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
       <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 960}}>
         {pre.length ? (
           <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 16, paddingLeft: key.length ? size * 0.05 : 0, paddingRight: key.length ? size * 0.05 : 0}}>
@@ -523,7 +523,7 @@ const G1 = '#3BE06A';
 const G2 = '#13B13E';
 const GLOW = 'drop-shadow(0 0 22px rgba(46,214,96,0.35)) drop-shadow(0 6px 16px rgba(0,0,0,0.55))';
 const GTEXT: React.CSSProperties = {backgroundImage: 'linear-gradient(180deg, #B8FFCB 0%, #4BE77A 42%, #13B13E 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'};
-const SCENES = [DAY, TODO, FOOD, D15, BA];
+const SCENES = [DAY, TODO, FOOD, D15];
 const mix = (a: string, b: string, p: number) => {
   const h = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
   const x = h(a), y = h(b);
@@ -899,6 +899,36 @@ const BAOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
   );
 };
 
+// ---------- 10. Before / after: full-screen B-roll, the before photo, then the after photo ----------
+export const BA_SWITCH = 29.95;
+const BARoll: React.FC<{t: number}> = ({t}) => {
+  if (t < BA.a - 0.02 || t > BA.b + 0.32) return null;
+  const o = Math.min(tween(t, BA.a, 0.18, EASE_OUT), 1 - tween(t, BA.b, 0.3, EASE_IN));
+  const after = t >= BA_SWITCH;
+  const t0 = after ? BA_SWITCH : BA.a;
+  const zoomIn = lerp(clamp((t - t0) / 2.2), after ? 1.1 : 1.0, after ? 1.0 : 1.07);
+  const flash = after ? 1 - tween(t, BA_SWITCH, 0.22, EASE_OUT) : 0;
+  const tag = (txt: string, sub: string, at0: number) => {
+    const p = tween(t, at0 + 0.1, 0.4, EASE_OUT);
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: 130, display: 'flex', justifyContent: 'center', opacity: p, translate: `0 ${(1 - p) * -20}px`}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '16px 34px 18px', borderRadius: 999, background: 'rgba(8,12,10,0.62)', border: '2px solid rgba(255,255,255,0.35)', backdropFilter: 'blur(10px)'}}>
+          <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 50, color: after ? G1 : W, letterSpacing: -1}}>{txt}</span>
+          <span style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 40, color: 'rgba(255,255,255,0.85)'}}>{sub}</span>
+        </div>
+      </div>
+    );
+  };
+  return (
+    <AbsoluteFill style={{opacity: o, background: '#000'}}>
+      <Img src={staticFile(after ? 'varuna/ba_after_fs.jpg' : 'varuna/ba_before_fs.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 30%', scale: `${zoomIn}`}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.8) 82%, rgba(0,0,0,0.86) 100%)'}} />
+      {after ? tag('After', 'Jan 14', BA_SWITCH) : tag('Before', 'Nov 1', BA.a)}
+      {flash > 0 ? <AbsoluteFill style={{background: W, opacity: flash * 0.85}} /> : null}
+    </AbsoluteFill>
+  );
+};
+
 export type VarunaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; opt?: Opt};
 export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', opt = 'A'}) => {
   const t = useCurrentFrame() / FPS;
@@ -914,13 +944,13 @@ export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', opt = 'A'}) => 
     <>
       <Hook t={t} />
       <VarunaSticker t={t} />
-      <DayOpt t={t} o={opt} />
-      <TodoOpt t={t} o={opt} />
+      <DayOpt t={t} o="A" />
+      <TodoOpt t={t} o="B" />
       <BhavikaTag t={t} />
-      <FoodOpt t={t} o={opt} />
+      <FoodOpt t={t} o="A" />
       <GymClip t={t} />
-      <D15Opt t={t} o={opt} />
-      <BAOpt t={t} o={opt} />
+      <D15Opt t={t} o="A" />
+      <BARoll t={t} />
       <Testimonial t={t} />
     </>
   );

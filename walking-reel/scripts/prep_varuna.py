@@ -92,6 +92,8 @@ crop('j1246a.jpeg', (14, 14, 520, 912), 'hook_before.jpg')
 crop('j1246a.jpeg', (556, 14, 1078, 900), 'hook_after.jpg')
 crop('i02.jpeg', (810, 18, 1583, 1590), 'ba_before.jpg')   # Nov 1
 crop('i02.jpeg', (18, 18, 790, 1590), 'ba_after.jpg')      # Jan 14
+crop('i02.jpeg', (810, 18, 1583, 1298), 'ba_before_fs.jpg')  # full-screen B-roll: date label cut off
+crop('i02.jpeg', (18, 18, 790, 1298), 'ba_after_fs.jpg')
 crop('j1246b.jpeg', (22, 34, 448, 459), 'day15.jpg', 852)   # Day 1 | Day 15 (labels kept, caption box cut)
 crop('i03.jpeg', (0, 120, 1200, 1500), 'food.jpg')
 crop('i07.jpeg', (0, 228, 590, 1090), 'waist.jpg')
