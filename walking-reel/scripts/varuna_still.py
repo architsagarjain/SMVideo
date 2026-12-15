@@ -11,7 +11,7 @@ S0, G = plan['ev']['S0'], plan['ev']['G']
 tmp = tempfile.mkdtemp()
 for name in ('behind', 'front', 'top'):
     os.makedirs(f'{tmp}/{name}')
-    subprocess.run(['node', 'scripts/stills.mjs', 'Varuna', f'{tmp}/{name}', json.dumps({'layer': name}), '1', *map(str, FR)], check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    subprocess.run(['node', 'scripts/stills.mjs', 'Varuna', f'{tmp}/{name}', json.dumps({**json.loads(os.environ.get('PROPS', '{}')), 'layer': name}), '1', *map(str, FR)], check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
 def layer(name):
     im = cv2.imread(f'{tmp}/{name}/f{f:05d}.png', cv2.IMREAD_UNCHANGED)
     if im.shape[2] == 3: im = np.dstack([im, np.full(im.shape[:2], 255, np.uint8)])

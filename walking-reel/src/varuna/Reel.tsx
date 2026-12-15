@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {EASE_IN, EASE_OUT, lerp, tween} from '../theme';
+import {EASE_IN, EASE_IN_OUT, EASE_OUT, lerp, tween} from '../theme';
 import {ANTON, popAt} from '../series/kit2';
 import {BRAND, GROT} from '../ads/extras';
 import plan from './plan.json';
@@ -137,7 +137,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   const size = Math.min(overlay ? 96 : 112, 900 / Math.max(4, keyText.length * 0.72));
   const small = key.length ? 44 : 50;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: overlay ? 1430 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: inWin(t, GYM, 0.1) ? 1545 : overlay ? 1430 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
       <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 960}}>
         {pre.length ? (
           <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 16, paddingLeft: key.length ? size * 0.05 : 0, paddingRight: key.length ? size * 0.05 : 0}}>
@@ -251,7 +251,7 @@ const VarunaSticker: React.FC<{t: number}> = ({t}) => {
         <RoleBlock t={t} at={VAR.three} text="Mother of 3" />
         <RoleBlock t={t} at={VAR.biz} text="Business owner, UAE" />
       </div>
-      <Connector from={[340, 160]} c1={[470, 70]} c2={[620, 80]} to={[722, 150]} d={d} color={COACH_GREEN} />
+      <Connector from={[372, 178]} c1={[470, 70]} c2={[620, 80]} to={[722, 150]} d={d} color={COACH_GREEN} />
     </AbsoluteFill>
   );
 };
@@ -265,7 +265,7 @@ const BhavikaTag: React.FC<{t: number}> = ({t}) => {
         <NameBlock t={t} at={BHAV.a + 0.1} text="Bhavika" />
         <RoleBlock t={t} at={BHAV.a + 0.22} text="Founder, PeakX" />
       </div>
-      <Connector from={[675, 478]} c1={[790, 478]} c2={[790, 620]} to={[660, 676]} d={d} color={COACH_GREEN} />
+      <Connector from={[730, 474]} c1={[830, 474]} c2={[830, 630]} to={[668, 680]} d={d} color={COACH_GREEN} />
     </AbsoluteFill>
   );
 };
@@ -389,7 +389,7 @@ const GymClip: React.FC<{t: number}> = ({t}) => {
         <AbsoluteFill style={{filter: 'blur(40px) brightness(0.5)', scale: '1.3'}}>
           <OffthreadVideo src={staticFile('varuna/gym.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
-        <div style={{position: 'absolute', left: 215, top: 150, width: 650, height: 1148, borderRadius: 30, overflow: 'hidden', boxShadow: '0 30px 70px -20px rgba(0,0,0,0.8)', scale: `${lerp(k, 0.92, 1)}`}}>
+        <div style={{position: 'absolute', left: 230, top: 960 - 548, width: 620, height: 1096, borderRadius: 30, overflow: 'hidden', boxShadow: '0 30px 70px -20px rgba(0,0,0,0.8)', scale: `${lerp(k, 0.92, 1)}`}}>
           <OffthreadVideo src={staticFile('varuna/gym.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </div>
       </Sequence>
@@ -505,8 +505,543 @@ const HerPreview: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-export type VarunaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'};
-export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all'}) => {
+// ------------------------------------------------------------------------------------------------
+// Option designs for screens 3, 4, 7, 9 and 10 (picked with the `opt` prop, A–D)
+// ------------------------------------------------------------------------------------------------
+export type Opt = 'A' | 'B' | 'C' | 'D';
+const HAND = 'Caveat';
+loadFont({family: HAND, url: staticFile('fonts/Caveat.ttf'), weight: '400 700'});
+const mix = (a: string, b: string, p: number) => {
+  const h = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  const x = h(a), y = h(b);
+  return `rgb(${x.map((v, i) => Math.round(lerp(clamp(p), v, y[i]))).join(',')})`;
+};
+const winOut = (t: number, w: {a: number; b: number}) => (t < w.a || t > w.b + 0.3 ? 0 : 1 - tween(t, w.b, 0.3, EASE_IN));
+
+// ---------- 3. Her day ----------
+const DayOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  const vis = winOut(t, DAY);
+  if (!vis) return null;
+  const night = tween(t, DAY.kids + 0.3, Math.max(0.4, DAY.work - DAY.kids - 0.2), EASE_OUT);
+  if (o === 'A') {
+    // clock: the hands sweep from 7 AM to 11 PM while the face turns from sunrise to night
+    const hours = lerp(night, 7, 23);
+    const hA = (hours % 12) * 30, mA = (hours % 1) * 360 + night * 360 * 16;
+    const tag = (at: number, em: string, time: string, word: string, left: boolean) =>
+      t < at - 0.02 ? null : (
+        <div style={{position: 'absolute', top: 250, [left ? 'left' : 'right']: 34, display: 'flex', alignItems: 'center', gap: 14, background: W, borderRadius: 26, padding: '14px 22px 14px 14px', boxShadow: SH, ...popStyle(t, at, 0.5)}}>
+          <Emoji name={em} size={84} />
+          <div style={{fontFamily: TIGHT, lineHeight: 1}}>
+            <div style={{fontWeight: 600, fontSize: 30, color: '#808080'}}>{time}</div>
+            <div style={{fontWeight: 800, fontSize: 50, color: INK, letterSpacing: -1, marginTop: 4}}>{word}</div>
+          </div>
+        </div>
+      );
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 330, top: 110, width: 420, height: 420, borderRadius: 999, background: `radial-gradient(circle at 50% 35%, ${mix('#FFE9B8', '#2A3766', night)}, ${mix('#FFB36B', '#10162E', night)})`, border: `12px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, DAY.a, 0.8)}}>
+          {Array.from({length: 12}, (_, i) => (
+            <div key={i} style={{position: 'absolute', left: 197, top: 14, width: 6, height: i % 3 ? 16 : 30, borderRadius: 3, background: night > 0.5 ? 'rgba(255,255,255,0.8)' : 'rgba(40,30,20,0.55)', transformOrigin: '3px 184px', rotate: `${i * 30}deg`}} />
+          ))}
+          <div style={{position: 'absolute', left: 193, top: 90, width: 14, height: 112, borderRadius: 7, background: night > 0.5 ? W : INK, transformOrigin: '7px 108px', rotate: `${hA}deg`}} />
+          <div style={{position: 'absolute', left: 196, top: 40, width: 8, height: 162, borderRadius: 4, background: COACH_GREEN, transformOrigin: '4px 158px', rotate: `${mA}deg`}} />
+          <div style={{position: 'absolute', left: 184, top: 184, width: 32, height: 32, borderRadius: 99, background: COACH_GREEN, border: `5px solid ${W}`, boxSizing: 'border-box'}} />
+        </div>
+        {tag(DAY.kids, 'child', '7 AM', 'Kids', true)}
+        {tag(DAY.work, 'womanlaptop', '11 PM', 'Work', false)}
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // sky: one card, the sun travels an arc and the sky turns to night
+    const ang = Math.PI * (1 - night);
+    const sx = 450 + Math.cos(ang) * 330, sy = 250 - Math.sin(ang) * 170;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 90, top: 100, width: 900, height: 470, borderRadius: 34, overflow: 'hidden', boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', border: `6px solid ${W}`,
+          background: `linear-gradient(180deg, ${mix('#FFB36B', '#0B1230', night)} 0%, ${mix('#FFD9A0', '#1E2A5C', night)} 60%, ${mix('#FFF1D6', '#2C3A73', night)} 100%)`, ...popStyle(t, DAY.a, 0.85)}}>
+          {[[120, 70], [260, 140], [520, 60], [700, 120], [820, 50], [400, 110], [610, 190]].map(([x, y], i) => (
+            <div key={i} style={{position: 'absolute', left: x, top: y, width: 6, height: 6, borderRadius: 9, background: W, opacity: clamp(night * 2 - 1)}} />
+          ))}
+          <svg width={900} height={470} style={{position: 'absolute', left: 0, top: 0}}>
+            <path d="M120 250 A 330 170 0 0 1 780 250" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth={4} strokeDasharray="10 12" />
+          </svg>
+          <div style={{position: 'absolute', left: sx - 50, top: sy - 50, width: 100, height: 100, borderRadius: 99, background: night < 0.5 ? '#FFD23F' : '#F4F1E6', boxShadow: night < 0.5 ? '0 0 50px 16px rgba(255,200,60,0.7)' : '0 0 40px 10px rgba(255,255,255,0.35)'}} />
+          {t >= DAY.kids - 0.02 ? (
+            <div style={{position: 'absolute', left: 40, bottom: 34, display: 'flex', alignItems: 'center', gap: 12, ...popStyle(t, DAY.kids, 0.5)}}>
+              <Emoji name="child" size={80} />
+              <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 52, color: night > 0.6 ? W : INK, letterSpacing: -1}}>Kids</span>
+            </div>
+          ) : null}
+          {t >= DAY.work - 0.02 ? (
+            <div style={{position: 'absolute', right: 40, bottom: 34, display: 'flex', alignItems: 'center', gap: 12, ...popStyle(t, DAY.work, 0.5)}}>
+              <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 52, color: W, letterSpacing: -1}}>Work</span>
+              <Emoji name="womanlaptop" size={80} />
+            </div>
+          ) : null}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // calendar day view filling up, block by block
+    const rows = [
+      {at: DAY.kids - 0.4, h: '7 AM', txt: 'Breakfast & school run', c: '#FFD9A8', ink: '#8A4B00'},
+      {at: DAY.kids + 0.15, h: '3 PM', txt: 'Pick-up & homework', c: '#FFE7A3', ink: '#7A5A00'},
+      {at: DAY.work - 0.35, h: '8 PM', txt: 'Dinner & bedtime', c: '#D9E4FF', ink: '#24408F'},
+      {at: DAY.work, h: '10 PM', txt: 'Client calls', c: '#CFF5DA', ink: '#0E7A31'},
+    ];
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 200, top: 90, width: 680, ...CARD, padding: '26px 34px 30px', boxSizing: 'border-box', ...popStyle(t, DAY.a, 0.85)}}>
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16}}>
+            <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 44, color: INK, letterSpacing: -1}}>Her day</span>
+            {t >= DAY.work + 0.2 ? <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 28, color: '#E5484D', ...popStyle(t, DAY.work + 0.2, 0.5)}}>FULLY BOOKED</span> : null}
+          </div>
+          {rows.map((r, i) => (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 20, height: 96, borderTop: '2px solid #EFEFEF'}}>
+              <span style={{width: 92, fontFamily: TIGHT, fontWeight: 600, fontSize: 28, color: '#9A9A9A'}}>{r.h}</span>
+              {t >= r.at - 0.02 ? (
+                <div style={{flex: 1, height: 72, borderRadius: 14, background: r.c, borderLeft: `8px solid ${r.ink}`, display: 'flex', alignItems: 'center', paddingLeft: 18, fontFamily: TIGHT, fontWeight: 700, fontSize: 36, color: r.ink,
+                  clipPath: `inset(0 ${(1 - tween(t, r.at, 0.35, EASE_OUT)) * 100}% 0 0 round 14px)`}}>{r.txt}</div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  // D: day / night split card, the night half wipes in on "work"
+  const wipe = tween(t, DAY.work - 0.1, 0.45, EASE_OUT);
+  const half = (em: string, small: string, big: string, dark: boolean) => (
+    <div style={{width: 450, height: 430, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, background: dark ? '#111833' : '#FFF3D6'}}>
+      <Emoji name={em} size={160} />
+      <div style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 32, color: dark ? 'rgba(255,255,255,0.6)' : '#9A7A40', lineHeight: 1}}>{small}</div>
+      <div style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 66, color: dark ? W : INK, letterSpacing: -1.5, lineHeight: 1}}>{big}</div>
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{opacity: vis}}>
+      <div style={{position: 'absolute', left: 90, top: 110, width: 900, height: 430, borderRadius: 34, overflow: 'hidden', display: 'flex', border: `6px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, DAY.a, 0.85)}}>
+        <div style={{opacity: t >= DAY.kids - 0.02 ? 1 : 0.0}}>{half('sunrise', 'Mornings', 'Kids', false)}</div>
+        <div style={{clipPath: `inset(0 0 0 ${(1 - wipe) * 100}%)`}}>{half('moon', 'Nights', 'Work', true)}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 4. To-do list ----------
+const TODO_ITEMS = ['School run', 'Client meetings', 'Family dinner'];
+const TodoOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  const vis = winOut(t, TODO);
+  if (!vis) return null;
+  const ats = [TODO.a + 0.25, TODO.a + 0.7, TODO.a + 1.15];
+  if (o === 'A') {
+    // sticky notes slap onto the wall; "Her health" is a small faded note that slides off
+    const note = (txt: string, at: number, x: number, i: number) =>
+      t < at - 0.02 ? null : (
+        <div key={i} style={{position: 'absolute', left: x, top: 100, width: 270, height: 250, background: ['#FFE97A', '#FFC9DD', '#B9F0C6'][i], boxShadow: '0 18px 30px -14px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 20, boxSizing: 'border-box',
+          fontFamily: HAND, fontWeight: 700, fontSize: 64, lineHeight: 0.95, color: '#2B2B2B', ...popStyle(t, at, 1.4)}}>{txt}</div>
+      );
+    const fall = tween(t, TODO.last + 0.5, 0.5, EASE_IN);
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        {TODO_ITEMS.map((x, i) => note(x, ats[i], 60 + i * 330, i))}
+        {t >= TODO.last - 0.02 ? (
+          <div style={{position: 'absolute', left: 430, top: 395, width: 220, height: 130, background: '#E9E9E9', boxShadow: '0 12px 22px -12px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: HAND, fontWeight: 700, fontSize: 50, color: '#8F8F8F', opacity: 0.92, translate: `0 ${fall * 40}px`, ...popStyle(t, TODO.last, 0.6)}}>Her health</div>
+        ) : null}
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // phone notifications stacking; "Her health" arrives snoozed
+    const items = [
+      {app: 'Calendar', txt: 'School run at 7:30', at: ats[0], c: '#FF6B4A'},
+      {app: 'Meetings', txt: 'Client call in 5 min', at: ats[1], c: '#3E7BFA'},
+      {app: 'Reminders', txt: 'Family dinner for 5', at: ats[2], c: '#F5B10A'},
+      {app: 'Health', txt: 'Workout · snoozed again', at: TODO.last, c: '#B5B5B5', dim: true},
+    ];
+    const shown = items.filter((x) => t >= x.at - 0.02);
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        {shown.map((x, i) => {
+          const p = tween(t, x.at, 0.4, EASE_OUT);
+          return (
+            <div key={x.app} style={{position: 'absolute', left: 100, top: 90 + i * 128 - (1 - p) * 60, width: 880, height: 112, borderRadius: 30, background: x.dim ? 'rgba(240,240,240,0.92)' : 'rgba(255,255,255,0.96)', boxShadow: SH, display: 'flex', alignItems: 'center', gap: 22, padding: '0 26px', boxSizing: 'border-box', opacity: p * (x.dim ? 0.8 : 1)}}>
+              <div style={{width: 66, height: 66, borderRadius: 16, background: x.c, flexShrink: 0}} />
+              <div style={{fontFamily: TIGHT, lineHeight: 1.05, flex: 1}}>
+                <div style={{fontWeight: 700, fontSize: 28, color: '#8A8A8A'}}>{x.app}</div>
+                <div style={{fontWeight: 700, fontSize: 40, color: x.dim ? '#8A8A8A' : INK, letterSpacing: -0.5}}>{x.txt}</div>
+              </div>
+              <span style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 26, color: '#A0A0A0'}}>now</span>
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // priority list: "Her health" starts at #1 and gets pushed down to last
+    const order = [{txt: 'Her health', at: TODO.a + 0.1}, ...TODO_ITEMS.map((txt, i) => ({txt, at: ats[i] + 0.1}))];
+    const ypos = (k: number) => {
+      // smooth: count partial progress of each later item
+      const later = order.slice(k + 1).reduce((s, x) => s + tween(t, x.at, 0.35, EASE_OUT), 0);
+      return later * 100;
+    };
+    const n = order.filter((x) => t >= x.at).length;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 230, top: 90, width: 620, height: 500, ...CARD, ...popStyle(t, TODO.a, 0.85), overflow: 'hidden'}}>
+          <div style={{position: 'absolute', left: 40, top: 26, fontFamily: TIGHT, fontWeight: 700, fontSize: 32, color: '#8A8A8A'}}>Her priorities</div>
+          {order.map((x, k) => {
+            if (t < x.at - 0.02) return null;
+            const p = tween(t, x.at, 0.35, EASE_OUT);
+            const health = k === 0;
+            const rank = order.slice(k + 1).filter((y) => t >= y.at).length + 1;
+            const pushed = health ? tween(t, ats[0] + 0.1, 1.5, EASE_OUT) : 0;
+            return (
+              <div key={k} style={{position: 'absolute', left: 40, top: 86 + ypos(k), display: 'flex', alignItems: 'center', gap: 22, opacity: p * (health ? lerp(pushed, 1, 0.45) : 1)}}>
+                <span style={{width: 70, fontFamily: ANTON, fontSize: 64, color: health ? '#B5B5B5' : COACH_GREEN, lineHeight: 1}}>#{health && n === 1 ? 1 : rank}</span>
+                <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 52, color: health ? '#8F8F8F' : INK, letterSpacing: -1}}>{x.txt}</span>
+              </div>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  // D: her energy battery, used up by everyone else
+  const segs = [
+    {txt: 'Kids', w: 300, c: '#2FBF5B', at: ats[0]},
+    {txt: 'Work', w: 250, c: '#3E7BFA', at: ats[1]},
+    {txt: 'Home', w: 200, c: '#F5A524', at: ats[2]},
+  ];
+  const low = t >= TODO.last - 0.02;
+  const blink = low ? 0.55 + 0.45 * Math.abs(Math.sin((t - TODO.last) * 6)) : 0;
+  return (
+    <AbsoluteFill style={{opacity: vis}}>
+      <div style={{position: 'absolute', left: 80, top: 120, width: 920, ...CARD, padding: '30px 36px 34px', boxSizing: 'border-box', ...popStyle(t, TODO.a, 0.85)}}>
+        <div style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 44, color: INK, letterSpacing: -1, marginBottom: 22}}>Her energy, every day</div>
+        <div style={{display: 'flex', alignItems: 'center'}}>
+          <div style={{width: 800, height: 150, borderRadius: 26, border: `8px solid ${INK}`, padding: 8, boxSizing: 'border-box', display: 'flex', gap: 6}}>
+            {segs.map((s, i) => (
+              <div key={i} style={{width: s.w * tween(t, s.at, 0.4, EASE_OUT), height: '100%', borderRadius: 12, background: s.c, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: W}}>{s.txt}</div>
+            ))}
+            {low ? <div style={{width: 18, height: '100%', borderRadius: 8, background: '#E5484D', opacity: blink}} /> : null}
+          </div>
+          <div style={{width: 20, height: 60, borderRadius: '0 8px 8px 0', background: INK}} />
+        </div>
+        <div style={{height: 70, marginTop: 14, display: 'flex', justifyContent: 'flex-end', paddingRight: 20}}>
+          {low ? <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 44, color: '#E5484D', ...popStyle(t, TODO.last, 0.5)}}>Her health: 2% left</span> : null}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 7. Home-cooked food ----------
+const PLATE = 'varuna/food.jpg';
+const Circle: React.FC<{size: number; x: number; y: number; t: number; at: number; ring?: string}> = ({size, x, y, t, at, ring = W}) =>
+  t < at - 0.02 ? null : (
+    <div style={{position: 'absolute', left: x, top: y, width: size, height: size, borderRadius: 999, overflow: 'hidden', border: `${Math.max(5, size / 40)}px solid ${ring}`, boxShadow: '0 20px 40px -16px rgba(0,0,0,0.55)', boxSizing: 'border-box', ...popStyle(t, at, 0.5)}}>
+      <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 55%', scale: '1.25'}} />
+    </div>
+  );
+const FoodOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  const vis = winOut(t, FOOD);
+  if (!vis) return null;
+  if (o === 'A') {
+    // the family table: her plate in the middle, the same plate for everyone around it
+    const lab = (txt: string, x: number, y: number, w: number, at: number, green?: boolean) =>
+      t < at - 0.02 ? null : <div style={{position: 'absolute', left: x, top: y, width: w, textAlign: 'center', fontFamily: TIGHT, fontWeight: 800, fontSize: green ? 40 : 32, color: green ? W : INK, ...popStyle(t, at, 0.6)}}>
+        <span style={{background: green ? COACH_GREEN : W, padding: '8px 18px 10px', borderRadius: 999, boxShadow: SH}}>{txt}</span>
+      </div>;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <Circle size={330} x={375} y={90} t={t} at={FOOD.a} ring={COACH_GREEN} />
+        {[[60, 170], [205, 330], [850, 170], [705, 330]].map(([x, y], i) => (
+          <Circle key={i} size={170} x={x} y={y} t={t} at={FOOD.same + i * 0.12} />
+        ))}
+        {lab('Varuna', 375, 440, 330, FOOD.a + 0.2, true)}
+        {lab('Same food for the whole family', 140, 540, 800, FOOD.same + 0.5)}
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // plate spins in, ringed by turning text
+    const spin = tween(t, FOOD.a, 0.7, EASE_OUT);
+    const R = 262;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <svg width={1080} height={700} style={{position: 'absolute', left: 0, top: 0, opacity: tween(t, FOOD.a + 0.3, 0.4), rotate: `${(t - FOOD.a) * 14}deg`, transformOrigin: '540px 335px'}}>
+          <defs>
+            <path id="ringp" d={`M ${540 - R} 335 a ${R} ${R} 0 1 1 ${2 * R} 0 a ${R} ${R} 0 1 1 ${-2 * R} 0`} />
+          </defs>
+          <circle cx={540} cy={335} r={R + 30} fill="rgba(10,10,12,0.78)" />
+          <circle cx={540} cy={335} r={R - 22} fill="none" />
+          <text style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 38, letterSpacing: 6}} fill={W}>
+            <textPath href="#ringp" startOffset="0">
+              HOME-COOKED <tspan fill={GREEN}>•</tspan> SAME AS HER FAMILY <tspan fill={GREEN}>•</tspan> NO DIET FOOD <tspan fill={GREEN}>•</tspan>
+            </textPath>
+          </text>
+        </svg>
+        <div style={{position: 'absolute', left: 540 - 205, top: 335 - 205, width: 410, height: 410, borderRadius: 999, overflow: 'hidden', border: `8px solid ${W}`, boxSizing: 'border-box',
+          rotate: `${lerp(spin, -120, 0)}deg`, scale: `${lerp(spin, 0.4, 1)}`, opacity: Math.min(1, spin * 3)}}>
+          <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover', scale: '1.25'}} />
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // "Diet food" gets crossed out, a green HOME-COOKED stamp slams onto the plate
+    const cross = tween(t, FOOD.a + 0.45, 0.3, EASE_OUT);
+    const st = t >= FOOD.same - 0.02 ? tween(t, FOOD.same, 0.25, EASE_OUT) : 0;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 300, top: 70, width: 480, height: 500, borderRadius: 28, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, FOOD.a, 0.75)}}>
+          <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </div>
+        {t >= FOOD.a + 0.2 ? (
+          <div style={{position: 'absolute', left: 40, top: 130, padding: '12px 24px 14px', borderRadius: 14, background: '#151515', fontFamily: TIGHT, fontWeight: 800, fontSize: 44, color: '#9A9A9A', boxShadow: SH, ...popStyle(t, FOOD.a + 0.2, 0.5)}}>
+            <span style={{position: 'relative'}}>
+              Diet food
+              <span style={{position: 'absolute', left: -6, top: '52%', height: 8, borderRadius: 4, width: `calc(${cross * 100}% + 12px)`, background: '#FF4747'}} />
+            </span>
+          </div>
+        ) : null}
+        {st > 0 ? (
+          <div style={{position: 'absolute', left: 540, top: 460, translate: '-50% 0', scale: `${lerp(st, 1.9, 1)}`, opacity: Math.min(1, st * 2), padding: '12px 30px 14px', borderRadius: 16, border: `7px solid ${COACH_GREEN}`, background: 'rgba(255,255,255,0.95)', fontFamily: TIGHT, fontWeight: 900, fontSize: 52, letterSpacing: 2, color: COACH_GREEN, whiteSpace: 'nowrap', boxShadow: SH}}>
+            HOME-COOKED
+          </div>
+        ) : null}
+      </AbsoluteFill>
+    );
+  }
+  // D: plate in a circle with three callouts drawn out of it
+  const calls: {txt: string; at: number; from: Pt; to: Pt; side: 'L' | 'R'}[] = [
+    {txt: 'Cooked at home', at: FOOD.a + 0.4, from: [410, 220], to: [340, 150], side: 'L'},
+    {txt: 'Same as her kids', at: FOOD.same, from: [680, 230], to: [748, 160], side: 'R'},
+    {txt: 'No diet food', at: FOOD.same + 0.6, from: [420, 430], to: [340, 500], side: 'L'},
+  ];
+  return (
+    <AbsoluteFill style={{opacity: vis}}>
+      <Circle size={360} x={360} y={120} t={t} at={FOOD.a} />
+      <svg width={1080} height={700} style={{position: 'absolute', left: 0, top: 0}}>
+        {calls.map((c, i) => {
+          const d = tween(t, c.at, 0.35, EASE_OUT);
+          if (t < c.at) return null;
+          return (
+            <g key={i}>
+              <line x1={c.from[0]} y1={c.from[1]} x2={lerp(d, c.from[0], c.to[0])} y2={lerp(d, c.from[1], c.to[1])} stroke={W} strokeWidth={10} strokeLinecap="round" />
+              <line x1={c.from[0]} y1={c.from[1]} x2={lerp(d, c.from[0], c.to[0])} y2={lerp(d, c.from[1], c.to[1])} stroke={COACH_GREEN} strokeWidth={5} strokeLinecap="round" />
+              <circle cx={c.from[0]} cy={c.from[1]} r={10} fill={COACH_GREEN} stroke={W} strokeWidth={4} />
+            </g>
+          );
+        })}
+      </svg>
+      {calls.map((c, i) =>
+        t < c.at + 0.2 ? null : (
+          <div key={i} style={{position: 'absolute', top: c.to[1] - 34, ...(c.side === 'L' ? {right: 1080 - c.to[0] + 8} : {left: c.to[0] + 8}), padding: '12px 20px 14px', borderRadius: 999, background: W, boxShadow: SH, fontFamily: TIGHT, fontWeight: 800, fontSize: 34, color: INK, whiteSpace: 'nowrap', ...popStyle(t, c.at + 0.2, 0.5)}}>{c.txt}</div>
+        ),
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 9. Day 1 -> Day 15 ----------
+const D15Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  const vis = winOut(t, D15);
+  if (!vis) return null;
+  if (o === 'A') {
+    // one frame, a green slider sweeps across from Day 1 to Day 15
+    const s = tween(t, D15.a + 0.5, 1.2, EASE_IN_OUT);
+    const split = lerp(s, 1, 0.5);
+    const Wd = 440, Hd = 560;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 540 - Wd / 2, top: 60, width: Wd, height: Hd, borderRadius: 26, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, D15.a, 0.75)}}>
+          <Img src={staticFile('varuna/d15_b.jpg')} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0%'}} />
+          <div style={{position: 'absolute', inset: 0, clipPath: `inset(0 ${(1 - split) * 100}% 0 0)`}}>
+            <Img src={staticFile('varuna/d15_a.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0%'}} />
+          </div>
+          <div style={{position: 'absolute', left: split * Wd - 6, top: 0, width: 8, height: '100%', background: COACH_GREEN, boxShadow: '0 0 0 3px #fff'}} />
+          <div style={{position: 'absolute', left: split * Wd - 30, top: Hd / 2 - 30, width: 52, height: 52, borderRadius: 99, background: COACH_GREEN, border: `5px solid ${W}`, boxSizing: 'border-box'}} />
+        </div>
+        <div style={{position: 'absolute', left: 540 + Wd / 2 - 40, top: 40}}><Pill t={t} at={D15.kg} text="−2.5 kg" green size={54} /></div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // a calendar ticks off 15 days, then the photos
+    const days = Math.floor(lerp(tween(t, D15.a + 0.2, 1.4, EASE_OUT), 0, 15));
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 50, top: 110, width: 450, ...CARD, padding: '22px 26px 26px', boxSizing: 'border-box', ...popStyle(t, D15.a, 0.8)}}>
+          <div style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: INK, marginBottom: 12}}>Day <span style={{color: COACH_GREEN}}>{Math.max(1, days)}</span></div>
+          <div style={{display: 'grid', gridTemplateColumns: 'repeat(5, 70px)', gap: 10}}>
+            {Array.from({length: 15}, (_, i) => (
+              <div key={i} style={{width: 70, height: 70, borderRadius: 14, background: i < days ? COACH_GREEN : '#F1F1F1', color: i < days ? W : '#9A9A9A', fontFamily: TIGHT, fontWeight: 800, fontSize: 30, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{i + 1}</div>
+            ))}
+          </div>
+        </div>
+        <div style={{position: 'absolute', left: 540, top: 70, width: 480, height: 480, borderRadius: 26, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, D15.a + 0.3, 0.75)}}>
+          <Img src={staticFile('varuna/day15.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </div>
+        <div style={{position: 'absolute', left: 50 + 225, top: 470, translate: '-50% 0'}}><Pill t={t} at={D15.kg} text="−2.5 kg" green size={54} /></div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // digital scale counting down beside the photos
+    const v = lerp(tween(t, D15.kg - 0.1, 0.8, EASE_OUT), 0, 2.5);
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 60, top: 80, width: 500, height: 500, borderRadius: 26, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, D15.a, 0.75)}}>
+          <Img src={staticFile('varuna/day15.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </div>
+        <div style={{position: 'absolute', left: 600, top: 150, width: 420, height: 360, borderRadius: 40, background: '#F2F2F2', boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', ...popStyle(t, D15.a + 0.25, 0.75)}}>
+          <div style={{width: 340, height: 170, borderRadius: 18, background: '#0E1A12', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: 'inset 0 0 20px rgba(0,0,0,0.8)'}}>
+            <span style={{fontFamily: ANTON, fontSize: 110, color: '#4BF07A', textShadow: '0 0 18px rgba(75,240,122,0.7)', lineHeight: 1}}>−{v.toFixed(1)}</span>
+            <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: '#4BF07A', marginTop: 40}}>kg</span>
+          </div>
+          <div style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 34, color: '#6E6E6E', marginTop: 22}}>in 15 days</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  // D: progress bar "Day 15 of 90" over the photos
+  const fill = tween(t, D15.a + 0.3, 0.9, EASE_OUT) * (15 / 90);
+  return (
+    <AbsoluteFill style={{opacity: vis}}>
+      <div style={{position: 'absolute', left: 120, top: 60, width: 840, ...popStyle(t, D15.a, 0.85)}}>
+        <div style={{display: 'flex', justifyContent: 'space-between', fontFamily: TIGHT, fontWeight: 800, fontSize: 36, color: INK, marginBottom: 10, textShadow: '0 1px 0 rgba(255,255,255,0.6)'}}>
+          <span>Day <span style={{color: COACH_GREEN}}>15</span> of 90</span>
+          {t >= D15.kg - 0.02 ? <span style={{color: COACH_GREEN, ...popStyle(t, D15.kg, 0.5)}}>−2.5 kg</span> : null}
+        </div>
+        <div style={{height: 26, borderRadius: 99, background: 'rgba(255,255,255,0.9)', boxShadow: SH, overflow: 'hidden'}}>
+          <div style={{width: `${fill * 100}%`, height: '100%', borderRadius: 99, background: COACH_GREEN}} />
+        </div>
+      </div>
+      <div style={{position: 'absolute', left: 300, top: 160, width: 480, height: 460, borderRadius: 26, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 24px 50px -18px rgba(0,0,0,0.55)', ...popStyle(t, D15.a + 0.2, 0.75)}}>
+        <Img src={staticFile('varuna/day15.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 50%'}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 10. Before / after (full screen) ----------
+const WAIST = [42, 42, 40, 39.5, 36, 35.25, 35];
+const BAOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  if (t < BA.a - 0.02 || t > BA.b + 0.3) return null;
+  const vis = 1 - tween(t, BA.b, 0.28, EASE_IN);
+  const dim = <AbsoluteFill style={{background: 'rgba(8,8,10,0.55)', opacity: tween(t, BA.a, 0.3, EASE_OUT)}} />;
+  const photo = (src: string, at: number, x: number, y: number, w: number, h: number, extra?: React.CSSProperties) =>
+    t < at - 0.02 ? null : (
+      <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 26, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 26px 50px -16px rgba(0,0,0,0.7)', ...popStyle(t, at, 0.6), ...extra}}>
+        <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%'}} />
+      </div>
+    );
+  const kg = (size: number) => {
+    const k = t >= BA.kg - 0.02 ? popAt(t, BA.kg) : 0;
+    return k > 0 ? <span style={{fontFamily: ANTON, fontSize: size, lineHeight: 1, color: W, textShadow: '0 6px 20px rgba(0,0,0,0.55)', display: 'inline-block', scale: `${lerp(Math.min(1.08, k), 0.5, 1)}`, opacity: Math.min(1, k * 3)}}>−7 kg</span> : null;
+  };
+  if (o === 'A') {
+    // one big frame, a green slider sweeps from before to after
+    const s = tween(t, BA.p2, 1.0, EASE_IN_OUT);
+    const split = lerp(s, 1, 0.5);
+    const Wd = 760, Hd = 1080;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        {dim}
+        <div style={{position: 'absolute', left: 540 - Wd / 2, top: 160, width: Wd, height: Hd, borderRadius: 30, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 30px 60px -20px rgba(0,0,0,0.7)', ...popStyle(t, BA.a + 0.05, 0.7)}}>
+          <Img src={staticFile('varuna/ba_after.jpg')} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%'}} />
+          <div style={{position: 'absolute', inset: 0, clipPath: `inset(0 ${(1 - split) * 100}% 0 0)`}}>
+            <Img src={staticFile('varuna/ba_before.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%'}} />
+          </div>
+          <div style={{position: 'absolute', left: split * Wd - 6, top: 0, width: 10, height: '100%', background: COACH_GREEN, boxShadow: '0 0 0 3px #fff'}} />
+          <div style={{position: 'absolute', left: split * Wd - 38, top: Hd / 2 - 38, width: 66, height: 66, borderRadius: 99, background: COACH_GREEN, border: `6px solid ${W}`, boxSizing: 'border-box'}} />
+        </div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center'}}><Pill t={t} at={BA.days} text="90 days" green size={46} /></div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1262, display: 'flex', justifyContent: 'center'}}>{kg(140)}</div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // counter: the number ticks down while a 90-day track fills
+    const v = lerp(tween(t, BA.days, Math.max(0.6, BA.kg + 0.4 - BA.days), EASE_OUT), 0, 7);
+    const track = tween(t, BA.a + 0.3, Math.max(0.6, BA.kg - BA.a), EASE_OUT);
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        {dim}
+        {photo('varuna/ba_before.jpg', BA.a + 0.05, 110, 130, 410, 780)}
+        {photo('varuna/ba_after.jpg', BA.p2, 560, 130, 410, 780)}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 950, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 16, opacity: tween(t, BA.days, 0.3)}}>
+          <span style={{fontFamily: ANTON, fontSize: 190, lineHeight: 1, color: W, textShadow: '0 6px 20px rgba(0,0,0,0.55)'}}>−{v.toFixed(1)}</span>
+          <span style={{fontFamily: ANTON, fontSize: 90, lineHeight: 1, color: GREEN}}>kg</span>
+        </div>
+        <div style={{position: 'absolute', left: 140, top: 1190, width: 800}}>
+          <div style={{height: 16, borderRadius: 99, background: 'rgba(255,255,255,0.2)'}}>
+            <div style={{width: `${track * 100}%`, height: 16, borderRadius: 99, background: COACH_GREEN, position: 'relative'}}>
+              <div style={{position: 'absolute', right: -16, top: -8, width: 32, height: 32, borderRadius: 99, background: W, border: `6px solid ${COACH_GREEN}`, boxSizing: 'border-box'}} />
+            </div>
+          </div>
+          <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 16, fontFamily: TIGHT, fontWeight: 700, fontSize: 32, color: 'rgba(255,255,255,0.8)'}}>
+            <span>Day 1</span>
+            <span>Day 90</span>
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // huge outlined "90 DAYS" behind, before dimmed, after bright and in front, -7 kg seal
+    const big = tween(t, BA.days - 0.05, 0.5, EASE_OUT);
+    const seal = t >= BA.kg - 0.02 ? popAt(t, BA.kg) : 0;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        {dim}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 110, textAlign: 'center', fontFamily: ANTON, fontSize: 250, lineHeight: 1, color: 'transparent', WebkitTextStroke: `5px ${GREEN}`, letterSpacing: 4, opacity: big, scale: `${lerp(big, 1.15, 1)}`}}>90 DAYS</div>
+        {photo('varuna/ba_before.jpg', BA.a + 0.05, 80, 380, 420, 800, {filter: 'grayscale(0.85) brightness(0.8)'})}
+        {photo('varuna/ba_after.jpg', BA.p2, 520, 330, 480, 900)}
+        {seal > 0 ? (
+          <div style={{position: 'absolute', left: 820, top: 1090, width: 220, height: 220, borderRadius: 999, background: COACH_GREEN, border: `8px solid ${W}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: SH,
+            scale: `${lerp(Math.min(1.08, seal), 0.3, 1)}`, opacity: Math.min(1, seal * 3)}}>
+            <span style={{fontFamily: ANTON, fontSize: 70, color: W, lineHeight: 1}}>−7 kg</span>
+          </div>
+        ) : null}
+      </AbsoluteFill>
+    );
+  }
+  // D: photos on top, her real waist chart drawing underneath
+  const draw = tween(t, BA.days, Math.max(0.8, BA.kg + 0.3 - BA.days), EASE_OUT);
+  const cw = 760, ch = 230, x0 = 70, y0 = 90;
+  const pts = WAIST.map((v, i) => [x0 + (i / (WAIST.length - 1)) * cw, y0 + ((42 - v) / 7) * ch] as Pt);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
+  const shown = Math.floor(draw * (WAIST.length - 1) + 0.001);
+  return (
+    <AbsoluteFill style={{opacity: vis}}>
+      {dim}
+      {photo('varuna/ba_before.jpg', BA.a + 0.05, 170, 110, 350, 640)}
+      {photo('varuna/ba_after.jpg', BA.p2, 560, 110, 350, 640)}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 715, display: 'flex', justifyContent: 'center'}}>
+        {t >= BA.kg - 0.02 ? <Pill t={t} at={BA.kg} text="−7 kg" green size={60} /> : null}
+      </div>
+      <div style={{position: 'absolute', left: 90, top: 840, width: 900, height: 420, borderRadius: 30, background: 'rgba(255,255,255,0.97)', boxShadow: '0 24px 50px -18px rgba(0,0,0,0.6)', ...popStyle(t, BA.days - 0.1, 0.85)}}>
+        <div style={{position: 'absolute', left: 40, top: 26, fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: INK}}>Waist</div>
+        <div style={{position: 'absolute', right: 40, top: 26, fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: COACH_GREEN}}>42 → 35 in</div>
+        <svg width={900} height={420} style={{position: 'absolute', left: 0, top: 0}}>
+          <path d={`${path} L ${x0 + cw} ${y0 + ch + 40} L ${x0} ${y0 + ch + 40} Z`} fill="rgba(20,184,58,0.12)" style={{clipPath: `inset(0 ${(1 - draw) * 100}% 0 0)`}} />
+          <path d={path} fill="none" stroke={COACH_GREEN} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+          {pts.slice(0, shown + 1).map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={11} fill={W} stroke={COACH_GREEN} strokeWidth={6} />)}
+        </svg>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export type VarunaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; opt?: Opt};
+export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', opt = 'A'}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
@@ -520,13 +1055,13 @@ export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all'}) => {
     <>
       <Hook t={t} />
       <VarunaSticker t={t} />
-      <DayCard t={t} />
-      <TodoCard t={t} />
+      <DayOpt t={t} o={opt} />
+      <TodoOpt t={t} o={opt} />
       <BhavikaTag t={t} />
-      <FoodCard t={t} />
+      <FoodOpt t={t} o={opt} />
       <GymClip t={t} />
-      <Day15Card t={t} />
-      <BeforeAfter t={t} />
+      <D15Opt t={t} o={opt} />
+      <BAOpt t={t} o={opt} />
       <Testimonial t={t} />
     </>
   );
