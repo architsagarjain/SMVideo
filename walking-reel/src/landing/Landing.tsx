@@ -2006,7 +2006,7 @@ const Journey: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   if (mode === 'mosaic') {
     // the year itself is built from her photos
     const p = tween(t, e.bigAt - 0.05, 0.6, EASE_OUT);
-    const imgs = JPICS.slice(0, 8);
+    const imgs = [JPICS[1], JPICS[4], JPICS[0], JPICS[13]];
     const drift = (t - e.a) * 14;
     return (
       <AbsoluteFill>
@@ -2014,8 +2014,8 @@ const Journey: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
         <Media style={{position: 'absolute', left: 0, right: 0, top: 210, display: 'flex', justifyContent: 'center', opacity: p, scale: `${lerp(p, 1.2, 1)}`, filter: `drop-shadow(0 0 30px rgba(59,224,106,0.35))`}}>
           <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 520, letterSpacing: -24, lineHeight: 1, color: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text',
             backgroundImage: imgs.map((im) => `url(${staticFile(`landing/img/${im}.jpg`)})`).join(','),
-            backgroundSize: imgs.map(() => '12.5% auto').join(','), backgroundRepeat: 'no-repeat',
-            backgroundPosition: imgs.map((_, i) => `${(i / 7) * 100}% ${30 - drift * (i % 2 ? 1 : -1) * 0.3}%`).join(','),
+            backgroundSize: imgs.map(() => '25.5% auto').join(','), backgroundRepeat: 'no-repeat',
+            backgroundPosition: imgs.map((_, i) => `${(i / 3) * 100}% ${40 + drift * (i % 2 ? 1 : -1) * 0.25}%`).join(','),
             WebkitTextStroke: '3px rgba(59,224,106,0.9)'}}>2022</div>
         </Media>
         <div style={{position: 'absolute', left: 0, right: 0, top: 790, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.subAt} text="I started documenting my journey" size={58} /></div>
