@@ -174,6 +174,7 @@ CAPS = [  # (start, end, text, highlight words)
     (15.45, 19.5, "turant, aur bilkul FREE.", ["FREE."]),
     (30.85, 34.6, "Aaj hi apni Kundli Match kijiye — Shaadi Mangalam par.", ["Kundli", "Match"]),
 ]
+CAP_DARK = False
 def caption_layer(txt, hl, maxw=930):
     f = font("Poppins-SemiBold.ttf", 46); words = txt.split(" ")
     lines, cur = [], []
@@ -185,9 +186,10 @@ def caption_layer(txt, hl, maxw=930):
     for li, ln in enumerate(lines):
         tw = f.getlength(" ".join(ln)); x = (W - tw) / 2; y = 30 + li * lh
         for w_ in ln:
-            col = GOLD2 if w_ in hl else CREAM
+            col = ((176, 92, 20) if w_ in hl else (96, 14, 40)) if CAP_DARK else (GOLD2 if w_ in hl else CREAM)
             d.text((x, y), w_, font=f, fill=col + (255,)); x += f.getlength(w_ + " ")
     a = np.asarray(im).astype(np.float32) / 255
+    if CAP_DARK: return a
     sh = cv2.GaussianBlur(a[..., 3], (0, 0), 6); out = np.zeros_like(a); out[..., 3] = np.clip(sh * .85, 0, 1)
     return over_rgba(out, a)
 _cap = {}
@@ -195,9 +197,9 @@ def captions(img, t, cy=1715):
     if t >= 30: cy = 1770
     for s, e, txt, hl in CAPS:
         if s - .2 <= t <= e + .25:
-            if txt not in _cap: _cap[txt] = caption_layer(txt, hl)
+            if (txt, CAP_DARK) not in _cap: _cap[(txt, CAP_DARK)] = caption_layer(txt, hl)
             a = ease(ramp(t, s - .2, s + .12)) * (1 - ease(ramp(t, e, e + .25)))
-            paste(img, _cap[txt], W / 2, cy + 18 * (1 - ease(ramp(t, s - .2, s + .2))), a)
+            paste(img, _cap[(txt, CAP_DARK)], W / 2, cy + 18 * (1 - ease(ramp(t, s - .2, s + .2))), a)
 
 # ----------------------------------------------------------------------------------------------- guna meter
 def guna_meter(img, cx, cy, R, lit, t, alpha=1.0, label=True, search=False, glow=1.0, sub="/ 36 GUNA"):
