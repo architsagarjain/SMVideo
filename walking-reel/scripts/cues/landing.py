@@ -65,7 +65,7 @@ def cues(cue, rng):
             at(e['priceAt'] + 0.05, 'pack:y_cash', -14)
         if k == 'hero': at(e['bigAt'], 'pack:x_boom', -18)
         if k == 'certs':
-            for it in e['items']: at(it['at'], 'pack:y_shutter2', -17)
+            for it in e['items']: at(it['at'], 'pack:whoosh_soft', -16)   # each certificate slides to the front
         if k == 'foods':
             for it in e['items']: at(it['at'], 'pack:y_bubble', -14)
         if k == 'chats':

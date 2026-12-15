@@ -159,7 +159,7 @@ ev('price', B(232), B(246), hide=True, small='One-on-one call with me', at=W(239
 ev('bullets', B(262), B(292), hide=True, title='The call is a chance to', items=[
     {'at': W(268), 'icon': 'target', 'text': 'Talk through your goals'}, {'at': W(272), 'icon': 'bulb', 'text': 'Understand your challenges'},
     {'at': W(275), 'icon': 'speech', 'text': 'Ask questions'}, {'at': W(278), 'icon': 'check', 'text': 'See if one-on-one coaching fits'}])
-ev('clip', B(300), B(312), src='badminton.mp4', credit='Footage: Badminton klub Ljubljana, CC BY 3.0')
+ev('clip', B(300), B(312), src='badminton_bhavika.mp4')
 ev('hero', B(347), B(360), hide=True, icon='mobile', small='In', big='2022', sub='I started documenting my journey', photo='gym',
    smallAt=W(347), bigAt=W(348), subAt=W(351))
 ev('certs', B(387), B(396), hide=True, title='My certifications', items=[

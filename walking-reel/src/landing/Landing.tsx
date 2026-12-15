@@ -2354,7 +2354,7 @@ const Footage: React.FC<{t: number}> = ({t}) => (
 
 export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Record<string, string>}> = ({layer = 'all', cap = 'tier', bg = 'grid', o = {}}) => {
   const t = useCurrentFrame() / FPS;
-  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'glow', pr: 'center', ...o};
+  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'glow', pr: 'center', bd: 'blur', yr: 'tunnel', ct: 'coverflow', ...o};
   const FULL = (o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN).filter((k) => !(k === 'clip' && o.bd === 'pip'));
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULL.includes(e.kind) && t >= e.a && t < e.b);
