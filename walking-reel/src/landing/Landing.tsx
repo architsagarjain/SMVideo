@@ -2049,13 +2049,17 @@ const Journey: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   }
   if (mode === 'tunnel') {
     // photos stream out of depth towards the viewer, around the year
-    const N = 14;
+    const N = 22;
     return (
       <AbsoluteFill style={{perspective: 900, perspectiveOrigin: '50% 45%'}}>
         {Array.from({length: N}).map((_, i) => {
-          const ang = (i / N) * Math.PI * 2 + i * 0.4;
-          const z = ((t - e.a) * 520 + i * 260) % (N * 260) - (N * 260 - 500);
-          const op = clamp01((z + 1100) / 500) * clamp01((560 - z) / 300) * tween(t, e.a, 0.4);
+          const ang = (i / N) * Math.PI * 2 + i * 0.9;
+          const z = ((t - e.a) * 520 + i * 170) % (N * 170) - (N * 170 - 500);
+          // photos are drawn on the media layer, above the words, so fade each one out before it reaches the words
+          const k = 900 / Math.max(60, 900 - z);
+          const px = 960 + Math.cos(ang) * 760 * k, py = 486 + (470 + Math.sin(ang) * 420 - 486) * k;
+          const gap = Math.max(Math.abs(px - 960) - (540 + 130 * k), Math.abs(py - 520) - (210 + 170 * k));
+          const op = clamp01((z + 1100) / 500) * clamp01((560 - z) / 300) * tween(t, e.a, 0.4) * clamp01(gap / 70);
           return (
             <div key={i} style={{position: 'absolute', left: 960 - 130 + Math.cos(ang) * 760, top: 470 - 170 + Math.sin(ang) * 420, transform: `translateZ(${z}px)`, opacity: op}}>
               <Pic img={JPICS[i % JPICS.length]} w={260} h={340} r={18} />
