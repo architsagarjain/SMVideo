@@ -2367,7 +2367,7 @@
     2,
     4
    ],
-   "pos": "chest"
+   "pos": "depth"
   },
   {
    "s": 131.973,
@@ -3587,7 +3587,7 @@
     4,
     6
    ],
-   "pos": "chest"
+   "pos": "depth"
   },
   {
    "s": 204.88,
@@ -5757,35 +5757,6 @@
    "subAt": 125.887
   },
   {
-   "kind": "steps",
-   "a": 130.453,
-   "b": 139.14,
-   "hide": false,
-   "side": "right",
-   "items": [
-    {
-     "at": 130.453,
-     "icon": "speech",
-     "text": "Women reached out"
-    },
-    {
-     "at": 134.973,
-     "icon": "books",
-     "text": "Studied"
-    },
-    {
-     "at": 136.333,
-     "icon": "gradcap",
-     "text": "Got certified"
-    },
-    {
-     "at": 137.773,
-     "icon": "lifting",
-     "text": "Started coaching"
-    }
-   ]
-  },
-  {
    "kind": "certs",
    "a": 139.14,
    "b": 143.64,
@@ -5859,43 +5830,7 @@
    ]
   },
   {
-   "kind": "chips",
-   "a": 163.467,
-   "b": 173.973,
-   "hide": false,
-   "side": "right",
-   "grid": true,
-   "title": "Your personalised programme",
-   "items": [
-    {
-     "at": 166.047,
-     "icon": "house",
-     "text": "Home workout"
-    },
-    {
-     "at": 167.367,
-     "icon": "lifting",
-     "text": "Gym workout"
-    },
-    {
-     "at": 169.433,
-     "icon": "running",
-     "text": "Cardio guidance"
-    },
-    {
-     "at": 170.367,
-     "icon": "plate",
-     "text": "Meal plan"
-    },
-    {
-     "at": 171.207,
-     "icon": "swap",
-     "text": "Food alternatives"
-    }
-   ]
-  },
-  {
-   "kind": "foods",
+   "kind": "bullets",
    "a": 173.973,
    "b": 181.14,
    "hide": true,
@@ -5915,73 +5850,6 @@
      "at": 178.093,
      "icon": "pizza",
      "text": "Meals out with friends and family"
-    }
-   ]
-  },
-  {
-   "kind": "chips",
-   "a": 190.853,
-   "b": 199.073,
-   "hide": false,
-   "side": "right",
-   "stack": true,
-   "items": [
-    {
-     "at": 190.853,
-     "icon": "calendar",
-     "text": "Weekly progress check-ins"
-    },
-    {
-     "at": 196.473,
-     "icon": "clipboard",
-     "text": "Action plan for the coming weeks"
-    }
-   ]
-  },
-  {
-   "kind": "chats",
-   "a": 199.133,
-   "b": 206.94,
-   "hide": false,
-   "side": "left",
-   "pill": {
-    "icon": "speech",
-    "text": "24/7 WhatsApp support"
-   },
-   "items": [
-    {
-     "at": 201.473,
-     "img": "chat1"
-    },
-    {
-     "at": 203.8,
-     "img": "chat3"
-    },
-    {
-     "at": 205.94,
-     "img": "chat2"
-    }
-   ]
-  },
-  {
-   "kind": "photo",
-   "a": 207.32,
-   "b": 215.273,
-   "hide": false,
-   "side": "right",
-   "img": "gym",
-   "tag": "Form check",
-   "role": "on your workout videos",
-   "pills": [
-    {
-     "at": 208.14,
-     "icon": "videocam",
-     "text": "Send your workout videos"
-    },
-    {
-     "at": 210.22,
-     "icon": "check",
-     "text": "Reviewed for correct form"
     }
    ]
   },

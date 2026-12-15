@@ -201,6 +201,11 @@ const Captions: React.FC<{t: number; dark: boolean; left?: boolean; photo?: bool
     if (o.nm === 'none' || o.nm === 'center') return null;
   }
   if (plain) return <NormalCaption t={t} c={c} top={plain} />;
+  const clipOn = EVENTS.some((e) => e.kind === 'clip' && t >= e.a && t < e.b);
+  if (clipOn && o.bd && o.bd !== 'pip') {
+    if (o.bd === 'split') return <NormalCaption t={t} c={c} left={860} right={80} top={720} size={54} />;
+    return <Media><NormalCaption t={t} c={c} top={950} pill size={46} /></Media>;
+  }
   if (photo && o.pc) {
     if (o.pc === 'center') return <NormalCaption t={t} c={c} top={850} />;
     if (o.pc === 'half') return <NormalCaption t={t} c={c} left={120} right={1920 - 1080} top={720} />;
@@ -549,6 +554,8 @@ const Price: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const Hero: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const oo = useO();
+  if (e.big === '2022' && oo.yr) return <Dark t={t} a={e.a}><Journey t={t} e={e} mode={oo.yr} /></Dark>;
   const p = pop(t, e.a + 0.05);
   const fl = Math.sin(t * 2) * 8;
   return (
@@ -601,6 +608,8 @@ const Steps: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 };
 
 const Certs: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const oo = useO();
+  if (oo.ct) return <Dark t={t} a={e.a}><CertsX t={t} e={e} mode={oo.ct} /></Dark>;
   const rows = [e.items.slice(0, 3), e.items.slice(3)];
   return (
     <Dark t={t} a={e.a}>
@@ -758,6 +767,8 @@ const EndCard: React.FC<{t: number; e: Ev}> = ({t, e}) => {
 
 const Clip: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const layer = useContext(LayerCtx);
+  const oo = useO();
+  if (oo.bd) return <ClipOpt t={t} e={e} mode={oo.bd} />;
   const k = tween(t, e.a, e.b - e.a, (x: number) => x);
   return (
     <AbsoluteFill style={{background: '#000'}}>
@@ -771,6 +782,68 @@ const Clip: React.FC<{t: number; e: Ev}> = ({t, e}) => {
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.62) 100%)'}} />
       <div style={{position: 'absolute', right: 34, bottom: 22, fontFamily: TIGHT, fontWeight: 500, fontSize: 20, color: 'rgba(255,255,255,0.55)'}}>{e.credit}</div>
     </AbsoluteFill>
+  );
+};
+
+
+// Her own portrait badminton clip inside the landscape frame (props.o.bd)
+const BAD_SRC = 'badminton_bhavika.mp4', BAD_FROM = 3.4;
+const BadVid: React.FC<{e: Ev; w: number; h: number; style?: React.CSSProperties}> = ({e, w, h, style}) => {
+  const layer = useContext(LayerCtx);
+  return layer !== 'gfx' ? (
+    <Sequence from={Math.round(e.a * FPS)} durationInFrames={Math.round((e.b - e.a + 0.4) * FPS)} layout="none">
+      <OffthreadVideo src={staticFile(`landing/${BAD_SRC}`)} startFrom={Math.round(BAD_FROM * FPS)} muted style={{width: w, height: h, objectFit: 'cover', display: 'block', ...style}} />
+    </Sequence>
+  ) : null;
+};
+const ClipOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const k = tween(t, e.a, e.b - e.a, (x: number) => x);
+  const p = tween(t, e.a - 0.02, 0.5, EASE_OUT);
+  const cardIn: React.CSSProperties = {opacity: Math.min(1, p * 1.5), scale: `${lerp(p, 0.9, 1)}`, filter: p < 1 ? `blur(${(1 - p) * 12}px)` : undefined};
+  const frame = (w: number, h: number) => (
+    <Media style={{width: w + 12, height: h + 12, padding: 6, background: W, borderRadius: 34, boxShadow: '0 40px 80px -30px rgba(0,0,0,0.85)'}}>
+      <div style={{width: w, height: h, borderRadius: 28, overflow: 'hidden'}}><BadVid e={e} w={w} h={h} style={{scale: `${lerp(k, 1, 1.06)}`}} /></div>
+    </Media>
+  );
+  if (mode === 'blur')
+    return (
+      <AbsoluteFill style={{background: '#000'}}>
+        <Media style={{position: 'absolute', inset: -80, filter: 'blur(40px) brightness(0.55) saturate(1.1)'}}><BadVid e={e} w={2080} h={1240} /></Media>
+        <div style={{position: 'absolute', left: (1920 - 500 - 12) / 2, top: 30, ...cardIn}}>{frame(500, 888)}</div>
+      </AbsoluteFill>
+    );
+  if (mode === 'triple')
+    return (
+      <AbsoluteFill style={{background: '#000'}}>
+        {[-1, 0, 1].map((i) => (
+          <Media key={i} style={{position: 'absolute', left: 640 * (i + 1), top: 0, width: 640, height: 1080, overflow: 'hidden', opacity: i === 0 ? 1 : Math.min(1, p * 1.5) * 0.9}}>
+            <div style={{filter: i === 0 ? undefined : 'blur(6px) brightness(0.45) saturate(0.8)', translate: `0 ${i === 0 ? 0 : (1 - p) * 140 * i}px`}}>
+              <BadVid e={e} w={640} h={1138} style={{transform: i === 1 ? 'scaleX(-1)' : undefined}} />
+            </div>
+          </Media>
+        ))}
+        <div style={{position: 'absolute', left: 640, top: 0, width: 4, height: 1080, background: G1, boxShadow: `0 0 24px ${G1}`, opacity: 0.8}} />
+        <div style={{position: 'absolute', left: 1276, top: 0, width: 4, height: 1080, background: G1, boxShadow: `0 0 24px ${G1}`, opacity: 0.8}} />
+      </AbsoluteFill>
+    );
+  if (mode === 'split') {
+    const caps = CAPS.filter((c) => c.s < e.b && c.e > e.a);
+    return (
+      <Dark t={t} a={e.a}>
+        <div style={{position: 'absolute', left: 250, top: 50, ...cardIn}}>{frame(518, 920)}</div>
+        <div style={{position: 'absolute', left: 860, right: 80, top: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+          <SmallText t={t} at={e.a + 0.2} text="Former" size={52} color="rgba(255,255,255,0.75)" />
+          {t > e.a + 0.45 ? <BigGreen t={t} at={e.a + 0.5} text="National-level" size={150} /> : <div style={{height: 150}} />}
+          <SmallText t={t} at={e.a + 0.75} text="badminton player" size={70} />
+        </div>
+      </Dark>
+    );
+  }
+  // pip: she keeps talking, the clip sits beside her like the Times Square card
+  return (
+    <div style={{position: 'absolute', left: 1920 - 90 - 432 - 12, top: 140, ...cardIn}}>
+      {frame(432, 768)}
+    </div>
   );
 };
 
@@ -1127,7 +1200,7 @@ const BulletsOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) =>
     );
   }
   if (mode === 'cards') {
-    const cw = 360, gap = 34, x0 = (1920 - (n * cw + (n - 1) * gap)) / 2;
+    const gap = 34, cw = Math.min(360, (1780 - (n - 1) * gap) / n), x0 = (1920 - (n * cw + (n - 1) * gap)) / 2;
     return (
       <AbsoluteFill>
         <Title t={t} e={e} y={150} center size={50} />
@@ -1848,6 +1921,414 @@ const PriceOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   );
 };
 
+
+// ------------------------------------------------------------------------------------------------
+// 2:00–3:30 option designs: "In 2022 I started documenting my journey" (props.o.yr) and
+// "My certifications" (props.o.ct)
+// ------------------------------------------------------------------------------------------------
+const JPICS = ['j/j7', 'j/j1', 'j/j20', 'j/j9', 'j/j4', 'j/j13', 'j/j6', 'j/j21', 'j/j8', 'j/j3', 'j/j17', 'j/j11', 'j/j15', 'j/j2', 'j/j19', 'j/j10', 'j/j5', 'j/j22', 'j/j14', 'j/j12'];
+const wordAt = (e: Ev, word: string, fb: number) => {
+  for (const c of CAPS) for (const w of c.w) if (w.at >= e.a - 0.2 && w.at <= e.b && w.t.toLowerCase().startsWith(word.toLowerCase())) return w.at;
+  return fb;
+};
+const Pic: React.FC<{img: string; w: number; h: number; r?: number; pos?: string; style?: React.CSSProperties}> = ({img, w, h, r = 14, pos = '50% 35%', style}) => (
+  <Media style={{width: w, height: h, borderRadius: r, overflow: 'hidden', flex: 'none', boxShadow: '0 24px 50px -24px rgba(0,0,0,0.85)', ...style}}>
+    <Img src={staticFile(`landing/img/${img}.jpg`)} style={{width: w, height: h, objectFit: 'cover', objectPosition: pos, display: 'block'}} />
+  </Media>
+);
+const YearHead: React.FC<{t: number; e: Ev; size?: number; sub?: boolean}> = ({t, e, size = 230, sub = true}) => (
+  <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2}}>
+    <SmallText t={t} at={e.smallAt} text="In" size={54} />
+    {t > e.bigAt - 0.05 ? <BigGreen t={t} at={e.bigAt} text="2022" size={size} /> : <div style={{height: size * 0.9}} />}
+    {sub ? <SmallText t={t} at={e.subAt} text="I started documenting my journey" size={50} /> : null}
+  </div>
+);
+
+const Journey: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const insta = wordAt(e, 'Instagram', e.subAt + 1.6), acc = wordAt(e, 'accountable', e.b - 0.6);
+  if (mode === 'grid') {
+    // an Instagram profile filling up, post by post
+    const n = 9, tw = 196, th = 250, g = 6;
+    const nOn = (i: number) => e.subAt - 0.2 + i * 0.32;
+    const posts = JPICS.slice(0, n).filter((_, i) => t >= nOn(i)).length;
+    const p = tween(t, e.a + 0.1, 0.6, EASE_OUT);
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 170, top: 0, bottom: 0, width: 760, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><YearHead t={t} e={e} /></div>
+        <div style={{position: 'absolute', left: 1010, top: 70, width: 3 * tw + 2 * g + 60, padding: 30, borderRadius: 40, background: 'rgba(255,255,255,0.05)', border: '2px solid rgba(255,255,255,0.1)',
+          opacity: p, translate: `${(1 - p) * 120}px 0`}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 26, marginBottom: 24}}>
+            <div style={{width: 118, height: 118, borderRadius: 99, padding: 5, background: `conic-gradient(${G1}, #B8FFCB, ${G2}, ${G1})`}}>
+              <div style={{borderRadius: 99, overflow: 'hidden', border: '4px solid #030806'}}><Pic img="selfie" w={100} h={100} r={99} pos="50% 30%" /></div>
+            </div>
+            <div style={{display: 'flex', gap: 34}}>
+              {[[String(posts), 'posts'], ['2022', 'since'], ['Daily', 'updates']].map(([a, b], i) => (
+                <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+                  <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: i === 0 ? G1 : W}}>{a}</span>
+                  <span style={{fontFamily: TIGHT, fontWeight: 500, fontSize: 24, color: 'rgba(255,255,255,0.6)'}}>{b}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{display: 'grid', gridTemplateColumns: `repeat(3, ${tw}px)`, gap: g}}>
+            {JPICS.slice(0, n).map((img, i) => {
+              const q = pop(t, nOn(i), 0.3);
+              return <div key={i} style={{width: tw, height: th, borderRadius: 8, background: 'rgba(255,255,255,0.06)'}}>{q > 0 ? <div style={{scale: `${q}`, opacity: Math.min(1, q * 2)}}><Pic img={img} w={tw} h={th} r={8} /></div> : null}</div>;
+            })}
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'streak') {
+    // a year of showing up: a 2022 streak grid filling green, day after day
+    const cols = 52, rows = 7, cell = 22, gap = 6, W0 = cols * (cell + gap) - gap;
+    const fill = tween(t, e.subAt - 0.3, acc - e.subAt + 0.6, (x: number) => x) * cols * rows;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 120, display: 'flex', justifyContent: 'center'}}><YearHead t={t} e={e} size={200} /></div>
+        <div style={{position: 'absolute', left: (1920 - W0) / 2, top: 640}}>
+          <div style={{display: 'grid', gridTemplateColumns: `repeat(${cols}, ${cell}px)`, gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, ${cell}px)`, gap}}>
+            {Array.from({length: cols * rows}).map((_, i) => {
+              const on = i < fill, lvl = ((i * 37) % 5) / 4;
+              return <div key={i} style={{width: cell, height: cell, borderRadius: 5, background: on ? `rgba(59,224,106,${0.35 + lvl * 0.65})` : 'rgba(255,255,255,0.07)', boxShadow: on && i > fill - 8 ? `0 0 14px ${G1}` : 'none'}} />;
+            })}
+          </div>
+          <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 16}}>
+            {months.map((m) => <span key={m} style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 24, color: 'rgba(255,255,255,0.45)'}}>{m}</span>)}
+          </div>
+        </div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 920, display: 'flex', justifyContent: 'center'}}><Pill t={t} at={acc} icon="check" text="Showing up, every day" size={40} green /></div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'mosaic') {
+    // the year itself is built from her photos
+    const p = tween(t, e.bigAt - 0.05, 0.6, EASE_OUT);
+    const imgs = JPICS.slice(0, 8);
+    const drift = (t - e.a) * 14;
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.smallAt} text="In" size={60} /></div>
+        <Media style={{position: 'absolute', left: 0, right: 0, top: 210, display: 'flex', justifyContent: 'center', opacity: p, scale: `${lerp(p, 1.2, 1)}`, filter: `drop-shadow(0 0 30px rgba(59,224,106,0.35))`}}>
+          <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 520, letterSpacing: -24, lineHeight: 1, color: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text',
+            backgroundImage: imgs.map((im) => `url(${staticFile(`landing/img/${im}.jpg`)})`).join(','),
+            backgroundSize: imgs.map(() => '12.5% auto').join(','), backgroundRepeat: 'no-repeat',
+            backgroundPosition: imgs.map((_, i) => `${(i / 7) * 100}% ${30 - drift * (i % 2 ? 1 : -1) * 0.3}%`).join(','),
+            WebkitTextStroke: '3px rgba(59,224,106,0.9)'}}>2022</div>
+        </Media>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 790, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.subAt} text="I started documenting my journey" size={58} /></div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 880, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={insta} text="on Instagram" size={46} color={G1} /></div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'stories') {
+    const labels = ['Day 1', 'Day 30', 'Day 100', 'Day 365', 'Day 1000'];
+    const at = (i: number) => e.subAt + i * 0.45;
+    const cur = labels.filter((_, i) => t >= at(i)).length - 1;
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 90, display: 'flex', justifyContent: 'center'}}><YearHead t={t} e={e} size={190} /></div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 560, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 50}}>
+          {labels.map((l, i) => {
+            const q = pop(t, at(i), 0.35), big = i === cur;
+            const d = big ? 250 : 190;
+            return (
+              <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, opacity: Math.min(1, q * 2), scale: `${Math.max(0.01, q)}`}}>
+                <div style={{width: d, height: d, borderRadius: 999, padding: 7, background: i <= cur ? `conic-gradient(from 200deg, ${G1}, #B8FFCB, ${G2}, ${G1})` : 'rgba(255,255,255,0.2)', boxShadow: big ? `0 0 50px rgba(59,224,106,0.45)` : 'none'}}>
+                  <div style={{borderRadius: 999, overflow: 'hidden', border: '6px solid #030806'}}><Pic img={JPICS[i * 2]} w={d - 26} h={d - 26} r={999} /></div>
+                </div>
+                <span style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 36, color: big ? G1 : W}}>{l}</span>
+              </div>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'tunnel') {
+    // photos stream out of depth towards the viewer, around the year
+    const N = 14;
+    return (
+      <AbsoluteFill style={{perspective: 900, perspectiveOrigin: '50% 45%'}}>
+        {Array.from({length: N}).map((_, i) => {
+          const ang = (i / N) * Math.PI * 2 + i * 0.4;
+          const z = ((t - e.a) * 520 + i * 260) % (N * 260) - (N * 260 - 500);
+          const op = clamp01((z + N * 260 - 500) / 600) * clamp01((560 - z) / 300) * tween(t, e.a, 0.4);
+          return (
+            <div key={i} style={{position: 'absolute', left: 960 - 130 + Math.cos(ang) * 620, top: 470 - 170 + Math.sin(ang) * 380, transform: `translateZ(${z}px)`, opacity: op}}>
+              <Pic img={JPICS[i % JPICS.length]} w={260} h={340} r={18} />
+            </div>
+          );
+        })}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 40, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><YearHead t={t} e={e} size={250} /></div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'timeline') {
+    const years = ['2022', '2023', '2024', '2025', 'Today'];
+    const gx = 420, x0 = 260;
+    const pan = -Math.max(0, (t - e.subAt) * 300);
+    const ya = (i: number) => e.subAt - 0.3 + i * 0.6;
+    const lineW = tween(t, e.bigAt, (ya(4) - e.bigAt) + 0.4, (x: number) => x) * gx * 4;
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.subAt} text="I started documenting my journey" size={52} /></div>
+        <div style={{position: 'absolute', left: x0 + Math.max(pan, -600), top: 600}}>
+          <div style={{position: 'absolute', left: 0, top: -3, width: lineW, height: 6, borderRadius: 3, background: G1, boxShadow: `0 0 18px ${G1}`}} />
+          {years.map((y, i) => {
+            const q = pop(t, i === 0 ? e.bigAt : ya(i), 0.35);
+            const up = i % 2 === 0;
+            return (
+              <div key={i} style={{position: 'absolute', left: i * gx, top: 0}}>
+                <div style={{position: 'absolute', left: -16, top: -16, width: 32, height: 32, borderRadius: 99, background: q > 0 ? G1 : 'rgba(255,255,255,0.2)', boxShadow: q > 0 ? `0 0 24px ${G1}` : 'none', scale: `${Math.max(0.3, q)}`}} />
+                <div style={{position: 'absolute', left: -150, top: up ? 50 : -150, width: 300, textAlign: 'center', opacity: Math.min(1, q * 2)}}>
+                  <span style={{fontFamily: MONT, fontWeight: 900, fontSize: i === 0 ? 120 : 64, letterSpacing: -2, ...(i === 0 ? GREEN_TEXT : {color: W})}}>{y}</span>
+                </div>
+                <div style={{position: 'absolute', left: -110, top: up ? -400 : 60, scale: `${Math.max(0.01, q)}`, opacity: Math.min(1, q * 2)}}>
+                  <Pic img={JPICS[i * 3 + 1]} w={220} h={300} r={16} style={{border: '5px solid #fff'}} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'film') {
+    // camera-roll strips running past, with a recording UI
+    const strip = (x: number, dir: number, off: number) => (
+      <div style={{position: 'absolute', left: x, top: 0, width: 300, height: 1080, overflow: 'hidden', background: '#0b0f0c', borderLeft: '2px solid rgba(255,255,255,0.08)', borderRight: '2px solid rgba(255,255,255,0.08)'}}>
+        <div style={{position: 'absolute', left: 0, top: (((t - e.a) * 160 * dir + off) % 1600) - 1600, display: 'flex', flexDirection: 'column', gap: 24, padding: '0 24px'}}>
+          {[...JPICS, ...JPICS].slice(off / 100, off / 100 + 12).map((img, i) => <Pic key={i} img={img} w={252} h={330} r={10} />)}
+        </div>
+      </div>
+    );
+    const rec = Math.floor((t - e.a) * 2) % 2 === 0;
+    const s = Math.max(0, t - e.a);
+    return (
+      <AbsoluteFill>
+        {strip(90, 1, 0)}
+        {strip(1530, -1, 600)}
+        <div style={{position: 'absolute', left: 470, right: 470, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><YearHead t={t} e={e} size={230} /></div>
+        <div style={{position: 'absolute', left: 470, top: 60, display: 'flex', alignItems: 'center', gap: 14}}>
+          <div style={{width: 22, height: 22, borderRadius: 99, background: '#FF3B30', opacity: rec ? 1 : 0.25}} />
+          <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 30, color: W, letterSpacing: 2}}>REC  00:{String(Math.floor(s)).padStart(2, '0')}:{String(Math.floor((s % 1) * 30)).padStart(2, '0')}</span>
+        </div>
+        {[[470, 40], [1450 - 40, 40], [470, 1000], [1450 - 40, 1000]].map(([x, y], i) => (
+          <div key={i} style={{position: 'absolute', left: x, top: y, width: 40, height: 40, borderColor: 'rgba(255,255,255,0.6)', borderStyle: 'solid', borderWidth: `${i < 2 ? 4 : 0}px ${i % 2 ? 4 : 0}px ${i >= 2 ? 4 : 0}px ${i % 2 ? 0 : 4}px`}} />
+        ))}
+      </AbsoluteFill>
+    );
+  }
+  // polaroids: straight prints dropping into a row, each with a handwritten date
+  const notes = ['Jan 2022', 'Day 30', 'Day 100', 'Day 365'];
+  const at = (i: number) => e.subAt - 0.1 + i * 0.5;
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center'}}><YearHead t={t} e={e} size={170} /></div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 500, display: 'flex', justifyContent: 'center', gap: 44}}>
+        {notes.map((n, i) => {
+          const q = tween(t, at(i), 0.45, EASE_OUT);
+          return (
+            <Media key={i} style={{background: '#FAFAF7', padding: '16px 16px 0', borderRadius: 6, boxShadow: '0 40px 60px -30px rgba(0,0,0,0.9)', opacity: Math.min(1, q * 2), translate: `0 ${(1 - q) * -260}px`, scale: `${lerp(q, 1.25, 1)}`}}>
+              <Img src={staticFile(`landing/img/${JPICS[i * 4 + 2]}.jpg`)} style={{width: 280, height: 300, objectFit: 'cover', objectPosition: '50% 35%', display: 'block'}} />
+              <div style={{height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HAND, fontWeight: 700, fontSize: 46, color: '#1a1a1a'}}>{n}</div>
+            </Media>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const CERT_NAME: Record<string, string> = {cert1: 'Diploma in Fitness', cert3: 'ISSA Personal Coach', cert5: 'INFS Clinical Nutrition', cert2: 'Advanced Fitness', cert4: 'Nutrition'};
+const CertImg: React.FC<{img: string; w: number; r?: number; style?: React.CSSProperties}> = ({img, w, r = 10, style}) => (
+  <Media style={{width: w, height: w * 0.705, borderRadius: r, overflow: 'hidden', background: W, boxShadow: '0 30px 60px -26px rgba(0,0,0,0.85)', flex: 'none', ...style}}>
+    <Img src={staticFile(`landing/img/${img}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
+  </Media>
+);
+const CertsX: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const it = e.items as {at: number; img: string}[];
+  const n = it.length;
+  const cur = Math.max(0, it.filter((x) => t >= x.at - 0.05).length - 1);
+  const fc = (() => { // fractional current index, eased between items
+    let f = 0;
+    for (let i = 1; i < n; i++) f += tween(t, it[i].at - 0.15, 0.5, EASE_IN_OUT);
+    return f;
+  })();
+  const title = <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center'}}><SmallText t={t} at={e.a + 0.05} text={e.title} size={48} color="rgba(255,255,255,0.75)" /></div>;
+  const count = (top: number) => (
+    <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 14}}>
+      <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 64, ...GREEN_TEXT}}>{cur + 1}</span>
+      <span style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 34, color: 'rgba(255,255,255,0.55)'}}>of {n}</span>
+    </div>
+  );
+  if (mode === 'carousel' || mode === 'coverflow') {
+    const flow = mode === 'coverflow';
+    return (
+      <AbsoluteFill>
+        {title}
+        <div style={{position: 'absolute', left: 0, right: 0, top: flow ? 200 : 180, height: 640, perspective: 1600, perspectiveOrigin: '50% 40%'}}>
+          {it.map((c, i) => {
+            const d = i - fc, q = pop(t, Math.min(c.at, e.a + 0.15 + i * 0.08), 0.4);
+            const st: React.CSSProperties = flow
+              ? {transform: `translateX(${d === 0 ? 0 : Math.sign(d) * (300 + Math.min(Math.abs(d), 3) * 170 - 170)}px) translateZ(${-Math.min(Math.abs(d), 1) * 260}px) rotateY(${-Math.max(-1, Math.min(1, d)) * 55}deg)`, zIndex: 10 - Math.round(Math.abs(d) * 2)}
+              : {transform: `rotateY(${-d * 72}deg) translateZ(620px)`, zIndex: 10 - Math.round(Math.abs(d) * 2), filter: `brightness(${1 - Math.min(Math.abs(d), 2) * 0.3})`};
+            return (
+              <div key={i} style={{position: 'absolute', left: 960 - 340, top: 40, transformStyle: 'preserve-3d', opacity: Math.min(1, q * 2) * (flow ? 1 : clamp01(1.6 - Math.abs(d) * 0.5)), ...st}}>
+                <CertImg img={c.img} w={680} />
+                {flow ? <div style={{marginTop: 8, transform: 'scaleY(-1)', opacity: 0.18, maskImage: 'linear-gradient(0deg, #000, transparent 45%)'}}><CertImg img={c.img} w={680} style={{boxShadow: 'none'}} /></div> : null}
+              </div>
+            );
+          })}
+        </div>
+        {!flow ? <div style={{position: 'absolute', left: 0, right: 0, top: 830, display: 'flex', justifyContent: 'center'}}><span key={cur} style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 48, color: W, opacity: tween(t, it[cur].at, 0.3)}}>{CERT_NAME[it[cur].img]}</span></div> : null}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'spotlight') {
+    const w = 330, g = 24, x0 = (1920 - (n * w + (n - 1) * g)) / 2;
+    return (
+      <AbsoluteFill>
+        {title}
+        {it.map((c, i) => {
+          const on = i === cur, seen = t >= c.at - 0.05;
+          const q = tween(t, c.at - 0.05, 0.35, EASE_OUT);
+          return (
+            <div key={i} style={{position: 'absolute', left: x0 + i * (w + g), top: 0}}>
+              <div style={{position: 'absolute', left: -60, top: 0, width: w + 120, height: 900, opacity: on ? q * 0.9 : 0,
+                background: 'linear-gradient(180deg, rgba(220,255,230,0.0) 0%, rgba(160,255,190,0.16) 45%, rgba(59,224,106,0.10) 100%)', clipPath: `polygon(${(w + 120) / 2 - 30}px 0, ${(w + 120) / 2 + 30}px 0, 100% 100%, 0 100%)`}} />
+              <div style={{position: 'absolute', left: 0, top: 420, filter: `brightness(${on ? 1 : seen ? 0.55 : 0.18}) saturate(${on ? 1 : 0.6})`, scale: `${on ? lerp(q, 1, 1.1) : 1}`, transformOrigin: '50% 100%'}}>
+                <div style={{padding: 10, background: '#141414', borderRadius: 6, boxShadow: on ? '0 0 60px rgba(59,224,106,0.35)' : 'none'}}><CertImg img={c.img} w={w - 20} r={2} /></div>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 780, display: 'flex', justifyContent: 'center'}}><span key={cur} style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 50, color: W, opacity: tween(t, it[cur].at, 0.3)}}>{CERT_NAME[it[cur].img]}</span></div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'stamp') {
+    // each certificate lands centre stage and gets a "Verified" seal, then joins the pile on the left
+    return (
+      <AbsoluteFill>
+        {title}
+        {it.map((c, i) => {
+          if (t < c.at - 0.05) return null;
+          const q = tween(t, c.at - 0.05, 0.4, EASE_OUT);
+          const gone = i < cur ? tween(t, it[i + 1].at - 0.1, 0.45, EASE_IN_OUT) : 0;
+          const x = lerp(gone, 960 - 400, 150 + i * 26), y = lerp(gone, 200, 300 + i * 26), w = lerp(gone, 800, 300);
+          const s = tween(t, c.at + 0.25, 0.22, EASE_OUT);
+          return (
+            <div key={i} style={{position: 'absolute', left: x, top: y, opacity: Math.min(1, q * 2), scale: `${lerp(q, 1.25, 1)}`, zIndex: i}}>
+              <CertImg img={c.img} w={w} />
+              {gone < 0.5 ? (
+                <div style={{position: 'absolute', right: -40, bottom: -40, width: 190, height: 190, borderRadius: 999, border: `8px solid ${G1}`, background: 'rgba(3,8,6,0.85)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                  opacity: s, scale: `${lerp(s, 1.8, 1)}`, boxShadow: `0 0 40px rgba(59,224,106,0.5)`}}>
+                  <Check t={t} at={c.at + 0.3} size={70} />
+                  <span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 28, color: G1, letterSpacing: 2, marginTop: 6}}>VERIFIED</span>
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+        {count(870)}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'orbit') {
+    return (
+      <AbsoluteFill>
+        {title}
+        <div style={{position: 'absolute', left: 960 - 150, top: 390 - 150, zIndex: 5}}>
+          <div style={{width: 300, height: 300, borderRadius: 999, padding: 8, background: `conic-gradient(${G1}, #B8FFCB, ${G2}, ${G1})`, boxShadow: '0 0 70px rgba(59,224,106,0.4)'}}>
+            <div style={{borderRadius: 999, overflow: 'hidden', border: '6px solid #030806'}}><Pic img="selfie" w={272} h={272} r={999} pos="50% 30%" /></div>
+          </div>
+        </div>
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}><ellipse cx={960} cy={420} rx={700} ry={250} fill="none" stroke="rgba(59,224,106,0.3)" strokeWidth={3} strokeDasharray="10 14" /></svg>
+        {it.map((c, i) => {
+          const q = pop(t, c.at, 0.4);
+          const ang = (i / n) * Math.PI * 2 + (t - e.a) * 0.5 + Math.PI / 2;
+          const depth = (Math.sin(ang) + 1) / 2; // 1 = front
+          const w = lerp(depth, 260, 420);
+          return (
+            <div key={i} style={{position: 'absolute', left: 960 + Math.cos(ang) * 700 - w / 2, top: 420 + Math.sin(ang) * 250 - w * 0.35, zIndex: depth > 0.5 ? 10 : 1, opacity: Math.min(1, q * 2) * lerp(depth, 0.55, 1), scale: `${Math.max(0.01, q)}`, filter: `brightness(${lerp(depth, 0.6, 1)})`}}>
+              <CertImg img={c.img} w={w} />
+            </div>
+          );
+        })}
+        {count(880)}
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'flip') {
+    const w = 330, g = 26, x0 = (1920 - (n * w + (n - 1) * g)) / 2;
+    return (
+      <AbsoluteFill>
+        {title}
+        {it.map((c, i) => {
+          const f = tween(t, c.at - 0.1, 0.55, EASE_IN_OUT);
+          const ang = f * 180;
+          const on = i === cur;
+          return (
+            <div key={i} style={{position: 'absolute', left: x0 + i * (w + g), top: 360, width: w, height: w * 0.705 + 0, perspective: 1200}}>
+              <div style={{position: 'relative', width: '100%', height: '100%', transformStyle: 'preserve-3d', transform: `rotateY(${ang}deg) scale(${on ? 1.12 : 1})`}}>
+                <div style={{position: 'absolute', inset: 0, backfaceVisibility: 'hidden', borderRadius: 14, background: 'linear-gradient(160deg, #0f2a19, #06120a)', border: '2px solid rgba(59,224,106,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 64, ...GREEN_TEXT}}>{`0${i + 1}`}</span>
+                </div>
+                <div style={{position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateY(180deg)'}}><CertImg img={c.img} w={w} r={14} style={{boxShadow: on ? '0 0 50px rgba(59,224,106,0.45)' : undefined}} /></div>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 680, display: 'flex', justifyContent: 'center'}}><span key={cur} style={{fontFamily: TIGHT, fontWeight: 750, fontSize: 48, color: W, opacity: tween(t, it[cur].at + 0.2, 0.3)}}>{CERT_NAME[it[cur].img]}</span></div>
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'zoom') {
+    // fly through the certificates: each rushes past and the next is revealed behind it
+    return (
+      <AbsoluteFill style={{perspective: 1000}}>
+        {title}
+        {it.map((c, i) => {
+          const z = lerp(tween(t, c.at - 0.6, 0.6, EASE_OUT), -1400, 0) + (i < n - 1 ? tween(t, it[i + 1].at - 0.15, 0.45, EASE_IN) * 1100 : 0);
+          const op = clamp01((z + 1500) / 800) * clamp01((900 - z) / 300);
+          return (
+            <div key={i} style={{position: 'absolute', left: 960 - 420, top: 170, transform: `translateZ(${z}px)`, opacity: op, zIndex: 20 - i, filter: z > 300 ? `blur(${(z - 300) / 40}px)` : undefined}}>
+              <CertImg img={c.img} w={840} />
+            </div>
+          );
+        })}
+        {count(850)}
+      </AbsoluteFill>
+    );
+  }
+  // type: the names she says go huge, with the certificate rising behind the letters
+  const named = [{w: 'NASM', at: wordAt(e, 'NASM', it[1].at), img: 'cert1'}, {w: 'ISSA', at: wordAt(e, 'ISSA', it[2].at), img: 'cert3'}, {w: 'INFS', at: wordAt(e, 'INFS', it[3].at), img: 'cert5'}];
+  const ni = Math.max(-1, named.filter((x) => t >= x.at - 0.05).length - 1);
+  const more = wordAt(e, 'and', e.b - 0.6);
+  return (
+    <AbsoluteFill>
+      {title}
+      {ni >= 0 ? (() => {
+        const x = named[ni];
+        const q = tween(t, x.at - 0.05, 0.45, EASE_OUT);
+        return (
+          <React.Fragment key={ni}>
+            <div style={{position: 'absolute', left: 960 - 360, top: 280, opacity: q, translate: `0 ${(1 - q) * 120}px`, scale: `${lerp(q, 0.9, 1)}`}}><CertImg img={x.img} w={720} /></div>
+            <div style={{position: 'absolute', left: 0, right: 0, top: 120, display: 'flex', justifyContent: 'center', opacity: q}}>
+              <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 330, letterSpacing: -12, lineHeight: 1, ...GREEN_TEXT, filter: `${GLOW}${q < 1 ? ` blur(${(1 - q) * 14}px)` : ''}`, scale: `${lerp(q, 1.2, 1)}`}}>{x.w}</span>
+            </div>
+          </React.Fragment>
+        );
+      })() : null}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 860, display: 'flex', justifyContent: 'center'}}><Pill t={t} at={more} text="+ 2 more certifications" size={40} /></div>
+    </AbsoluteFill>
+  );
+};
+
 const COMPONENTS: Record<string, React.FC<{t: number; e: Ev}>> = {
   nametag: NameTag, chips: Chips, stats: Stats, bullets: Bullets, photo: PhotoSide, ba: BA, client2: Client2,
   testimonial: TestimonialCut, price: Price, hero: Hero, steps: Steps, certs: Certs, feature: Feature, foods: Foods,
@@ -1873,7 +2354,7 @@ const Footage: React.FC<{t: number}> = ({t}) => (
 export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Record<string, string>}> = ({layer = 'all', cap = 'tier', bg = 'grid', o = {}}) => {
   const t = useCurrentFrame() / FPS;
   o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'glow', pr: 'center', ...o};
-  const FULL = o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN;
+  const FULL = (o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN).filter((k) => !(k === 'clip' && o.bd === 'pip'));
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULL.includes(e.kind) && t >= e.a && t < e.b);
   const hide = active.some((e) => e.hide && t >= e.a && t < e.b);

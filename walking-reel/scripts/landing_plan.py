@@ -162,9 +162,6 @@ ev('bullets', B(262), B(292), hide=True, title='The call is a chance to', items=
 ev('clip', B(300), B(312), src='badminton.mp4', credit='Footage: Badminton klub Ljubljana, CC BY 3.0')
 ev('hero', B(347), B(360), hide=True, icon='mobile', small='In', big='2022', sub='I started documenting my journey', photo='gym',
    smallAt=W(347), bigAt=W(348), subAt=W(351))
-ev('steps', W(363), B(387), side='right', items=[
-    {'at': W(363), 'icon': 'speech', 'text': 'Women reached out'}, {'at': W(378), 'icon': 'books', 'text': 'Studied'},
-    {'at': W(381), 'icon': 'gradcap', 'text': 'Got certified'}, {'at': W(384), 'icon': 'lifting', 'text': 'Started coaching'}])
 ev('certs', B(387), B(396), hide=True, title='My certifications', items=[
     {'at': W(388) + 0.1, 'img': 'cert1'}, {'at': W(390), 'img': 'cert3'}, {'at': W(391), 'img': 'cert5'},
     {'at': W(392), 'img': 'cert2'}, {'at': W(393), 'img': 'cert4'}])
@@ -173,19 +170,9 @@ ev('bullets', B(421), B(444), hide=True, title='We first understand you', items=
     {'at': W(426), 'icon': 'target', 'text': 'Your goals'}, {'at': W(428), 'icon': 'plate', 'text': 'Your eating patterns'},
     {'at': W(431), 'icon': 'running', 'text': 'Your movement patterns'}, {'at': W(434), 'icon': 'anxious', 'text': 'Your challenges'},
     {'at': W(437), 'icon': 'hourglass', 'text': 'What made consistency hard'}])
-ev('chips', W(452), B(480), side='right', grid=True, title='Your personalised programme', items=[
-    {'at': W(459), 'icon': 'house', 'text': 'Home workout'}, {'at': W(463), 'icon': 'lifting', 'text': 'Gym workout'},
-    {'at': W(469), 'icon': 'running', 'text': 'Cardio guidance'}, {'at': W(471), 'icon': 'plate', 'text': 'Meal plan'},
-    {'at': W(473), 'icon': 'swap', 'text': 'Food alternatives'}])
-ev('foods', B(480), B(500), hide=True, title='Still on the menu', items=[
+ev('bullets', B(480), B(500), hide=True, title='Still on the menu', items=[
     {'at': W(490), 'icon': 'rice', 'text': 'Rice'}, {'at': W(491), 'icon': 'flatbread', 'text': 'Roti'},
     {'at': W(493), 'icon': 'pizza', 'text': 'Meals out with friends and family'}])
-ev('chips', W(529), B(557), side='right', stack=True, items=[
-    {'at': W(529), 'icon': 'calendar', 'text': 'Weekly progress check-ins'}, {'at': W(545), 'icon': 'clipboard', 'text': 'Action plan for the coming weeks'}])
-ev('chats', W(557), B(582), side='left', pill={'icon': 'speech', 'text': '24/7 WhatsApp support'}, items=[
-    {'at': W(564), 'img': 'chat1'}, {'at': W(571), 'img': 'chat3'}, {'at': W(578), 'img': 'chat2'}])
-ev('photo', W(584), B(606), side='right', img='gym', tag='Form check', role='on your workout videos', pills=[
-    {'at': W(587), 'icon': 'videocam', 'text': 'Send your workout videos'}, {'at': W(592), 'icon': 'check', 'text': 'Reviewed for correct form'}])
 ev('hero', B(606), B(624), hide=True, icon='pill', cross=True, small='No unnecessary or', big='fancy supplements', sub='just to look complicated',
    smallAt=W(611), bigAt=W(615), subAt=W(617))
 ev('chips', W(631), B(646), side='left', stack=True, items=[
