@@ -819,8 +819,12 @@ const FoodNew: React.FC<{t: number; o: FoodPick}> = ({t, o}) => {
           <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
         <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(0,0,0,${0.55 * k}) 0%, rgba(0,0,0,${0.25 * k}) 45%, rgba(0,0,0,0.8) 82%)`}} />
-        {at(540, 560, <Big t={t} at={w.a + 0.1} text="HOME" size={300} />)}
-        {at(540, 830, <Big t={t} at={w.a + 0.35} text="COOKED" size={215} />)}
+        {/* one block, both words the same size, centred on the screen */}
+        {at(540, 960, <div style={{width: 1200, height: 900, borderRadius: 999, background: 'radial-gradient(closest-side, rgba(0,0,0,0.5), rgba(0,0,0,0))', opacity: k}} />)}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 960 - 205, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+          <Big t={t} at={w.a + 0.1} text="HOME" size={205} />
+          <Big t={t} at={w.a + 0.35} text="COOKED" size={205} />
+        </div>
       </Scene>
     );
   }
@@ -1027,7 +1031,7 @@ const BARoll: React.FC<{t: number}> = ({t}) => {
 };
 
 export type VarunaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; opt?: Opt; food?: FoodPick};
-export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', food = 0}) => {
+export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', food = 2}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
