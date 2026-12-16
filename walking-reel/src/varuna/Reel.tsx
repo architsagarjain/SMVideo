@@ -91,7 +91,8 @@ const chunkAt = (t: number) => {
   }
   return -1;
 };
-const OVERLAY = [GYM, BA];
+// "2.5 kilos" is already on screen as the green -2.5 kg pill
+const HIDE = [20];
 const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   if (t >= COACH.at - 0.1 || inWin(t, TEST, 0.0)) return null;
   const n = chunkAt(t);
@@ -101,7 +102,10 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   const out = 1 - tween(t, next - 0.13, 0.1, EASE_IN);
   // a line said just before the testimonial is gone by the time the call fills the screen
   const outT = c.e <= TEST.a + 0.01 ? 1 - tween(t, TEST.a - 0.14, 0.1, EASE_IN) : 1;
-  if (out * outT <= 0) return null;
+  // a line keeps the look of the screen it started on, and leaves together with that screen
+  const home = [...SCENES, GYM, BA].find((w) => c.times[0] >= w.a - 0.15 && c.times[0] < w.b);
+  const outS = home ? 1 - tween(t, home.b, 0.22, EASE_IN) : 1;
+  if (out * outT * outS <= 0 || HIDE.includes(n)) return null;
   const r = keyRun(c);
   const depth = c.depth && !!r;
   if (!depth && where === 'behind') return null;
@@ -133,20 +137,20 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
       </div>
     );
   }
-  if (SCENES.some((w) => inWin(t, w, 0.05))) {
-    // over a full-screen scene: one plain white line at the bottom, the scene carries the big type
+  if (home && home !== BA) {
+    // over a full-screen screen or the gym B-roll: one plain white line, the screen carries the big type
     if (where !== 'top') return null;
     return (
-      <div style={{position: 'absolute', left: 70, right: 70, top: 1530, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, opacity: out * outT}}>
+      <div style={{position: 'absolute', left: 70, right: 70, top: home === GYM ? 1600 : 1530, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, opacity: out * outT * outS}}>
         {c.toks.map((w, i) => <LpSmall key={i} t={t} at={at(i)} text={w} size={48} />)}
       </div>
     );
   }
-  const overlay = OVERLAY.some((w) => inWin(t, w, 0.1));
+  const overlay = home === BA;
   const size = Math.min(overlay ? 96 : 112, 900 / Math.max(4, keyText.length * 0.72));
   const small = key.length ? 44 : 50;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: inWin(t, GYM, 0.1) ? 1545 : inWin(t, BA, 0.1) ? 1620 : overlay ? 1430 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: overlay ? 1620 : 1290, display: 'flex', justifyContent: 'center', opacity: out * outT * outS}}>
       <div style={{display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', maxWidth: 960}}>
         {pre.length ? (
           <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length && pre.length > 1 ? 'space-between' : key.length ? 'flex-start' : 'center', columnGap: 16, paddingLeft: key.length ? size * 0.05 : 0, paddingRight: key.length ? size * 0.05 : 0}}>
@@ -159,7 +163,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
           </div>
         ) : null}
         {post.length ? (
-          <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length ? 'flex-end' : 'center', columnGap: 14, paddingRight: size * 0.05}}>
+          <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: key.length && post.length > 1 ? 'flex-end' : 'center', columnGap: 14, paddingRight: key.length && post.length > 1 ? size * 0.05 : 0}}>
             {post.map((w, i) => <LpSmall key={i} t={t} at={at((r ? r[1] : 0) + i)} text={w} size={key.length ? 40 : small} />)}
           </div>
         ) : null}
@@ -390,18 +394,16 @@ const Day15Card: React.FC<{t: number}> = ({t}) => (
 // ------------------------------------------------------------------------------------------------
 const GymClip: React.FC<{t: number}> = ({t}) => {
   if (t < GYM.a - 0.02 || t > GYM.b + 0.3) return null;
-  const o = fadeWin(t, GYM, 0.22, 0.28);
-  const k = tween(t, GYM.a, 0.45, EASE_OUT);
+  const o = fadeWin(t, GYM, 0.18, 0.25);
+  const k = tween(t, GYM.a, 0.5, EASE_OUT);
   return (
-    <AbsoluteFill style={{opacity: o, background: '#0B0B0D'}}>
+    <AbsoluteFill style={{opacity: o, background: '#000'}}>
       <Sequence from={Math.round(GYM.a * FPS)} layout="none">
-        <AbsoluteFill style={{filter: 'blur(40px) brightness(0.5)', scale: '1.3'}}>
+        <AbsoluteFill style={{scale: `${lerp(k, 1.06, 1)}`}}>
           <OffthreadVideo src={staticFile('varuna/gym.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
-        <div style={{position: 'absolute', left: 230, top: 960 - 548, width: 620, height: 1096, borderRadius: 30, overflow: 'hidden', boxShadow: '0 30px 70px -20px rgba(0,0,0,0.8)', scale: `${lerp(k, 0.92, 1)}`}}>
-          <OffthreadVideo src={staticFile('varuna/gym.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-        </div>
       </Sequence>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(0,0,0,0.6) 100%)'}} />
     </AbsoluteFill>
   );
 };
@@ -785,6 +787,101 @@ const FoodOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
   );
 };
 
+// ---------- 7. Home-cooked: five more designs (foodOpt 1-5) ----------
+export type FoodPick = 0 | 1 | 2 | 3 | 4 | 5;
+const plateIn = (t: number, at0: number) => (t < at0 ? 0 : Math.min(1.05, popAt(t, at0)));
+const FoodNew: React.FC<{t: number; o: FoodPick}> = ({t, o}) => {
+  const w = FOOD;
+  if (o === 1) {
+    // a family table seen from above: the same plate lands at every seat, hers glows
+    const cx = 540, cy = 930, R = 300;
+    const seats = [0, 1, 2, 3, 4].map((i) => {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      return [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
+    });
+    return (
+      <Scene t={t} w={w}>
+        {at(540, 330, <Big t={t} at={w.a + 0.05} text="Home-cooked" size={140} />)}
+        {at(cx, cy, <div style={{width: 820, height: 820, borderRadius: 999, background: 'radial-gradient(circle at 50% 40%, #3A2A1E, #1C130D 70%)', border: '6px solid rgba(255,255,255,0.12)', boxShadow: '0 0 80px rgba(59,224,106,0.18), inset 0 0 60px rgba(0,0,0,0.6)', scale: `${lerp(ease(t, w.a, 0.5), 0.85, 1)}`, opacity: ease(t, w.a, 0.4)}} />)}
+        {seats.map(([x, y], i) => {
+          const at0 = i === 0 ? w.a + 0.25 : w.same + (i - 1) * 0.22;
+          return at(x, y, <div style={{scale: `${plateIn(t, at0)}`, filter: i === 0 ? 'drop-shadow(0 0 30px rgba(59,224,106,0.7))' : 'drop-shadow(0 10px 20px rgba(0,0,0,0.6))'}}><RoundPic src={PLATE} size={i === 0 ? 250 : 210} ring={i === 0 ? 9 : 4} /></div>, i);
+        })}
+      </Scene>
+    );
+  }
+  if (o === 2) {
+    // her plate fills the screen, giant HOME / COOKED slam in over it
+    const k = ease(t, w.a, 0.5);
+    return (
+      <Scene t={t} w={w} sky="#000">
+        <AbsoluteFill style={{scale: `${lerp(clamp((t - w.a) / 3), 1.12, 1.0)}`}}>
+          <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </AbsoluteFill>
+        <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(0,0,0,${0.55 * k}) 0%, rgba(0,0,0,${0.25 * k}) 45%, rgba(0,0,0,0.8) 82%)`}} />
+        {at(540, 560, <Big t={t} at={w.a + 0.1} text="HOME" size={300} />)}
+        {at(540, 830, <Big t={t} at={w.a + 0.35} text="COOKED" size={215} />)}
+      </Scene>
+    );
+  }
+  if (o === 3) {
+    // the usual diet plan gets struck off, her real plate lands
+    const items = ['Boiled chicken', 'Plain salads', 'Protein shakes', 'Diet food'];
+    const strike = (i: number) => ease(t, w.a + 0.35 + i * 0.18, 0.25);
+    const off = ease(t, w.same - 0.2, 0.4);
+    const land = ease(t, w.same, 0.5);
+    return (
+      <Scene t={t} w={w}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26, opacity: 1 - off * 0.85, scale: `${lerp(off, 1, 0.8)}`, translate: `0 ${-off * 120}px`}}>
+          <Small t={t} at={w.a} text="No diet plan" size={46} color="rgba(255,255,255,0.7)" />
+          {items.map((txt, i) => (
+            <div key={i} style={{position: 'relative', fontFamily: MONT, fontWeight: 900, fontSize: 84, color: 'rgba(255,255,255,0.88)', letterSpacing: -2, opacity: ease(t, w.a + 0.1 + i * 0.12, 0.3)}}>
+              {txt}
+              <div style={{position: 'absolute', left: -10, right: -10, top: '52%', height: 10, borderRadius: 9, background: '#FF4B4B', transformOrigin: 'left', scale: `${strike(i)} 1`, boxShadow: '0 0 14px rgba(255,75,75,0.7)'}} />
+            </div>
+          ))}
+        </div>
+        {land > 0 ? (
+          <>
+            {at(540, 940, <div style={{scale: `${lerp(land, 1.4, 1)}`, opacity: land, filter: 'drop-shadow(0 0 40px rgba(59,224,106,0.6))'}}><RoundPic src={PLATE} size={600} ring={12} /></div>)}
+            {at(540, 1340, <Big t={t} at={w.same + 0.15} text="Home-cooked" size={120} />)}
+          </>
+        ) : null}
+      </Scene>
+    );
+  }
+  if (o === 4) {
+    // one plate deals out into five, like cards, one for each of the family
+    const fan = ease(t, w.same, 0.7);
+    return (
+      <Scene t={t} w={w}>
+        {at(540, 330, <Big t={t} at={w.a + 0.05} text="Home-cooked" size={140} />)}
+        {[-2, -1, 1, 2, 0].map((d, i) => (
+          <div key={i} style={{position: 'absolute', left: 540 - 190, top: 620, width: 380, height: 520, borderRadius: 28, overflow: 'hidden', border: `5px solid ${W}`,
+            boxShadow: d === 0 ? '0 0 60px rgba(59,224,106,0.6), 0 30px 60px -20px rgba(0,0,0,0.8)' : '0 30px 60px -20px rgba(0,0,0,0.8)',
+            transformOrigin: '50% 160%', rotate: `${d * 13 * fan}deg`, opacity: d === 0 ? ease(t, w.a + 0.2, 0.4) : fan, scale: `${d === 0 ? lerp(ease(t, w.a + 0.2, 0.5), 1.2, 1) : 0.92}`}}>
+            <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: d === 0 ? undefined : 'brightness(0.75)'}} />
+          </div>
+        ))}
+        {at(540, 1330, <Small t={t} at={w.same + 0.6} text="One meal. Five plates." size={52} />)}
+      </Scene>
+    );
+  }
+  // 5: a plain full-screen B-roll of her plate with a small tag, like the before / after
+  const tp = ease(t, w.a + 0.15, 0.4);
+  return (
+    <Scene t={t} w={w} sky="#000">
+      <AbsoluteFill style={{scale: `${lerp(clamp((t - w.a) / 3.2), 1.0, 1.08)}`}}>
+        <Img src={staticFile(PLATE)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.8) 84%)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 130, display: 'flex', justifyContent: 'center', opacity: tp, translate: `0 ${(1 - tp) * -20}px`}}>
+        <div style={{padding: '16px 34px 18px', borderRadius: 999, background: 'rgba(8,12,10,0.62)', border: '2px solid rgba(255,255,255,0.35)', fontFamily: MONT, fontWeight: 900, fontSize: 50, color: G1}}>Home-cooked</div>
+      </div>
+    </Scene>
+  );
+};
+
 // ---------- 9. Day 1 -> Day 15 ----------
 const D15Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
   const photo = (src: string, w: number, h: number, label?: string) => (
@@ -929,8 +1026,8 @@ const BARoll: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-export type VarunaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; opt?: Opt};
-export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', opt = 'A'}) => {
+export type VarunaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; opt?: Opt; food?: FoodPick};
+export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', food = 0}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
@@ -947,7 +1044,7 @@ export const VarunaReel: React.FC<VarunaOpts> = ({layer = 'all', opt = 'A'}) => 
       <DayOpt t={t} o="A" />
       <TodoOpt t={t} o="B" />
       <BhavikaTag t={t} />
-      <FoodOpt t={t} o="A" />
+      {food ? <FoodNew t={t} o={food} /> : <FoodOpt t={t} o="A" />}
       <GymClip t={t} />
       <D15Opt t={t} o="A" />
       <BARoll t={t} />
