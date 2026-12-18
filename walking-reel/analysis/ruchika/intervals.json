@@ -1,0 +1,71 @@
+{
+ "pieces": [
+  {
+   "clip": "footage/cs3/raw/IMG_4091.MOV",
+   "f0": 0,
+   "n": 115,
+   "o": 0
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4091.MOV",
+   "f0": 123,
+   "n": 197,
+   "o": 115
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4091.MOV",
+   "f0": 329,
+   "n": 143,
+   "o": 312
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4092.MOV",
+   "f0": 0,
+   "n": 93,
+   "o": 455
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4092.MOV",
+   "f0": 99,
+   "n": 146,
+   "o": 548
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4092.MOV",
+   "f0": 253,
+   "n": 126,
+   "o": 694
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4094.MOV",
+   "f0": 0,
+   "n": 77,
+   "o": 820
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4094.MOV",
+   "f0": 83,
+   "n": 226,
+   "o": 897
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4096.MOV",
+   "f0": 0,
+   "n": 454,
+   "o": 1123
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4097.MOV",
+   "f0": 0,
+   "n": 167,
+   "o": 1577
+  },
+  {
+   "clip": "footage/cs3/raw/IMG_4097.MOV",
+   "f0": 178,
+   "n": 145,
+   "o": 1744
+  }
+ ],
+ "frames": 1889
+}

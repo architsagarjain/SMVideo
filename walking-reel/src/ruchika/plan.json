@@ -1,0 +1,1123 @@
+{
+ "chunks": [
+  {
+   "toks": [
+    "How",
+    "did",
+    "we",
+    "help",
+    "Ruchika,"
+   ],
+   "times": [
+    0.0,
+    0.74,
+    0.92,
+    1.04,
+    1.3
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 1.88
+  },
+  {
+   "toks": [
+    "a",
+    "super",
+    "busy",
+    "HR",
+    "professional,"
+   ],
+   "times": [
+    2.02,
+    2.18,
+    2.48,
+    2.82,
+    3.14
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 3.74
+  },
+  {
+   "toks": [
+    "lose",
+    "7 kg"
+   ],
+   "times": [
+    3.933,
+    4.013
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 5.033
+  },
+  {
+   "toks": [
+    "and",
+    "5",
+    "inches",
+    "of",
+    "her",
+    "waist"
+   ],
+   "times": [
+    5.033,
+    5.093,
+    5.413,
+    5.873,
+    6.293,
+    6.533
+   ],
+   "keys": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 6.833
+  },
+  {
+   "toks": [
+    "in",
+    "just",
+    "90",
+    "days"
+   ],
+   "times": [
+    6.833,
+    7.213,
+    7.573,
+    8.033
+   ],
+   "keys": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 8.613
+  },
+  {
+   "toks": [
+    "without",
+    "ever",
+    "hitting",
+    "the",
+    "gym,"
+   ],
+   "times": [
+    8.613,
+    9.053,
+    9.633,
+    9.873,
+    10.073
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": true,
+   "e": 10.313
+  },
+  {
+   "toks": [
+    "despite",
+    "travelling,"
+   ],
+   "times": [
+    10.493,
+    10.773
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 11.253
+  },
+  {
+   "toks": [
+    "despite",
+    "eating",
+    "out,"
+   ],
+   "times": [
+    11.493,
+    11.793,
+    12.033
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 12.353
+  },
+  {
+   "toks": [
+    "even",
+    "while",
+    "enjoying",
+    "a",
+    "drink"
+   ],
+   "times": [
+    12.613,
+    12.893,
+    13.233,
+    13.613,
+    13.793
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 14.033
+  },
+  {
+   "toks": [
+    "every",
+    "now",
+    "and",
+    "then?"
+   ],
+   "times": [
+    14.033,
+    14.413,
+    14.633,
+    14.793
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 14.993
+  },
+  {
+   "toks": [
+    "When",
+    "Ruchika",
+    "joined",
+    "us,"
+   ],
+   "times": [
+    15.167,
+    15.787,
+    16.167,
+    16.487
+   ],
+   "keys": [
+    false,
+    true,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 16.727
+  },
+  {
+   "toks": [
+    "she",
+    "honestly",
+    "wasn't",
+    "hopeful."
+   ],
+   "times": [
+    16.887,
+    17.027,
+    17.407,
+    17.767
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 18.167
+  },
+  {
+   "toks": [
+    "A",
+    "9\u20139",
+    "job,"
+   ],
+   "times": [
+    18.367,
+    18.487,
+    18.947
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 19.287
+  },
+  {
+   "toks": [
+    "back",
+    "to",
+    "back",
+    "meetings"
+   ],
+   "times": [
+    19.587,
+    19.667,
+    19.847,
+    20.047
+   ],
+   "keys": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "depth": false,
+   "e": 20.447
+  },
+  {
+   "toks": [
+    "and",
+    "zero",
+    "belief"
+   ],
+   "times": [
+    20.447,
+    20.927,
+    21.307
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": true,
+   "e": 21.687
+  },
+  {
+   "toks": [
+    "that",
+    "this",
+    "would",
+    "work",
+    "for",
+    "her."
+   ],
+   "times": [
+    21.687,
+    22.047,
+    22.247,
+    22.407,
+    22.627,
+    22.827
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 23.047
+  },
+  {
+   "toks": [
+    "She",
+    "didn't",
+    "even",
+    "own",
+    "a",
+    "dumbbell."
+   ],
+   "times": [
+    23.24,
+    23.42,
+    23.58,
+    23.78,
+    23.94,
+    24.12
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 24.36
+  },
+  {
+   "toks": [
+    "We",
+    "started",
+    "with",
+    "resistance",
+    "band"
+   ],
+   "times": [
+    24.6,
+    24.66,
+    25.02,
+    25.34,
+    25.88
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 26.24
+  },
+  {
+   "toks": [
+    "in",
+    "her",
+    "own",
+    "room."
+   ],
+   "times": [
+    26.24,
+    26.66,
+    26.8,
+    27.06
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 27.34
+  },
+  {
+   "toks": [
+    "And",
+    "here",
+    "we",
+    "are"
+   ],
+   "times": [
+    27.333,
+    27.753,
+    27.973,
+    28.173
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 28.373
+  },
+  {
+   "toks": [
+    "in",
+    "just",
+    "90",
+    "days,"
+   ],
+   "times": [
+    28.373,
+    28.633,
+    28.993,
+    29.373
+   ],
+   "keys": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 29.813
+  },
+  {
+   "toks": [
+    "67",
+    "kilos"
+   ],
+   "times": [
+    30.013,
+    30.553
+   ],
+   "keys": [
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 31.093
+  },
+  {
+   "toks": [
+    "down",
+    "to",
+    "59.7",
+    "kilos"
+   ],
+   "times": [
+    31.093,
+    31.493,
+    31.773,
+    32.973
+   ],
+   "keys": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 33.693
+  },
+  {
+   "toks": [
+    "and",
+    "her",
+    "waist"
+   ],
+   "times": [
+    33.693,
+    33.933,
+    34.113
+   ],
+   "keys": [
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 34.693
+  },
+  {
+   "toks": [
+    "37",
+    "inches"
+   ],
+   "times": [
+    34.693,
+    35.473
+   ],
+   "keys": [
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 35.973
+  },
+  {
+   "toks": [
+    "down",
+    "to",
+    "32."
+   ],
+   "times": [
+    35.973,
+    36.513,
+    36.793
+   ],
+   "keys": [
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 37.213
+  },
+  {
+   "toks": [
+    "The",
+    "best",
+    "part,"
+   ],
+   "times": [
+    37.433,
+    38.253,
+    38.473
+   ],
+   "keys": [
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 38.873
+  },
+  {
+   "toks": [
+    "the",
+    "girl",
+    "who",
+    "wasn't",
+    "sure"
+   ],
+   "times": [
+    38.873,
+    39.193,
+    39.473,
+    39.653,
+    39.953
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 40.213
+  },
+  {
+   "toks": [
+    "she",
+    "could",
+    "do",
+    "it"
+   ],
+   "times": [
+    40.213,
+    40.453,
+    40.653,
+    40.853
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 41.193
+  },
+  {
+   "toks": [
+    "went",
+    "under",
+    "60"
+   ],
+   "times": [
+    41.193,
+    41.613,
+    42.053
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 42.553
+  },
+  {
+   "toks": [
+    "for",
+    "the",
+    "first",
+    "time",
+    "in",
+    "years"
+   ],
+   "times": [
+    42.553,
+    42.853,
+    42.953,
+    43.333,
+    43.613,
+    43.753
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 44.073
+  },
+  {
+   "toks": [
+    "and",
+    "all",
+    "of",
+    "this",
+    "was",
+    "done"
+   ],
+   "times": [
+    44.073,
+    44.673,
+    44.973,
+    45.173,
+    45.413,
+    45.773
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 46.033
+  },
+  {
+   "toks": [
+    "while",
+    "working",
+    "a",
+    "full-time",
+    "HR",
+    "job,"
+   ],
+   "times": [
+    46.033,
+    46.413,
+    46.833,
+    47.133,
+    47.713,
+    48.093
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 48.733
+  },
+  {
+   "toks": [
+    "traveling,",
+    "eating",
+    "out"
+   ],
+   "times": [
+    48.733,
+    49.193,
+    49.833
+   ],
+   "keys": [
+    true,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 50.193
+  },
+  {
+   "toks": [
+    "and",
+    "enjoying",
+    "her",
+    "favorite",
+    "foods"
+   ],
+   "times": [
+    50.193,
+    50.513,
+    50.933,
+    51.173,
+    51.773
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 52.113
+  },
+  {
+   "toks": [
+    "and",
+    "drinks."
+   ],
+   "times": [
+    52.113,
+    52.333
+   ],
+   "keys": [
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 52.533
+  },
+  {
+   "toks": [
+    "So,",
+    "if",
+    "you",
+    "want"
+   ],
+   "times": [
+    52.567,
+    53.147,
+    53.167,
+    53.287
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 53.407
+  },
+  {
+   "toks": [
+    "to",
+    "transform",
+    "permanently"
+   ],
+   "times": [
+    53.407,
+    53.527,
+    53.867
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": false,
+   "e": 54.507
+  },
+  {
+   "toks": [
+    "like",
+    "Ruchika"
+   ],
+   "times": [
+    54.507,
+    54.887
+   ],
+   "keys": [
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 55.347
+  },
+  {
+   "toks": [
+    "and",
+    "want",
+    "this",
+    "to",
+    "be"
+   ],
+   "times": [
+    55.347,
+    55.647,
+    55.867,
+    56.067,
+    56.187
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 56.327
+  },
+  {
+   "toks": [
+    "the",
+    "last",
+    "time"
+   ],
+   "times": [
+    56.327,
+    56.487,
+    56.847
+   ],
+   "keys": [
+    false,
+    true,
+    true
+   ],
+   "depth": true,
+   "e": 57.187
+  },
+  {
+   "toks": [
+    "you",
+    "start",
+    "a",
+    "diet,"
+   ],
+   "times": [
+    57.187,
+    57.367,
+    57.627,
+    57.827
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 58.027
+  },
+  {
+   "toks": [
+    "just",
+    "comment",
+    "or",
+    "DM"
+   ],
+   "times": [
+    58.22,
+    58.32,
+    58.76,
+    59.06
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 59.36
+  },
+  {
+   "toks": [
+    "the",
+    "word",
+    "coach"
+   ],
+   "times": [
+    59.36,
+    59.56,
+    59.78
+   ],
+   "keys": [
+    false,
+    false,
+    true
+   ],
+   "depth": false,
+   "e": 60.16
+  },
+  {
+   "toks": [
+    "and",
+    "let's",
+    "start",
+    "transforming",
+    "you"
+   ],
+   "times": [
+    60.16,
+    60.56,
+    60.88,
+    61.08,
+    61.64
+   ],
+   "keys": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 61.96
+  },
+  {
+   "toks": [
+    "the",
+    "right",
+    "way."
+   ],
+   "times": [
+    61.96,
+    62.24,
+    62.4
+   ],
+   "keys": [
+    false,
+    false,
+    false
+   ],
+   "depth": false,
+   "e": 62.62
+  }
+ ],
+ "test": [],
+ "ev": {
+  "S0": 62.9667,
+  "G": 0.0,
+  "END": 62.967,
+  "FRAMES": 1946,
+  "hook": {
+   "a": 0,
+   "b": 3.813,
+   "before": 1.04,
+   "after": 2.48
+  },
+  "ruch": {
+   "a": 3.933,
+   "b": 8.763
+  },
+  "life": {
+   "a": 10.443,
+   "b": 15.067,
+   "p": [
+    10.493,
+    10.773,
+    11.493,
+    12.613
+   ]
+  },
+  "bhav": {
+   "a": 15.167,
+   "b": 18.267
+  },
+  "work": {
+   "a": 18.317,
+   "b": 20.597,
+   "job": 18.487,
+   "meet": 19.587
+  },
+  "home": {
+   "a": 23.19,
+   "b": 27.293,
+   "db": 24.12,
+   "band": 25.34,
+   "room": 27.06
+  },
+  "ba": {
+   "a": 27.283,
+   "b": 37.563,
+   "s1": 31.093,
+   "s2": 33.693,
+   "s3": 35.973
+  },
+  "u60": {
+   "a": 38.823,
+   "b": 43.953,
+   "u": 41.613
+  },
+  "life2": {
+   "a": 44.023,
+   "b": 52.733,
+   "job": 47.133,
+   "trav": 48.733,
+   "eat": 49.193,
+   "food": 51.173,
+   "drinks": 52.333
+  },
+  "coach": {
+   "at": 59.78,
+   "sub": 58.22
+  }
+ },
+ "zoom": [
+  {
+   "a": 0.0,
+   "b": 3.933,
+   "s": 1.0
+  },
+  {
+   "a": 3.933,
+   "b": 8.613,
+   "s": 1.12
+  },
+  {
+   "a": 8.613,
+   "b": 15.167,
+   "s": 1.0
+  },
+  {
+   "a": 15.167,
+   "b": 20.447,
+   "s": 1.12
+  },
+  {
+   "a": 20.447,
+   "b": 37.433,
+   "s": 1.0
+  },
+  {
+   "a": 37.433,
+   "b": 52.567,
+   "s": 1.12
+  },
+  {
+   "a": 52.567,
+   "b": 55.347,
+   "s": 1.0
+  },
+  {
+   "a": 55.347,
+   "b": 58.22,
+   "s": 1.12
+  },
+  {
+   "a": 58.22,
+   "b": 999,
+   "s": 1.0
+  }
+ ]
+}

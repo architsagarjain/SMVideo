@@ -81,3 +81,7 @@ public/landing/*
 public/varuna/*
 !public/varuna/emoji/
 footage/cs2/
+# case study 3 (Ruchika): client photos and raw footage stay out of git
+public/ruchika/*
+!public/ruchika/emoji/
+footage/cs3/

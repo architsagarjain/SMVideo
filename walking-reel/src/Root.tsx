@@ -11,6 +11,7 @@ import {CheeseReel, CHEESE_FRAMES} from './cheese/Reel';
 import {PriyaReel, PRIYA_FRAMES} from './priya/Reel';
 import {PriyaV2, V2_FRAMES} from './priya/V2';
 import {VarunaReel, VARUNA_FRAMES} from './varuna/Reel';
+import {RuchikaReel, RUCHIKA_FRAMES} from './ruchika/Reel';
 import {Landing, LANDING_FRAMES} from './landing/Landing';
 import {PriyaBaMock} from './priya/BaMock';
 import {BoardMock} from './choc/boardMock';
@@ -90,6 +91,7 @@ export const Root: React.FC = () => {
     <Composition id="PriyaReel" component={PriyaReel} durationInFrames={PRIYA_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="PriyaV2" component={PriyaV2} durationInFrames={V2_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="Varuna" component={VarunaReel} durationInFrames={VARUNA_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Ruchika" component={RuchikaReel} durationInFrames={RUCHIKA_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="CheeseReel" component={CheeseReel} durationInFrames={CHEESE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="EpgReel" component={EpgReel} durationInFrames={EPG_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="DahiWide" component={DahiWide} durationInFrames={DAHIW_FRAMES} fps={FPS} width={1920} height={1080} />
