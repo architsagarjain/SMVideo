@@ -66,7 +66,7 @@ EV = {
     'home': {'a': round(wt(16) - 0.05, 3), 'b': round(wt(19) - 0.04, 3), 'db': wt(16, 5), 'band': wt(17, 3), 'room': wt(18, 3)},
     'ba': {'a': round(wt(19) - 0.05, 3), 'b': round(ce(25) + 0.35, 3), 's1': wt(22), 's2': wt(23), 's3': wt(25)},
     'u60': {'a': round(wt(27) - 0.05, 3), 'b': round(wt(31) - 0.12, 3), 'u': wt(29, 1)},
-    'life2': {'a': round(wt(31) - 0.05, 3), 'b': round(ce(35) + 0.2, 3), 'job': wt(32, 3), 'trav': wt(33), 'eat': wt(33, 1), 'food': wt(34, 3), 'drinks': wt(35, 1)},
+    'life2': {'a': round(wt(31) - 0.05, 3), 'b': round(wt(36) - 0.12, 3), 'job': wt(32, 3), 'trav': wt(33), 'eat': wt(33, 1), 'food': wt(34, 3), 'drinks': wt(35, 1)},
     'coach': {'at': wt(43, 2), 'sub': wt(42)},
 }
 zoom, s, last = [], 1.0, 0.0
