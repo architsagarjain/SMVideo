@@ -113,7 +113,10 @@ def blur(img, sigma):
     return cv2.GaussianBlur(img, (0, 0), sigma, borderType=cv2.BORDER_REPLICATE) if sigma > 0.3 else img
 
 def matte_frames():
-    for fr in reader(['-i', 'out/ruchika_alpha_720.mp4', '-pix_fmt', 'gray'], (1280, 720), np.uint8):
+    # this matte was written at full size (1080x1920); read it at whatever size the file has
+    mw, mh = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0',
+                                      'out/ruchika_alpha_720.mp4'], capture_output=True, text=True).stdout.strip().split(','))
+    for fr in reader(['-i', 'out/ruchika_alpha_720.mp4', '-pix_fmt', 'gray'], (mh, mw), np.uint8):
         yield cv2.resize(fr, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
 
 # --- composite -----------------------------------------------------------------------------------
