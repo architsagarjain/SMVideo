@@ -163,7 +163,7 @@ Generic cards, plain lists, callout lines, spinning text rings, polaroids, slide
   - The PeakX landing-page video, especially "500+ / 1 lakh+" and "2022".
   - Case study 1 (`output/bhavika_priya_case_study_reel_v7_HDR.mp4`, the latest version) and case study 2 (`output/bhavika_varuna_case_study_reel_v2_HDR.mp4`).
 - **Client material** comes from the Drive folders the client shares: Bhavika's iPhone takes (HLG .MOV), the client's before/after and check-in photos, plate photos, gym videos, WhatsApp screenshots, and the recorded testimonial call.
-- **PeakX logo:** `public/priya/peakx_key.png` (lifted from an earlier PeakX end card).
+- **PeakX logo:** `public/brand/peakx_key.png` (in git; Priya reel uses a copy in `public/priya/`) (lifted from an earlier PeakX end card).
 - **Stock photos used** (free Pexels licence, credit kept on file) in the case study 1 travel carousel:
   - [Airplane wing from window](https://www.pexels.com/photo/clouds-and-airplane-wing-from-plane-window-3770090/)
   - [City view from hotel room](https://www.pexels.com/photo/city-skyline-view-from-modern-hotel-room-34146887/)
