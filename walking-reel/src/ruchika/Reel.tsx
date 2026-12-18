@@ -93,7 +93,7 @@ const chunkAt = (t: number) => {
   return -1;
 };
 const HIDE: number[] = [];
-const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
+const LpSubs: React.FC<{t: number; where: 'behind' | 'top'; hide?: number[]}> = ({t, where, hide = []}) => {
   if (t >= COACH.at - 0.1 || inWin(t, TEST, 0.0)) return null;
   const n = chunkAt(t);
   if (n < SUB_FROM) return null;
@@ -105,7 +105,7 @@ const LpSubs: React.FC<{t: number; where: 'behind' | 'top'}> = ({t, where}) => {
   // a line keeps the look of the screen it started on, and leaves together with that screen
   const home = [...SCENES, LIFE, BA].find((w) => c.times[0] >= w.a - 0.15 && c.times[0] < w.b);
   const outS = home ? 1 - tween(t, home.b, 0.22, EASE_IN) : 1;
-  if (out * outT * outS <= 0 || HIDE.includes(n)) return null;
+  if (out * outT * outS <= 0 || HIDE.includes(n) || hide.includes(n)) return null;
   const r = keyRun(c);
   const depth = c.depth && !!r;
   if (!depth && where === 'behind') return null;
@@ -520,11 +520,12 @@ const Dumbbell: React.FC<{size: number}> = ({size}) => (
   </svg>
 );
 const Band: React.FC<{size: number; stretch: number}> = ({size, stretch}) => {
-  const h = 60 + stretch * 70;
+  const sag = 150 - stretch * 120;
   return (
-    <svg width={size} height={size * 0.62} viewBox="0 0 300 186" style={{overflow: 'visible'}}>
-      <path d={`M40 93 C 40 ${93 - h}, 260 ${93 - h}, 260 93 C 260 ${93 + h}, 40 ${93 + h}, 40 93 Z`} fill="none" stroke={G1} strokeWidth={26} strokeLinejoin="round" style={{filter: `drop-shadow(0 0 18px ${G1})`}} />
-      <path d={`M40 93 C 40 ${93 - h}, 260 ${93 - h}, 260 93`} fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={6} strokeLinecap="round" />
+    <svg width={size} height={size * 0.6} viewBox="0 0 400 240" style={{overflow: 'visible'}}>
+      <path d={`M70 60 Q 200 ${60 + sag * 2}, 330 60`} fill="none" stroke={G1} strokeWidth={22} strokeLinecap="round" style={{filter: `drop-shadow(0 0 16px ${G1})`}} />
+      <path d={`M70 60 Q 200 ${60 + sag * 2}, 330 60`} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={5} strokeLinecap="round" />
+      {[20, 320].map((x) => <rect key={x} x={x} y={30} width={60} height={60} rx={18} fill="#1B1F1D" stroke="rgba(255,255,255,0.85)" strokeWidth={6} />)}
     </svg>
   );
 };
@@ -538,11 +539,11 @@ const HomeOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
     const hp = 'M140 520 L540 190 L940 520 L940 1160 L140 1160 Z';
     return (
       <Scene t={t} w={HOME}>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 560, display: 'flex', justifyContent: 'center', opacity: 1 - gone, translate: `0 ${gone * 260}px`, scale: `${lerp(gone, 1, 0.7)}`}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', opacity: 1 - gone, translate: `0 ${gone * 260}px`, scale: `${lerp(gone, 1, 0.7)}`}}>
           <In3D t={t} at={HOME.a + 0.1}>
             <div style={{position: 'relative'}}>
-              <Dumbbell size={560} />
-              <svg width={560} height={280} style={{position: 'absolute', left: 0, top: 0}}>
+              <Dumbbell size={760} />
+              <svg width={760} height={380} viewBox="0 0 560 280" style={{position: 'absolute', left: 0, top: 0}}>
                 <path d="M60 20 L500 260" stroke="#FF4747" strokeWidth={30} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - x} />
                 <path d="M500 20 L60 260" stroke="#FF4747" strokeWidth={30} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(x * 2 - 1)} />
               </svg>
@@ -553,8 +554,8 @@ const HomeOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
           <path d={hp} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={14} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - house} />
         </svg>
         {gone > 0 ? (
-          <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center'}}>
-            <In3D t={t} at={HOME.band - 0.1} from="right"><Band size={620} stretch={stretch} /></In3D>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 660, display: 'flex', justifyContent: 'center'}}>
+            <In3D t={t} at={HOME.band - 0.1} from="right"><Band size={720} stretch={stretch} /></In3D>
           </div>
         ) : null}
       </Scene>
@@ -563,17 +564,17 @@ const HomeOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
   // B: giant GYM gets struck out, HOME rises in green under it with the house and the band
   return (
     <Scene t={t} w={HOME}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 420, display: 'flex', justifyContent: 'center'}}>
         <div style={{position: 'relative', opacity: lerp(gone, 1, 0.4)}}>
           <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 250, lineHeight: 1, color: 'transparent', WebkitTextStroke: '6px rgba(255,255,255,0.75)', letterSpacing: -6, opacity: ease(t, HOME.a, 0.3)}}>GYM</div>
           <div style={{position: 'absolute', left: -20, top: '48%', height: 26, borderRadius: 14, background: '#FF4747', width: `calc(${x * 100}% + 40px)`, boxShadow: '0 4px 16px rgba(0,0,0,0.5)'}} />
         </div>
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 30}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 760, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 30}}>
         <In3D t={t} at={HOME.band - 0.1}><Emoji name="house" size={220} /></In3D>
         <Big t={t} at={HOME.band} text="HOME" size={230} />
       </div>
-      {gone > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 960, display: 'flex', justifyContent: 'center'}}><In3D t={t} at={HOME.band + 0.15} from="right"><Band size={480} stretch={stretch} /></In3D></div> : null}
+      {gone > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 1080, display: 'flex', justifyContent: 'center'}}><In3D t={t} at={HOME.band + 0.15} from="right"><Band size={560} stretch={stretch} /></In3D></div> : null}
     </Scene>
   );
 };
@@ -619,8 +620,8 @@ const U60Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
     const hi = ease(t, U60.u - 0.1, 0.35);
     return (
       <Scene t={t} w={U60}>
-        {at(540, 330, <Small t={t} at={U60.a + 0.05} text="Her message to Bhavika" size={48} color="rgba(255,255,255,0.75)" />)}
-        <div style={{position: 'absolute', left: 90, right: 90, top: 470, scale: `${lerp(Math.min(1.04, k), 0.85, 1)}`, opacity: Math.min(1, k * 3)}}>
+        {at(540, 450, <Small t={t} at={U60.a + 0.05} text="Her message to Bhavika" size={48} color="rgba(255,255,255,0.75)" />)}
+        <div style={{position: 'absolute', left: 90, right: 90, top: 560, scale: `${lerp(Math.min(1.04, k), 0.85, 1)}`, opacity: Math.min(1, k * 3)}}>
           <div style={{display: 'flex', alignItems: 'center', gap: 22, marginBottom: 22}}>
             <div style={{width: 96, height: 96, borderRadius: 999, overflow: 'hidden', border: `4px solid ${G1}`}}>
               <Img src={staticFile('ruchika/life_night.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '52% 22%', scale: '2.4', translate: '0 30%'}} />
@@ -737,7 +738,7 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'A', h
   );
   const top = (
     <>
-      <LpSubs t={t} where="top" />
+      <LpSubs t={t} where="top" hide={u60 === 'A' ? [29] : []} />
       <EndCard t={t} />
     </>
   );
