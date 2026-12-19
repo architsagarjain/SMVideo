@@ -16,7 +16,6 @@ def cues(cue, rng):
     at(11.44, "pack:y_shutter", -18)                   # eating out
     at(12.56, "pack:y_shutter", -18)                   # a drink
     at(ev['bhav']['a'] + 0.05, "pack:x_paper", -18)    # Bhavika name tag
-    at(ev['work']['a'], "pack:whoosh_fast", -16)       # her workday
     at(20.447, "pack:whoosh_soft", -15)                # "zero belief" behind her head
     at(ev['home']['a'], "pack:whoosh_fast", -16)       # dumbbell
     at(24.26, "pack:x_clickhit", -14)                  # DUMBBELL struck out
