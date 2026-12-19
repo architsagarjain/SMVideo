@@ -453,131 +453,306 @@ const PhotoRoll: React.FC<{t: number}> = ({t}) => {
 };
 
 // ---------- "A 9–9 job, back to back meetings" ----------
-const HOURS = ['9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM', '9 PM'];
+const MEETS = ['9:00 AM', '10:30 AM', '11:45 AM', '1:00 PM', '2:30 PM', '4:00 PM', '5:30 PM', '7:00 PM', '8:15 PM'];
+const WORK_STEP = (WORK.b - 0.25 - (WORK.job + 0.25)) / MEETS.length;
+const meetAt = (j: number) => WORK.job + 0.25 + j * WORK_STEP;
+const hourLabel = (h: number) => `${((Math.floor(h) + 11) % 12) + 1}${h < 12 ? ' AM' : ' PM'}`;
 const WorkOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
   if (o === 'A') {
-    // her calendar fills hour by hour until there's no gap left between 9 and 9
-    const top = 330, rowH = 82, x0 = 270, w = 640;
-    const stepT = (WORK.meet + 0.55 - WORK.job) / 12;
+    // meeting alerts pile in one after another under a giant 9–9
+    const n = MEETS.filter((_, j) => t >= meetAt(j) - 0.02).length;
     return (
       <Scene t={t} w={WORK}>
-        {at(540, 250, <div style={{display: 'flex', alignItems: 'center', gap: 18}}><In3D t={t} at={WORK.a + 0.05}><Emoji name="calendar" size={92} /></In3D><Small t={t} at={WORK.a + 0.1} text="Her workday" size={52} color="rgba(255,255,255,0.8)" /></div>)}
-        {HOURS.map((h, j) => (
-          <div key={h} style={{position: 'absolute', left: 90, top: top + j * rowH - 18, width: 150, textAlign: 'right', fontFamily: TIGHT, fontWeight: 700, fontSize: 30, color: 'rgba(255,255,255,0.55)', opacity: ease(t, WORK.a + 0.05 + j * 0.02, 0.3)}}>{h}</div>
-        ))}
-        {HOURS.map((h, j) => <div key={h} style={{position: 'absolute', left: x0, top: top + j * rowH, width: w, height: 2, background: 'rgba(255,255,255,0.12)', opacity: ease(t, WORK.a, 0.3)}} />)}
-        {Array.from({length: 12}, (_, j) => {
-          const a0 = WORK.job + j * stepT;
-          if (t < a0 - 0.02) return null;
-          const k = popAt(t, a0);
+        {at(540, 330, <Big t={t} at={WORK.job} text="9–9" size={300} />)}
+        {MEETS.map((m, j) => {
+          if (j >= n || n - 1 - j > 5) return null;
+          const k = popAt(t, meetAt(j));
+          const depth = n - 1 - j;
+          const slide = ease(t, meetAt(j + 1) - 0.02, 0.16);
+          const y = 560 + (depth - 1 + slide) * 128 + (j === n - 1 ? (1 - Math.min(1, k)) * -140 : 0);
           return (
-            <div key={j} style={{position: 'absolute', left: x0 + 8, top: top + j * rowH + 5, width: w - 16, height: rowH - 10, borderRadius: 14,
-              background: `linear-gradient(90deg, ${j % 2 ? '#1FA64A' : '#2FCF62'}, ${j % 2 ? '#13873A' : '#1BAA4C'})`, boxShadow: '0 0 26px rgba(59,224,106,0.35)',
-              scale: `${lerp(Math.min(1.04, k), 0.7, 1)}`, opacity: Math.min(1, k * 3), transformOrigin: '0% 50%', display: 'flex', alignItems: 'center', paddingLeft: 26, gap: 14}}>
-              <div style={{width: 10, height: 34, borderRadius: 6, background: 'rgba(255,255,255,0.9)'}} />
-              <div style={{width: 180 + ((j * 97) % 170), height: 16, borderRadius: 9, background: 'rgba(255,255,255,0.55)'}} />
+            <div key={j} style={{position: 'absolute', left: 90, width: 900, top: j === n - 1 ? 560 + (1 - Math.min(1, k)) * -140 : y, opacity: Math.min(1, k * 3) * (1 - depth * 0.12) * (depth === 5 ? 1 - slide : 1), scale: `${1 - depth * 0.025}`,
+              display: 'flex', alignItems: 'center', gap: 26, padding: '24px 30px', boxSizing: 'border-box', borderRadius: 34, background: 'rgba(34,40,37,0.94)', border: '2px solid rgba(255,255,255,0.1)',
+              boxShadow: j === n - 1 ? '0 0 40px rgba(59,224,106,0.25), 0 20px 40px -16px rgba(0,0,0,0.9)' : '0 16px 30px -16px rgba(0,0,0,0.9)'}}>
+              <Emoji name="calendar" size={74} />
+              <div style={{flex: 1}}>
+                <div style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 40, color: W}}>Meeting</div>
+                <div style={{fontFamily: TIGHT, fontWeight: 500, fontSize: 32, color: 'rgba(255,255,255,0.6)'}}>{m}</div>
+              </div>
+              <div style={{fontFamily: TIGHT, fontWeight: 600, fontSize: 28, color: G1}}>now</div>
             </div>
           );
         })}
       </Scene>
     );
   }
-  // B: a clock whose hand sweeps from 9 round to 9 while the green arc closes the whole face
-  const cx = 540, cy = 860, R = 330, SW = 70, C = 2 * Math.PI * R;
-  const p = ease(t, WORK.job - 0.1, WORK.meet + 0.6 - WORK.job);
-  const ang = (9 / 12) * 360 + p * 360;
-  const pt = (h: number, r: number) => {
-    const a = (h / 12) * Math.PI * 2 - Math.PI / 2;
-    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-  };
-  return (
-    <Scene t={t} w={WORK}>
-      <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0, opacity: ease(t, WORK.a, 0.35)}}>
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={SW} />
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke={G1} strokeWidth={SW} strokeDasharray={`${C * p} ${C}`} transform={`rotate(180 ${cx} ${cy})`} style={{filter: `drop-shadow(0 0 20px ${G1})`}} />
-        {Array.from({length: 12}, (_, h) => {
-          const [x1, y1] = pt(h, R + SW / 2 + 12), [x2, y2] = pt(h, R + SW / 2 + (h % 3 ? 26 : 42));
-          return <line key={h} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.4)" strokeWidth={h % 3 ? 3 : 6} strokeLinecap="round" />;
-        })}
-        <line x1={cx} y1={cy} x2={cx + Math.cos(((ang - 90) * Math.PI) / 180) * (R - 70)} y2={cy + Math.sin(((ang - 90) * Math.PI) / 180) * (R - 70)} stroke={W} strokeWidth={14} strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r={20} fill={W} />
-      </svg>
-      {[[0, '12'], [3, '3'], [6, '6'], [9, '9']].map(([h, l]) => {
-        const [x, y] = pt(h as number, R + 92);
-        return at(x, y, <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 44, color: h === 9 ? G1 : 'rgba(255,255,255,0.55)', opacity: ease(t, WORK.a + 0.15, 0.4)}}>{l}</span>, String(l));
-      })}
-      {at(540, 330, <Small t={t} at={WORK.a + 0.1} text="9 AM → 9 PM" size={56} color="rgba(255,255,255,0.85)" />)}
-    </Scene>
-  );
-};
-
-// ---------- "She didn't even own a dumbbell. We started with resistance band in her own room." ----------
-const Dumbbell: React.FC<{size: number}> = ({size}) => (
-  <svg width={size} height={size * 0.5} viewBox="0 0 200 100">
-    <defs><linearGradient id="dbm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9EEF0" /><stop offset="0.5" stopColor="#9AA3A8" /><stop offset="1" stopColor="#4C5459" /></linearGradient></defs>
-    <rect x="52" y="42" width="96" height="16" rx="6" fill="url(#dbm)" />
-    {[14, 34, 146, 166].map((x, i) => <rect key={i} x={x} y={i % 3 ? 14 : 22} width={20} height={i % 3 ? 72 : 56} rx={7} fill="url(#dbm)" />)}
-  </svg>
-);
-const Band: React.FC<{size: number; stretch: number}> = ({size, stretch}) => {
-  const sag = 150 - stretch * 120;
-  return (
-    <svg width={size} height={size * 0.6} viewBox="0 0 400 240" style={{overflow: 'visible'}}>
-      <path d={`M70 60 Q 200 ${60 + sag * 2}, 330 60`} fill="none" stroke={G1} strokeWidth={22} strokeLinecap="round" style={{filter: `drop-shadow(0 0 16px ${G1})`}} />
-      <path d={`M70 60 Q 200 ${60 + sag * 2}, 330 60`} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={5} strokeLinecap="round" />
-      {[20, 320].map((x) => <rect key={x} x={x} y={30} width={60} height={60} rx={18} fill="#1B1F1D" stroke="rgba(255,255,255,0.85)" strokeWidth={6} />)}
-    </svg>
-  );
-};
-const HomeOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
-  const x = tween(t, HOME.db + 0.25, 0.3, EASE_OUT);
-  const gone = ease(t, HOME.band - 0.25, 0.35);
-  const stretch = 0.5 + 0.5 * Math.sin((t - HOME.band) * 5.5);
-  if (o === 'A') {
-    // the dumbbell gets crossed out and drops away, a glowing band stretches in, a house draws round it
-    const house = ease(t, HOME.room - 0.35, 0.6);
-    const hp = 'M140 520 L540 190 L940 520 L940 1160 L140 1160 Z';
+  if (o === 'B') {
+    // a giant 9–9, and a clock that races from 9 AM to 9 PM under it
+    const p = ease(t, WORK.job + 0.2, WORK.b - WORK.job - 0.45);
+    const h = 9 + 12 * p;
+    const mm = String(Math.floor((h % 1) * 60)).padStart(2, '0');
+    const hh = ((Math.floor(h) + 11) % 12) + 1;
     return (
-      <Scene t={t} w={HOME}>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', opacity: 1 - gone, translate: `0 ${gone * 260}px`, scale: `${lerp(gone, 1, 0.7)}`}}>
-          <In3D t={t} at={HOME.a + 0.1}>
-            <div style={{position: 'relative'}}>
-              <Dumbbell size={760} />
-              <svg width={760} height={380} viewBox="0 0 560 280" style={{position: 'absolute', left: 0, top: 0}}>
-                <path d="M60 20 L500 260" stroke="#FF4747" strokeWidth={30} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - x} />
-                <path d="M500 20 L60 260" stroke="#FF4747" strokeWidth={30} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(x * 2 - 1)} />
-              </svg>
-            </div>
-          </In3D>
+      <Scene t={t} w={WORK}>
+        {at(540, 640, <Big t={t} at={WORK.job} text="9–9" size={420} />)}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 930, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 16, opacity: ease(t, WORK.job + 0.1, 0.3)}}>
+          <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 150, color: W, letterSpacing: -3, fontVariantNumeric: 'tabular-nums'}}>{hh}:{mm}</span>
+          <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 60, color: 'rgba(255,255,255,0.6)'}}>{h < 12 ? 'AM' : 'PM'}</span>
         </div>
-        <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
-          <path d={hp} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={14} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - house} />
-        </svg>
-        {gone > 0 ? (
-          <div style={{position: 'absolute', left: 0, right: 0, top: 660, display: 'flex', justifyContent: 'center'}}>
-            <In3D t={t} at={HOME.band - 0.1} from="right"><Band size={720} stretch={stretch} /></In3D>
-          </div>
-        ) : null}
+        <div style={{position: 'absolute', left: 190, width: 700, top: 1150, height: 14, borderRadius: 7, background: 'rgba(255,255,255,0.12)', opacity: ease(t, WORK.job + 0.1, 0.3)}}>
+          <div style={{width: `${p * 100}%`, height: '100%', borderRadius: 7, background: `linear-gradient(90deg, ${G2}, ${G1})`, boxShadow: `0 0 20px ${G1}`}} />
+        </div>
       </Scene>
     );
   }
-  // B: giant GYM gets struck out, HOME rises in green under it with the house and the band
+  if (o === 'C') {
+    // a video call that keeps filling up: 1, 2, 4, 6, then 9 people
+    const counts = [1, 2, 4, 6, 9];
+    const stepAt = (i: number) => WORK.job + 0.1 + i * ((WORK.b - WORK.job - 0.5) / 4);
+    const n = counts[Math.max(0, counts.filter((_, i) => t >= stepAt(i)).length - 1)];
+    const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
+    const rows = Math.ceil(n / cols);
+    const gap = 18, box = 940, tw = (box - gap * (cols - 1)) / cols, th = Math.min(tw * 1.15, (1000 - gap * (rows - 1)) / rows);
+    const y0 = 360 + (1000 - (rows * th + (rows - 1) * gap)) / 2;
+    return (
+      <Scene t={t} w={WORK}>
+        {at(540, 270, <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '12px 28px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', border: '2px solid rgba(255,255,255,0.15)', opacity: ease(t, WORK.a, 0.3)}}>
+          <div style={{width: 18, height: 18, borderRadius: 99, background: '#FF4747', boxShadow: '0 0 14px #FF4747', opacity: 0.5 + 0.5 * Math.sin(t * 9)}} />
+          <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 38, color: W}}>{hourLabel(9 + 12 * clamp((t - WORK.job) / (WORK.b - WORK.job)))}</span>
+        </div>)}
+        {Array.from({length: n}).map((_, i) => {
+          const r = Math.floor(i / cols), c = i % cols;
+          const inRow = r === rows - 1 ? n - r * cols : cols;
+          const x = 70 + (box - (inRow * tw + (inRow - 1) * gap)) / 2 + c * (tw + gap);
+          const born = stepAt(counts.findIndex((k) => k > i) === -1 ? 4 : Math.max(0, counts.findIndex((k) => k > i)));
+          const k = popAt(t, born);
+          const talk = i === Math.floor(t * 2.5) % n;
+          return (
+            <div key={i} style={{position: 'absolute', left: x, top: y0 + r * (th + gap), width: tw, height: th, borderRadius: 26, background: 'linear-gradient(180deg, #1C2420, #101512)',
+              border: `${talk ? 5 : 2}px solid ${talk ? G1 : 'rgba(255,255,255,0.1)'}`, boxShadow: talk ? `0 0 30px rgba(59,224,106,0.4)` : 'none', boxSizing: 'border-box',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', scale: `${lerp(Math.min(1.04, k), 0.6, 1)}`, opacity: Math.min(1, k * 3)}}>
+              <Person size={Math.min(tw, th) * 0.5} i={i} />
+            </div>
+          );
+        })}
+      </Scene>
+    );
+  }
+  // D: one long day bar from 9 AM to 9 PM fills with meetings, back to back, no gaps
+  const p = (j: number) => ease(t, meetAt(j), 0.18);
+  const x0 = 90, bw = 900, seg = bw / MEETS.length;
+  const head = clamp((t - WORK.job - 0.25) / (WORK.b - WORK.job - 0.5));
   return (
-    <Scene t={t} w={HOME}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 420, display: 'flex', justifyContent: 'center'}}>
-        <div style={{position: 'relative', opacity: lerp(gone, 1, 0.4)}}>
-          <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 250, lineHeight: 1, color: 'transparent', WebkitTextStroke: '6px rgba(255,255,255,0.75)', letterSpacing: -6, opacity: ease(t, HOME.a, 0.3)}}>GYM</div>
-          <div style={{position: 'absolute', left: -20, top: '48%', height: 26, borderRadius: 14, background: '#FF4747', width: `calc(${x * 100}% + 40px)`, boxShadow: '0 4px 16px rgba(0,0,0,0.5)'}} />
-        </div>
+    <Scene t={t} w={WORK}>
+      {at(540, 640, <span style={{fontFamily: MONT, fontWeight: 900, fontSize: 210, letterSpacing: -6, whiteSpace: 'nowrap', ...GTEXT, filter: GLOW, opacity: ease(t, WORK.job, 0.3)}}>{hourLabel(9 + Math.floor(head * 12))}</span>)}
+      <div style={{position: 'absolute', left: x0, top: 840, width: bw, height: 170, borderRadius: 28, background: 'rgba(255,255,255,0.06)', border: '2px solid rgba(255,255,255,0.14)', overflow: 'hidden', opacity: ease(t, WORK.a, 0.3)}}>
+        {MEETS.map((_, j) => {
+          const k = p(j);
+          if (k <= 0) return null;
+          return <div key={j} style={{position: 'absolute', left: j * seg + 3, top: 10, width: seg - 6, height: 150, borderRadius: 16, background: `linear-gradient(180deg, ${j % 2 ? '#2FCF62' : G1}, ${G2})`,
+            boxShadow: `0 0 24px rgba(59,224,106,0.5)`, scale: `${lerp(k, 0.2, 1)} 1`, transformOrigin: '0% 50%'}} />;
+        })}
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 760, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 30}}>
-        <In3D t={t} at={HOME.band - 0.1}><Emoji name="house" size={220} /></In3D>
-        <Big t={t} at={HOME.band} text="HOME" size={230} />
-      </div>
-      {gone > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 1080, display: 'flex', justifyContent: 'center'}}><In3D t={t} at={HOME.band + 0.15} from="right"><Band size={560} stretch={stretch} /></In3D></div> : null}
+      {[['9 AM', x0], ['9 PM', x0 + bw]].map(([l, x]) => at(x as number, 1060, <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 38, color: 'rgba(255,255,255,0.6)', opacity: ease(t, WORK.a, 0.3)}}>{l}</span>, l as string))}
     </Scene>
   );
 };
+export const WORK_HIDE: Record<Opt, number[]> = {A: [12], B: [12], C: [], D: []};
+
+// ---------- "She didn't even own a dumbbell. We started with resistance band in her own room." ----------
+const DB: React.FC<{size: number; ghost?: boolean}> = ({size, ghost}) => (
+  <svg width={size} height={size * 0.4} viewBox="0 0 600 240" style={{overflow: 'visible'}}>
+    <defs>
+      <linearGradient id="dbr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4A5054" /><stop offset="0.35" stopColor="#2A2E31" /><stop offset="1" stopColor="#15181A" /></linearGradient>
+      <linearGradient id="dbc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4F7F8" /><stop offset="0.45" stopColor="#A9B2B7" /><stop offset="1" stopColor="#555C61" /></linearGradient>
+    </defs>
+    {ghost ? (
+      <g fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={6} strokeDasharray="18 14">
+        <rect x={40} y={20} width={110} height={200} rx={28} /><rect x={450} y={20} width={110} height={200} rx={28} /><rect x={150} y={102} width={300} height={36} rx={14} />
+      </g>
+    ) : (
+      <g>
+        <rect x={150} y={102} width={300} height={36} rx={14} fill="url(#dbc)" />
+        {Array.from({length: 14}).map((_, i) => <line key={i} x1={220 + i * 12} y1={106} x2={220 + i * 12} y2={134} stroke="rgba(0,0,0,0.25)" strokeWidth={3} />)}
+        {[40, 450].map((x) => (
+          <g key={x}>
+            <rect x={x} y={20} width={110} height={200} rx={28} fill="url(#dbr)" stroke="rgba(59,224,106,0.55)" strokeWidth={3} />
+            <rect x={x + 14} y={34} width={18} height={172} rx={9} fill="rgba(255,255,255,0.14)" />
+          </g>
+        ))}
+        {[150, 426].map((x) => <rect key={x} x={x} y={84} width={24} height={72} rx={7} fill="url(#dbc)" />)}
+      </g>
+    )}
+  </svg>
+);
+const DB_END = HOME.band - 0.25;
+const DbOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  const gone = ease(t, DB_END, 0.3);
+  const vis = 1 - gone;
+  if (vis <= 0) return null;
+  if (o === 'A') {
+    // giant outlined DUMBBELL, a red line strikes through it
+    const s = ease(t, 24.12 + 0.12, 0.28);
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        {at(540, 640, <Small t={t} at={23.24} text="She didn't even own a" size={56} color="rgba(255,255,255,0.85)" />)}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 720, display: 'flex', justifyContent: 'center'}}>
+          <div style={{position: 'relative', opacity: ease(t, 24.06, 0.3), scale: `${lerp(ease(t, 24.06, 0.4), 1.15, 1)}`}}>
+            <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 148, lineHeight: 1, letterSpacing: -3, color: 'transparent', WebkitTextStroke: `5px ${s > 0.5 ? 'rgba(255,255,255,0.45)' : W}`}}>DUMBBELL</div>
+            <div style={{position: 'absolute', left: -24, top: '46%', height: 24, borderRadius: 12, background: '#FF4747', width: `calc(${s * 100}% + 48px)`, boxShadow: '0 0 24px rgba(255,71,71,0.6)'}} />
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // an empty dumbbell rack: ghost outlines where her dumbbells would be
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+          {[760, 1080].map((y, r) => (
+            <g key={y} opacity={ease(t, HOME.a + r * 0.1, 0.4)}>
+              <rect x={100} y={y} width={880} height={22} rx={11} fill="#3A4044" />
+              <rect x={100} y={y} width={880} height={6} rx={3} fill="rgba(255,255,255,0.3)" />
+              {[140, 950].map((x) => <rect key={x} x={x - 12} y={y} width={24} height={1260 - y} fill="#2A2F32" />)}
+            </g>
+          ))}
+        </svg>
+        {[0, 1].map((r) => [0, 1, 2].map((c) => {
+          const i = r * 3 + c;
+          const k = ease(t, HOME.a + 0.2 + i * 0.12, 0.4);
+          return <div key={i} style={{position: 'absolute', left: 120 + c * 285, top: (r ? 1080 : 760) - 118, opacity: k * (0.7 + 0.3 * Math.sin(t * 4 + i))}}><DB size={270} ghost /></div>;
+        }))}
+        {at(540, 520, <GreenPill t={t} at={24.12} text="0" size={130} />)}
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // a counter rolls down to 0
+    const p = ease(t, HOME.a + 0.2, 24.12 - HOME.a - 0.1);
+    const v = Math.round(lerp(p, 5, 0));
+    const done = t >= 24.12;
+    return (
+      <AbsoluteFill style={{opacity: vis}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 380, display: 'flex', justifyContent: 'center'}}><In3D t={t} at={HOME.a + 0.05}><DB size={420} /></In3D></div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', filter: GLOW}}>
+          <span key={v} style={{fontFamily: MONT, fontWeight: 900, fontSize: 520, lineHeight: 1, letterSpacing: -10, fontVariantNumeric: 'tabular-nums', ...(done ? GTEXT : {color: W}), scale: `${done ? lerp(Math.min(1.08, popAt(t, 24.12)), 1.2, 1) : 1}`, display: 'inline-block'}}>{v}</span>
+        </div>
+        {at(540, 1250, <Small t={t} at={HOME.a + 0.15} text="dumbbells" size={64} color="rgba(255,255,255,0.8)" />)}
+      </AbsoluteFill>
+    );
+  }
+  // D: a dumbbell in a spotlight dissolves into green dust and leaves the floor empty
+  const d = ease(t, 24.12 + 0.05, 0.9);
+  return (
+    <AbsoluteFill style={{opacity: vis}}>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 380px 640px at 50% 52%, rgba(255,255,255,0.13), rgba(255,255,255,0) 70%)', opacity: ease(t, HOME.a, 0.4)}} />
+      <div style={{position: 'absolute', left: 540 - 300, top: 1200, width: 600, height: 70, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.18), rgba(255,255,255,0))', opacity: ease(t, HOME.a, 0.4)}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 990, display: 'flex', justifyContent: 'center', opacity: 1 - d, filter: d > 0 ? `blur(${d * 14}px)` : undefined, translate: `0 ${-d * 60}px`}}>
+        <In3D t={t} at={HOME.a + 0.05}><DB size={560} /></In3D>
+      </div>
+      {d > 0 && d < 1 ? Array.from({length: 46}).map((_, i) => {
+        const sx = 300 + ((i * 97) % 480), sy = 1020 + ((i * 53) % 200);
+        const life = clamp(d * 1.4 - (i % 7) * 0.05);
+        return <div key={i} style={{position: 'absolute', left: sx + Math.sin(i) * 60 * life, top: sy - life * (300 + (i % 5) * 80), width: 10, height: 10, borderRadius: 9, background: G1, boxShadow: `0 0 12px ${G1}`, opacity: (1 - life) * Math.min(1, life * 6)}} />;
+      }) : null}
+    </AbsoluteFill>
+  );
+};
+export const DB_HIDE: Record<Opt, number[]> = {A: [16], B: [], C: [16], D: []};
+
+const BAND_AT = HOME.band - 0.1;
+const ROOM_AT = 26.24;
+const LoopBand: React.FC<{w: number; h: number; s: number}> = ({w, h, s}) => (
+  <svg width={w + 80} height={h + 80} style={{overflow: 'visible', display: 'block'}}>
+    <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={(w / 2) * s} ry={(h / 2) * (2 - s) * 0.9} fill="none" stroke={G1} strokeWidth={30} style={{filter: `drop-shadow(0 0 22px ${G1})`}} />
+    <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={(w / 2) * s} ry={(h / 2) * (2 - s) * 0.9} fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={6} />
+  </svg>
+);
+const BandOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
+  if (t < BAND_AT - 0.02) return null;
+  const k = ease(t, BAND_AT, 0.4);
+  const st = 1 + 0.16 * Math.sin((t - BAND_AT) * 6) * Math.exp(-(t - BAND_AT) * 0.4);
+  if (o === 'A') {
+    // RESISTANCE BAND, with the words stretching like a band
+    return (
+      <AbsoluteFill>
+        {['RESISTANCE', 'BAND'].map((wd, i) => {
+          const a0 = i ? 25.88 : 25.34;
+          const q = ease(t, a0 - 0.05, 0.35);
+          const sx = 1 + 0.22 * Math.sin((t - a0) * 7) * Math.exp(-(t - a0) * 1.2) * (q > 0 ? 1 : 0);
+          return <div key={wd} style={{position: 'absolute', left: 0, right: 0, top: i ? 860 : 680, display: 'flex', justifyContent: 'center', filter: GLOW, opacity: q, scale: `${sx * lerp(q, 0.6, 1)} ${lerp(q, 0.6, 1) / Math.sqrt(sx)}`}}>
+            <span style={{fontFamily: MONT, fontWeight: 900, fontSize: i ? 230 : 150, letterSpacing: -4, lineHeight: 1, ...GTEXT}}>{wd}</span>
+          </div>;
+        })}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1150, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18}}>
+          {t >= ROOM_AT - 0.05 ? <In3D t={t} at={ROOM_AT}><Emoji name="house" size={90} /></In3D> : null}
+          <Small t={t} at={ROOM_AT + 0.05} text="in her own room" size={60} />
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // a glowing band loop stretches and snaps, then a house draws round it
+    const house = ease(t, ROOM_AT, 0.7);
+    return (
+      <AbsoluteFill>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 770, display: 'flex', justifyContent: 'center', opacity: k, scale: `${lerp(k, 0.5, 1)}`}}><LoopBand w={480} h={300} s={st} /></div>
+        <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+          <path d="M170 700 L540 400 L910 700 L910 1260 L170 1260 Z" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={14} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - house} />
+        </svg>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'C') {
+    // Ruchika cut out, with the band stretching round her like a ring
+    const ring = (front: boolean) => (
+      <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+        <path d={front ? `M${540 - 280 * st} 900 A ${280 * st} 80 0 0 0 ${540 + 280 * st} 900` : `M${540 - 280 * st} 900 A ${280 * st} 80 0 0 1 ${540 + 280 * st} 900`}
+          fill="none" stroke={front ? G1 : '#0E8C33'} strokeWidth={26} strokeLinecap="round" style={{filter: front ? `drop-shadow(0 0 18px ${G1})` : undefined}} opacity={k} />
+      </svg>
+    );
+    return (
+      <AbsoluteFill>
+        {ring(false)}
+        <div style={{position: 'absolute', left: 540 - 195, top: 320, width: 390, height: 1007, opacity: k, translate: `0 ${(1 - k) * 60}px`}}>
+          <Img src={staticFile('ruchika/ruchika_cut.png')} style={{width: '100%', height: '100%', objectFit: 'contain', filter: OUTLINE}} />
+        </div>
+        {ring(true)}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1355, display: 'flex', justifyContent: 'center'}}>
+          {t >= ROOM_AT - 0.05 ? <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '14px 30px', borderRadius: 999, background: 'rgba(255,255,255,0.1)', border: '2px solid rgba(255,255,255,0.2)', ...blurIn(ease(t, ROOM_AT, 0.35))}}>
+            <Emoji name="house" size={56} /><span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 42, color: W}}>Home workouts</span>
+          </div> : null}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  // D: her room draws itself in lines, a mat lands on the floor, the band glows on it
+  const r = ease(t, BAND_AT - 0.05, 0.9);
+  const mat = ease(t, ROOM_AT - 0.2, 0.4);
+  const line = {fill: 'none', stroke: 'rgba(255,255,255,0.8)', strokeWidth: 8, strokeLinejoin: 'round' as const, pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - r};
+  return (
+    <AbsoluteFill>
+      <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+        <path d="M540 1300 L130 1060 L130 460 L540 700 Z" {...line} />
+        <path d="M540 1300 L950 1060 L950 460 L540 700 Z" {...line} />
+        <path d="M540 700 L540 1300" {...line} />
+        <path d="M220 760 L380 852 L380 1010 L220 918 Z" {...line} stroke="rgba(255,255,255,0.5)" />
+        <path d={`M${540} 1180 L${740} 1063 L${600} 982 L${400} 1099 Z`} fill={G2} opacity={mat * 0.85} style={{filter: `drop-shadow(0 0 30px rgba(59,224,106,0.5))`}} />
+      </svg>
+      <div style={{position: 'absolute', left: 570 - 150, top: 1000, opacity: mat, scale: `${lerp(mat, 0.4, 1)}`}}>
+        <svg width={300} height={140} style={{overflow: 'visible'}}><ellipse cx={150} cy={70} rx={110 * st} ry={34 * (2 - st)} fill="none" stroke={W} strokeWidth={14} style={{filter: `drop-shadow(0 0 14px ${G1})`}} /></svg>
+      </div>
+    </AbsoluteFill>
+  );
+};
+export const BAND_HIDE: Record<Opt, number[]> = {A: [17, 18], B: [], C: [], D: []};
+const HomeScene: React.FC<{t: number; db: Opt; band: Opt}> = ({t, db, band}) => (
+  <Scene t={t} w={HOME}>
+    <DbOpt t={t} o={db} />
+    <BandOpt t={t} o={band} />
+  </Scene>
+);
 
 // ---------- Full-screen before / after: front, then side for the waist ----------
 const BA_SHOTS = [
@@ -666,54 +841,122 @@ const U60Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
 };
 
 // ---------- "all of this while working a full-time HR job, traveling, eating out, favourite foods and drinks" ----------
+const L2 = [
+  {at: 47.13, lines: ['Full-time', 'HR job'], src: '', icon: 'briefcase'},
+  {at: 48.73, lines: ['Travelling'], src: 'ruchika/life_surf.jpg', pos: '45% 50%'},
+  {at: 49.19, lines: ['Eating out'], src: 'ruchika/life_night.jpg', pos: '50% 40%'},
+  {at: 51.17, lines: ['Favourite', 'foods'], src: 'ruchika/life_concert.jpg', pos: '50% 50%'},
+  {at: 52.33, lines: ['& drinks'], src: 'ruchika/life_drink.jpg', pos: '50% 35%'},
+];
 const LIFE_PICS = ['ruchika/life_night.jpg', 'ruchika/life_surf.jpg', 'ruchika/life_concert.jpg', 'ruchika/life_beach.jpg', 'ruchika/life_drink.jpg'];
+const l2Cur = (t: number) => L2.filter((b) => t >= b.at - 0.05).length - 1;
+const lineSize = (s: string) => Math.min(190, 930 / (s.length * 0.66));
+/** the current beat's words, big and green, swapping with a blur */
+const L2Words: React.FC<{t: number; y: number; fill?: (i: number) => React.CSSProperties; scaleK?: number}> = ({t, y, fill, scaleK = 1}) => {
+  const i = l2Cur(t);
+  if (i < 0) return null;
+  // "& drinks" joins "Favourite foods" instead of replacing it
+  const shown = i === 4 ? [3, 4] : [i];
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+      {shown.flatMap((j) => L2[j].lines.map((ln, n) => {
+        const p = ease(t, L2[j].at - 0.05, 0.35);
+        const outP = j < 4 && i > j && i !== 4 ? 1 : 0;
+        const size = lineSize(ln) * scaleK * (j === 4 ? 0.7 : 1);
+        return (
+          <div key={`${j}${n}`} style={{filter: GLOW, opacity: p * (1 - outP)}}>
+            <div style={{fontFamily: MONT, fontWeight: 900, fontSize: size, letterSpacing: -size * 0.035, lineHeight: 1, whiteSpace: 'nowrap', ...(fill ? fill(j) : GTEXT),
+              translate: `0 ${(1 - p) * 30}px`, scale: `${lerp(p, 1.12, 1)}`, filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined}}>{ln}</div>
+          </div>
+        );
+      }))}
+    </div>
+  );
+};
 const Life2Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
-  const beats = [LIFE2.a + 0.2, LIFE2.trav, LIFE2.eat, LIFE2.food - 0.2, LIFE2.drinks - 0.1];
   if (o === 'A') {
-    // her photos fly at the camera out of the dark, one per beat, the last one stays
+    // her photos stream out of depth around the centre (the landing video's 2022 tunnel), words in the middle
+    const N = 26;
     return (
       <Scene t={t} w={LIFE2}>
-        <div style={{position: 'absolute', inset: 0, perspective: 1200}}>
-          {LIFE_PICS.map((src, j) => {
-            const a0 = beats[j];
-            if (t < a0 - 0.02) return null;
-            const last = j === LIFE_PICS.length - 1;
-            const nxt = last ? 99 : beats[j + 1];
-            const z = ease(t, a0, 0.6);
-            const fly = last ? 0 : ease(t, nxt - 0.05, 0.5);
-            const xs = [-180, 190, -150, 170, 0][j];
+        <AbsoluteFill style={{perspective: 900, perspectiveOrigin: '50% 46%'}}>
+          {Array.from({length: N}).map((_, i) => {
+            const ang = (i / N) * Math.PI * 2 + i * 0.9;
+            const z = ((t - LIFE2.a) * 620 + i * 130) % (N * 130) - (N * 130 - 500);
+            const k = 900 / Math.max(60, 900 - z);
+            const px = 540 + Math.cos(ang) * 470 * k, py = 880 + Math.sin(ang) * 700 * k;
+            const gap = Math.max(Math.abs(px - 540) - (470 + 150 * k), Math.abs(py - 880) - (230 + 190 * k));
+            const op = clamp((z + 1100) / 500) * clamp((560 - z) / 300) * tween(t, LIFE2.a, 0.4) * clamp(gap / 70);
             return (
-              <div key={j} style={{position: 'absolute', left: 540 - 300 + xs * (1 - z * 0.6), top: 330, width: 600, height: 750, borderRadius: 30, overflow: 'hidden', border: `8px solid ${W}`, boxShadow: '0 40px 80px -20px rgba(0,0,0,0.9)',
-                transform: `translateZ(${lerp(z, -1400, 0) + fly * 900}px)`, opacity: Math.min(1, z * 2) * (1 - fly)}}>
-                <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%'}} />
+              <div key={i} style={{position: 'absolute', left: 540 - 150 + Math.cos(ang) * 470, top: 880 - 190 + Math.sin(ang) * 700, transform: `translateZ(${z}px)`, opacity: op}}>
+                <Img src={staticFile(LIFE_PICS[i % LIFE_PICS.length])} style={{width: 300, height: 380, objectFit: 'cover', borderRadius: 20, display: 'block', border: '5px solid rgba(255,255,255,0.9)', boxSizing: 'border-box'}} />
               </div>
             );
           })}
-        </div>
+        </AbsoluteFill>
+        <div style={{position: 'absolute', left: 540 - 560, top: 880 - 320, width: 1120, height: 640, borderRadius: 999, background: 'radial-gradient(closest-side, rgba(3,8,6,0.97) 55%, rgba(3,8,6,0.8) 75%, rgba(3,8,6,0) 100%)'}} />
+        <L2Words t={t} y={760} />
       </Scene>
     );
   }
-  // B: the photos drop into a neat grid, one per beat, until her whole life is on screen
-  const cells = [[90, 280], [560, 280], [90, 740], [560, 740], [325, 1200]].map(([x, y]) => ({x, y}));
+  if (o === 'B') {
+    // each word is cut out of her photo from that moment, over a soft blurred copy of it
+    const i = l2Cur(t);
+    const bg = i >= 1 ? L2[i].src : '';
+    return (
+      <Scene t={t} w={LIFE2}>
+        {bg ? <AbsoluteFill key={bg} style={{opacity: 0.18 * ease(t, L2[i].at - 0.05, 0.4)}}><Img src={staticFile(bg)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(28px)', scale: '1.15'}} /></AbsoluteFill> : null}
+        {i === 0 ? at(540, 560, <In3D t={t} at={L2[0].at}><Emoji name="briefcase" size={200} /></In3D>) : null}
+        <L2Words t={t} y={700} scaleK={1.2} fill={(j) => j === 0 ? GTEXT : {backgroundImage: `url(${staticFile(L2[j].src.replace('.jpg', '_bright.jpg'))})`, backgroundSize: '100% auto', backgroundPosition: `50% ${40 + Math.sin(t) * 10}%`,
+          WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextStroke: '4px #3BE06A'}} />
+      </Scene>
+    );
+  }
+  if (o === 'C') {
+    // Ruchika in the middle, her photos orbiting her on a tilted ring
+    const n = LIFE_PICS.length;
+    const ring = LIFE_PICS.map((src, j) => {
+      const a = (j / n) * Math.PI * 2 + (t - LIFE2.a) * 0.9;
+      return {src, x: 540 + Math.cos(a) * 400, y: 780 + Math.sin(a) * 150, d: Math.sin(a), j};
+    });
+    const pic = (r: (typeof ring)[number]) => {
+      const s = lerp((r.d + 1) / 2, 0.55, 1);
+      return <div key={r.j} style={{position: 'absolute', left: r.x - 130 * s, top: r.y - 165 * s, width: 260 * s, height: 330 * s, borderRadius: 22 * s, overflow: 'hidden', border: `${6 * s}px solid ${W}`,
+        boxShadow: '0 20px 40px -14px rgba(0,0,0,0.9)', opacity: ease(t, LIFE2.a + 0.1 + r.j * 0.1, 0.4) * lerp((r.d + 1) / 2, 0.45, 1)}}>
+        <Img src={staticFile(r.src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%'}} /></div>;
+    };
+    const k = ease(t, LIFE2.a, 0.5);
+    return (
+      <Scene t={t} w={LIFE2}>
+        {ring.filter((r) => r.d < 0).map(pic)}
+        <div style={{position: 'absolute', left: 540 - 170, top: 300, width: 340, height: 880, opacity: k, translate: `0 ${(1 - k) * 50}px`}}>
+          <Img src={staticFile('ruchika/ruchika_cut.png')} style={{width: '100%', height: '100%', objectFit: 'contain', filter: OUTLINE}} />
+        </div>
+        {ring.filter((r) => r.d >= 0).map(pic)}
+        <L2Words t={t} y={1190} scaleK={0.62} />
+      </Scene>
+    );
+  }
+  // D: full-screen photo cuts, one per beat, with the word over each
+  const i = l2Cur(t);
+  const shot = i >= 1 ? L2[i] : null;
+  const pre = i < 0;
+  const flash = i >= 1 ? 1 - tween(t, L2[i].at - 0.05, 0.2, EASE_OUT) : 0;
   return (
     <Scene t={t} w={LIFE2}>
-      {LIFE_PICS.map((src, j) => {
-        if (t < beats[j] - 0.02) return null;
-        const k = popAt(t, beats[j]);
-        const c = cells[j];
-        return (
-          <div key={j} style={{position: 'absolute', left: c.x, top: c.y, width: 430, height: j === 4 ? 300 : 430, borderRadius: 26, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 30px 60px -20px rgba(0,0,0,0.9)',
-            scale: `${lerp(Math.min(1.04, k), 0.6, 1)}`, opacity: Math.min(1, k * 3), translate: `0 ${lerp(Math.min(1, k), -80, 0)}px`}}>
-            <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%'}} />
-          </div>
-        );
-      })}
+      {pre ? <AbsoluteFill><Img src={staticFile('ruchika/life_beach.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 45%', scale: `${lerp(clamp((t - LIFE2.a) / 3), 1.08, 1)}`}} /></AbsoluteFill> : null}
+      {shot ? <AbsoluteFill><Img src={staticFile(shot.src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: shot.pos, scale: `${lerp(clamp((t - shot.at) / 3), 1.08, 1)}`}} /></AbsoluteFill> : null}
+      {pre || shot ? <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 62%, rgba(0,0,0,0.85) 100%)'}} /> : null}
+      {i === 0 ? at(540, 600, <In3D t={t} at={L2[0].at}><Emoji name="briefcase" size={220} /></In3D>) : null}
+      <L2Words t={t} y={i === 0 ? 760 : 1080} />
+      {flash > 0 ? <AbsoluteFill style={{background: W, opacity: flash * 0.8}} /> : null}
     </Scene>
   );
 };
+export const LIFE2_HIDE = [32, 33, 34, 35];
 
-export type RuchikaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; work?: Opt; home?: Opt; u60?: Opt; life?: Opt};
-export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'A', home = 'A', u60 = 'A', life = 'A'}) => {
+export type RuchikaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; work?: Opt; db?: Opt; band?: Opt; u60?: Opt; life?: Opt};
+export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'A', db = 'A', band = 'A', u60 = 'A', life = 'A'}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
@@ -730,7 +973,7 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'A', h
       <PhotoRoll t={t} />
       <BhavikaTag t={t} />
       <WorkOpt t={t} o={work} />
-      <HomeOpt t={t} o={home} />
+      <HomeScene t={t} db={db} band={band} />
       <BARoll t={t} />
       <U60Opt t={t} o={u60} />
       <Life2Opt t={t} o={life} />
@@ -738,7 +981,7 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'A', h
   );
   const top = (
     <>
-      <LpSubs t={t} where="top" hide={u60 === 'A' ? [29] : []} />
+      <LpSubs t={t} where="top" hide={[...(u60 === 'A' ? [29] : []), ...WORK_HIDE[work], ...DB_HIDE[db], ...BAND_HIDE[band], ...LIFE2_HIDE]} />
       <EndCard t={t} />
     </>
   );
