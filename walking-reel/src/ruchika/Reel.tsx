@@ -888,7 +888,9 @@ const Life2Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
             const k = 900 / Math.max(60, 900 - z);
             const px = 540 + Math.cos(ang) * 470 * k, py = 880 + Math.sin(ang) * 700 * k;
             const gap = Math.max(Math.abs(px - 540) - (470 + 150 * k), Math.abs(py - 880) - (230 + 190 * k));
-            const op = clamp((z + 1100) / 500) * clamp((560 - z) / 300) * tween(t, LIFE2.a, 0.4) * clamp(gap / 70);
+            // and clear of the subtitle line at the bottom
+            const sub = Math.max(Math.abs(px - 540) - (380 + 150 * k), Math.abs(py - 1560) - (70 + 190 * k));
+            const op = clamp((z + 1100) / 500) * clamp((560 - z) / 300) * tween(t, LIFE2.a, 0.4) * clamp(gap / 70) * clamp(sub / 70);
             return (
               <div key={i} style={{position: 'absolute', left: 540 - 150 + Math.cos(ang) * 470, top: 880 - 190 + Math.sin(ang) * 700, transform: `translateZ(${z}px)`, opacity: op}}>
                 <Img src={staticFile(LIFE_PICS[i % LIFE_PICS.length])} style={{width: 300, height: 380, objectFit: 'cover', borderRadius: 20, display: 'block', border: '5px solid rgba(255,255,255,0.9)', boxSizing: 'border-box'}} />
