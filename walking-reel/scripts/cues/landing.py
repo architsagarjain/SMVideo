@@ -76,7 +76,6 @@ def cues(cue, rng):
             at(e['priceAt'], 'pack:y_cash', -14)
         if k == 'cta':
             at(e['steps'][0]['at'] - 0.02, 'pack:x_clickhit', -14)
-            for s in e['steps'][1:]: at(s['at'], 'pack:x_blip', -14)
         if k == 'endcard':
             at(a, 'pack:x_whip', -14)
             at(a + 0.5, 'pack:x_boom', -16)

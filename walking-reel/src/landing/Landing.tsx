@@ -821,17 +821,6 @@ const CTA: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const o = vis(t, e.a, e.b);
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <div style={{position: 'absolute', left: sideX('right', 560), top: 260, width: 560, display: 'flex', flexDirection: 'column', gap: 22, alignItems: 'flex-end'}}>
-        {e.steps.map((s: any, i: number) => {
-          const p = pop(t, s.at);
-          return (
-            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 18, scale: `${Math.max(0.01, p)}`, opacity: Math.min(1, p * 2), transformOrigin: '100% 50%'}}>
-              <div style={{padding: '12px 24px 14px', borderRadius: 14, background: 'rgba(10,14,11,0.9)', fontFamily: TIGHT, fontWeight: 750, fontSize: 40, color: W, whiteSpace: 'nowrap'}}>{s.text}</div>
-              <div style={{width: 74, height: 74, borderRadius: 99, background: `linear-gradient(180deg, ${G1}, ${G2})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TIGHT, fontWeight: 900, fontSize: 40, color: W}}>{i + 1}</div>
-            </div>
-          );
-        })}
-      </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 870, display: 'flex', justifyContent: 'center'}}>
         <Button t={t} at={e.steps[0].at} text="Book your ₹99 call" size={56} />
       </div>
