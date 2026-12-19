@@ -339,7 +339,7 @@ const G1 = '#3BE06A';
 const G2 = '#13B13E';
 const GLOW = 'drop-shadow(0 0 22px rgba(46,214,96,0.35)) drop-shadow(0 6px 16px rgba(0,0,0,0.55))';
 const GTEXT: React.CSSProperties = {backgroundImage: 'linear-gradient(180deg, #B8FFCB 0%, #4BE77A 42%, #13B13E 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'};
-const SCENES = [WORK, HOME, U60, LIFE2];
+const SCENES = [HOME, U60, LIFE2];
 const mix = (a: string, b: string, p: number) => {
   const h = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
   const x = h(a), y = h(b);
@@ -584,18 +584,47 @@ const DB: React.FC<{size: number; ghost?: boolean}> = ({size, ghost}) => (
   </svg>
 );
 const DB_END = HOME.band - 0.25;
+const DB_AT = 24.12;
+const NoSign: React.FC<{p: number; size: number}> = ({p, size}) => (
+  <svg width={size} height={size} viewBox="0 0 200 200" style={{overflow: 'visible', filter: 'drop-shadow(0 0 24px rgba(255,71,71,0.55))'}}>
+    <circle cx={100} cy={100} r={86} fill="none" stroke="#FF4747" strokeWidth={16} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(p * 1.6)} transform="rotate(-90 100 100)" />
+    <path d="M40 40 L160 160" stroke="#FF4747" strokeWidth={16} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(p * 2.5 - 1.5)} />
+  </svg>
+);
+const Photo: React.FC<{src: string; pos?: string; zoom?: number; grey?: number; style?: React.CSSProperties}> = ({src, pos = '50% 50%', zoom = 1, grey = 0, style}) => (
+  <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, scale: `${zoom}`, filter: grey > 0 ? `grayscale(${grey}) brightness(${1 - grey * 0.35})` : undefined, display: 'block', ...style}} />
+);
 const DbOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
-  const gone = ease(t, DB_END, 0.3);
-  const vis = 1 - gone;
+  const vis = 1 - ease(t, DB_END, 0.3);
   if (vis <= 0) return null;
+  const strike = ease(t, DB_AT + 0.1, 0.5);
+  const grey = ease(t, DB_AT + 0.05, 0.5);
+  const push = lerp(clamp((t - HOME.a) / 2.2), 1.12, 1.0);
   if (o === 'A') {
-    // giant outlined DUMBBELL, a red line strikes through it
-    const s = ease(t, 24.12 + 0.12, 0.28);
+    // full-screen dumbbell B-roll; as she says "dumbbell" it drains to grey and a red no-sign draws over it
+    return (
+      <AbsoluteFill style={{opacity: vis * tween(t, HOME.a, 0.18, EASE_OUT), background: '#000'}}>
+        <Photo src="ruchika/stock_db1.jpg" pos="70% 50%" zoom={push} grey={grey} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.8) 82%, rgba(0,0,0,0.86) 100%)'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 880, translate: '0 -50%', display: 'flex', justifyContent: 'center'}}>{strike > 0 ? <NoSign p={strike} size={620} /> : null}</div>
+      </AbsoluteFill>
+    );
+  }
+  if (o === 'B') {
+    // a real dumbbell photo swings in over the grid; DUMBBELL under it gets struck out
+    const s = ease(t, DB_AT + 0.12, 0.28);
     return (
       <AbsoluteFill style={{opacity: vis}}>
-        {at(540, 790, <Small t={t} at={23.24} text="She didn't even own a" size={60} color="rgba(255,255,255,0.9)" />)}
-        <div style={{position: 'absolute', left: 0, right: 0, top: 850, display: 'flex', justifyContent: 'center'}}>
-          <div style={{position: 'relative', opacity: ease(t, 24.06, 0.3), scale: `${lerp(ease(t, 24.06, 0.4), 1.15, 1)}`}}>
+        {at(540, 520, <Small t={t} at={23.24} text="She didn't even own a" size={60} color="rgba(255,255,255,0.9)" />)}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 600, display: 'flex', justifyContent: 'center'}}>
+          <In3D t={t} at={HOME.a + 0.05}>
+            <div style={{width: 860, height: 573, borderRadius: 34, overflow: 'hidden', border: `6px solid ${W}`, boxShadow: '0 40px 80px -24px rgba(0,0,0,0.9), 0 0 60px rgba(59,224,106,0.18)'}}>
+              <Photo src="ruchika/stock_db2.jpg" grey={grey} />
+            </div>
+          </In3D>
+        </div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1240, display: 'flex', justifyContent: 'center'}}>
+          <div style={{position: 'relative', opacity: ease(t, DB_AT - 0.06, 0.3)}}>
             <div style={{fontFamily: MONT, fontWeight: 900, fontSize: 148, lineHeight: 1, letterSpacing: -3, color: 'transparent', WebkitTextStroke: `6px ${s > 0.5 ? 'rgba(255,255,255,0.6)' : W}`}}>DUMBBELL</div>
             <div style={{position: 'absolute', left: -24, top: '46%', height: 24, borderRadius: 12, background: '#FF4747', width: `calc(${s * 100}% + 48px)`, boxShadow: '0 0 24px rgba(255,71,71,0.6)'}} />
           </div>
@@ -603,145 +632,79 @@ const DbOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
       </AbsoluteFill>
     );
   }
-  if (o === 'B') {
-    // an empty dumbbell rack: ghost outlines where her dumbbells would be
-    return (
-      <AbsoluteFill style={{opacity: vis}}>
-        <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
-          {[760, 1080].map((y, r) => (
-            <g key={y} opacity={ease(t, HOME.a + r * 0.1, 0.4)}>
-              <rect x={100} y={y} width={880} height={22} rx={11} fill="#3A4044" />
-              <rect x={100} y={y} width={880} height={6} rx={3} fill="rgba(255,255,255,0.3)" />
-              {[140, 950].map((x) => <rect key={x} x={x - 12} y={y} width={24} height={1260 - y} fill="#2A2F32" />)}
-            </g>
-          ))}
-        </svg>
-        {[0, 1].map((r) => [0, 1, 2].map((c) => {
-          const i = r * 3 + c;
-          const k = ease(t, HOME.a + 0.2 + i * 0.12, 0.4);
-          return <div key={i} style={{position: 'absolute', left: 120 + c * 285, top: (r ? 1080 : 760) - 118, opacity: k * (0.7 + 0.3 * Math.sin(t * 4 + i))}}><DB size={270} ghost /></div>;
-        }))}
-        {at(540, 520, <GreenPill t={t} at={24.12} text="0" size={130} />)}
-      </AbsoluteFill>
-    );
-  }
-  if (o === 'C') {
-    // a counter rolls down to 0
-    const p = ease(t, HOME.a + 0.2, 24.12 - HOME.a - 0.1);
-    const v = Math.round(lerp(p, 5, 0));
-    const done = t >= 24.12;
-    return (
-      <AbsoluteFill style={{opacity: vis}}>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 380, display: 'flex', justifyContent: 'center'}}><In3D t={t} at={HOME.a + 0.05}><DB size={420} /></In3D></div>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', filter: GLOW}}>
-          <span key={v} style={{fontFamily: MONT, fontWeight: 900, fontSize: 520, lineHeight: 1, letterSpacing: -10, fontVariantNumeric: 'tabular-nums', ...(done ? GTEXT : {color: W}), scale: `${done ? lerp(Math.min(1.08, popAt(t, 24.12)), 1.2, 1) : 1}`, display: 'inline-block'}}>{v}</span>
-        </div>
-        {at(540, 1250, <Small t={t} at={HOME.a + 0.15} text="dumbbells" size={64} color="rgba(255,255,255,0.8)" />)}
-      </AbsoluteFill>
-    );
-  }
-  // D: a dumbbell in a spotlight dissolves into green dust and leaves the floor empty
-  const d = ease(t, 24.12 + 0.05, 0.9);
+  // C: full-screen home dumbbells B-roll that drains to grey, with a "0" tag
   return (
-    <AbsoluteFill style={{opacity: vis}}>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 380px 640px at 50% 52%, rgba(255,255,255,0.13), rgba(255,255,255,0) 70%)', opacity: ease(t, HOME.a, 0.4)}} />
-      <div style={{position: 'absolute', left: 540 - 300, top: 1200, width: 600, height: 70, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.18), rgba(255,255,255,0))', opacity: ease(t, HOME.a, 0.4)}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 990, display: 'flex', justifyContent: 'center', opacity: 1 - d, filter: d > 0 ? `blur(${d * 14}px)` : undefined, translate: `0 ${-d * 60}px`}}>
-        <In3D t={t} at={HOME.a + 0.05}><DB size={560} /></In3D>
-      </div>
-      {d > 0 && d < 1 ? Array.from({length: 46}).map((_, i) => {
-        const sx = 300 + ((i * 97) % 480), sy = 1020 + ((i * 53) % 200);
-        const life = clamp(d * 1.4 - (i % 7) * 0.05);
-        return <div key={i} style={{position: 'absolute', left: sx + Math.sin(i) * 60 * life, top: sy - life * (300 + (i % 5) * 80), width: 10, height: 10, borderRadius: 9, background: G1, boxShadow: `0 0 12px ${G1}`, opacity: (1 - life) * Math.min(1, life * 6)}} />;
-      }) : null}
+    <AbsoluteFill style={{opacity: vis * tween(t, HOME.a, 0.18, EASE_OUT), background: '#000'}}>
+      <Photo src="ruchika/stock_db3.jpg" pos="55% 50%" zoom={push} grey={grey} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.8) 82%, rgba(0,0,0,0.86) 100%)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center'}}>{t >= DB_AT - 0.02 ? <GreenPill t={t} at={DB_AT} text="Owned: 0" size={64} /> : null}</div>
     </AbsoluteFill>
   );
 };
-export const DB_HIDE: Record<Opt, number[]> = {A: [16], B: [], C: [16], D: []};
+export const DB_HIDE: Record<Opt, number[]> = {A: [], B: [16], C: [], D: []};
 
 const BAND_AT = HOME.band - 0.1;
 const ROOM_AT = 26.24;
-const LoopBand: React.FC<{w: number; h: number; s: number}> = ({w, h, s}) => (
-  <svg width={w + 80} height={h + 80} style={{overflow: 'visible', display: 'block'}}>
-    <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={(w / 2) * s} ry={(h / 2) * (2 - s) * 0.9} fill="none" stroke={G1} strokeWidth={26} style={{filter: `drop-shadow(0 0 22px ${G1})`}} />
-    <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={(w / 2) * s} ry={(h / 2) * (2 - s) * 0.9} fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={5} />
-  </svg>
-);
-const BandRoll: React.FC<{t: number; children?: React.ReactNode}> = ({t, children}) => {
-  const op = tween(t, BAND_AT, 0.18, EASE_OUT);
-  const flash = 1 - tween(t, BAND_AT, 0.22, EASE_OUT);
-  return (
-    <AbsoluteFill style={{opacity: op, background: '#000'}}>
-      <Img src={staticFile('ruchika/stock_band.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '45% 40%', scale: `${lerp(clamp((t - BAND_AT) / 2.2), 1.1, 1.0)}`}} />
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 66%, rgba(0,0,0,0.75) 84%, rgba(0,0,0,0.85) 100%)'}} />
-      {children}
-      {flash > 0 ? <AbsoluteFill style={{background: W, opacity: flash * 0.8}} /> : null}
-    </AbsoluteFill>
-  );
-};
 const BandOpt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
   if (t < BAND_AT - 0.02) return null;
   const k = ease(t, BAND_AT, 0.45);
-  const st = 1 + 0.16 * Math.sin((t - BAND_AT) * 6) * Math.exp(-(t - BAND_AT) * 0.4);
-  if (o === 'A') return <BandRoll t={t} />;
-  if (o === 'B') {
-    // the same B-roll, with a "Home workout" tag landing at "in her own room"
-    const q = ease(t, ROOM_AT, 0.4);
-    return (
-      <BandRoll t={t}>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', opacity: q, translate: `0 ${(1 - q) * -20}px`}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '14px 36px 16px', borderRadius: 999, background: 'rgba(8,12,10,0.62)', border: '2px solid rgba(255,255,255,0.35)', backdropFilter: 'blur(10px)'}}>
-            <Emoji name="house" size={60} /><span style={{fontFamily: MONT, fontWeight: 900, fontSize: 48, color: G1, letterSpacing: -1}}>Home workout</span>
-          </div>
-        </div>
-      </BandRoll>
-    );
-  }
-  if (o === 'C') {
-    // gym vs home: the gym card dims and gets crossed, the home card lights up with the band
-    const x = ease(t, BAND_AT + 0.2, 0.3);
+  if (o === 'A') {
+    // gym vs home, with real photos: the gym card greys out and gets crossed, the home card lights up
+    const x = ease(t, BAND_AT + 0.25, 0.3);
     const home = ease(t, ROOM_AT - 0.1, 0.4);
-    const card = (on: boolean, children: React.ReactNode) => (
-      <div style={{width: 430, height: 620, borderRadius: 40, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 50,
-        background: on ? 'linear-gradient(180deg, rgba(32,60,42,0.95), rgba(12,26,17,0.95))' : 'rgba(30,33,32,0.9)', border: `4px solid ${on ? G1 : 'rgba(255,255,255,0.12)'}`,
-        boxShadow: on ? `0 0 ${50 * home}px rgba(59,224,106,0.55)` : 'none'}}>{children}</div>
+    const card = (on: boolean, src: string, label: string) => (
+      <div style={{width: 440, borderRadius: 40, overflow: 'hidden', boxSizing: 'border-box', background: on ? 'linear-gradient(180deg, rgba(32,60,42,0.98), rgba(12,26,17,0.98))' : 'rgba(30,33,32,0.95)',
+        border: `5px solid ${on ? G1 : 'rgba(255,255,255,0.14)'}`, boxShadow: on ? `0 0 ${60 * home}px rgba(59,224,106,0.6)` : '0 30px 60px -20px rgba(0,0,0,0.9)'}}>
+        <div style={{height: 520}}><Photo src={src} grey={on ? 0 : x} pos={on ? '50% 32%' : '55% 50%'} /></div>
+        <div style={{padding: '26px 0 30px', textAlign: 'center', fontFamily: MONT, fontWeight: 900, fontSize: 76, letterSpacing: -1, ...(on ? GTEXT : {color: 'rgba(255,255,255,0.75)'})}}>{label}</div>
+      </div>
     );
     return (
       <AbsoluteFill>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 880, translate: '0 -50%', display: 'flex', justifyContent: 'center', gap: 40}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 880, translate: '0 -50%', display: 'flex', justifyContent: 'center', gap: 36}}>
           <In3D t={t} at={BAND_AT}>
-            <div style={{position: 'relative', opacity: lerp(x, 1, 0.5)}}>
-              {card(false, <><DB size={300} /><span style={{fontFamily: MONT, fontWeight: 900, fontSize: 80, color: W}}>Gym</span></>)}
-              <svg width={430} height={620} style={{position: 'absolute', left: 0, top: 0}}>
-                <path d="M70 90 L360 530" stroke="#FF4747" strokeWidth={24} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - x} />
-                <path d="M360 90 L70 530" stroke="#FF4747" strokeWidth={24} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(x * 2 - 1)} />
+            <div style={{position: 'relative'}}>
+              {card(false, 'ruchika/stock_db3.jpg', 'Gym')}
+              <svg width={440} height={660} style={{position: 'absolute', left: 0, top: 0}}>
+                <path d="M60 80 L380 580" stroke="#FF4747" strokeWidth={24} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - x} />
+                <path d="M380 80 L60 580" stroke="#FF4747" strokeWidth={24} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(x * 2 - 1)} />
               </svg>
             </div>
           </In3D>
-          <In3D t={t} at={BAND_AT + 0.25} from="right">
-            {card(true, <><LoopBand w={260} h={150} s={st} /><span style={{fontFamily: MONT, fontWeight: 900, fontSize: 80, ...GTEXT}}>Home</span></>)}
-          </In3D>
+          <In3D t={t} at={BAND_AT + 0.25} from="right">{card(true, 'ruchika/stock_band2.jpg', 'Home')}</In3D>
         </div>
       </AbsoluteFill>
     );
   }
-  // D: a phone swings in playing her home workout, the band B-roll on its screen
-  const pr = clamp((t - BAND_AT) / (HOME.b - BAND_AT));
+  if (o === 'B') {
+    // full-screen resistance band B-roll, a "Home workout" tag lands at "in her own room"
+    const q = ease(t, ROOM_AT, 0.4);
+    const flash = 1 - tween(t, BAND_AT, 0.22, EASE_OUT);
+    return (
+      <AbsoluteFill style={{opacity: tween(t, BAND_AT, 0.18, EASE_OUT), background: '#000'}}>
+        <Photo src="ruchika/stock_band2.jpg" pos="50% 40%" zoom={lerp(clamp((t - BAND_AT) / 2.2), 1.12, 1.0)} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.75) 82%, rgba(0,0,0,0.85) 100%)'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', opacity: q, translate: `0 ${(1 - q) * -20}px`}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '14px 36px 16px', borderRadius: 999, background: 'rgba(8,12,10,0.7)', border: '2px solid rgba(255,255,255,0.35)', backdropFilter: 'blur(10px)'}}>
+            <Emoji name="house" size={60} /><span style={{fontFamily: MONT, fontWeight: 900, fontSize: 48, color: G1, letterSpacing: -1}}>Home workout</span>
+          </div>
+        </div>
+        {flash > 0 ? <AbsoluteFill style={{background: W, opacity: flash * 0.8}} /> : null}
+      </AbsoluteFill>
+    );
+  }
+  // C: the band photo swings in and stretches like a band, then a house draws round it
+  const st = 1 + 0.14 * Math.sin((t - BAND_AT) * 6) * Math.exp(-(t - BAND_AT) * 0.9);
+  const house = ease(t, ROOM_AT, 0.7);
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 880, translate: '0 -50%', display: 'flex', justifyContent: 'center', opacity: k}}>
+      <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+        <path d="M120 760 L540 390 L960 760 L960 1380 L120 1380 Z" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={14} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - house} style={{filter: `drop-shadow(0 0 16px rgba(59,224,106,0.5))`}} />
+      </svg>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1040, translate: '0 -50%', display: 'flex', justifyContent: 'center', opacity: k}}>
         <In3D t={t} at={BAND_AT}>
-          <div style={{width: 560, height: 1120, borderRadius: 80, padding: 18, boxSizing: 'border-box', background: 'linear-gradient(180deg, #2A2F2C, #0E110F)', boxShadow: '0 0 80px rgba(59,224,106,0.3), 0 40px 80px -30px rgba(0,0,0,0.9)', border: '3px solid rgba(255,255,255,0.18)'}}>
-            <div style={{position: 'relative', width: '100%', height: '100%', borderRadius: 64, overflow: 'hidden', background: '#000'}}>
-              <Img src={staticFile('ruchika/stock_band.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '45% 45%', scale: `${lerp(pr, 1.12, 1)}`}} />
-              <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 78%, rgba(0,0,0,0.7) 100%)'}} />
-              <div style={{position: 'absolute', left: 34, top: 50, display: 'flex', alignItems: 'center', gap: 12}}>
-                <Emoji name="house" size={48} /><span style={{fontFamily: TIGHT, fontWeight: 800, fontSize: 36, color: W}}>Home workout</span>
-              </div>
-              <div style={{position: 'absolute', left: 34, right: 34, bottom: 60, height: 10, borderRadius: 6, background: 'rgba(255,255,255,0.3)'}}>
-                <div style={{width: `${pr * 100}%`, height: '100%', borderRadius: 6, background: G1, boxShadow: `0 0 12px ${G1}`}} />
-              </div>
-            </div>
+          <div style={{width: 620, height: 560, borderRadius: 34, overflow: 'hidden', border: `6px solid ${W}`, scale: `${st} ${1 / Math.sqrt(st)}`, boxShadow: '0 40px 80px -24px rgba(0,0,0,0.9), 0 0 60px rgba(59,224,106,0.25)'}}>
+            <Photo src="ruchika/stock_band2.jpg" pos="50% 30%" />
           </div>
         </In3D>
       </div>
@@ -851,6 +814,13 @@ const L2 = [
   {at: 52.33, lines: ['& drinks'], src: 'ruchika/life_drink.jpg', pos: '50% 35%'},
 ];
 const LIFE_PICS = ['ruchika/life_night.jpg', 'ruchika/life_surf.jpg', 'ruchika/life_concert.jpg', 'ruchika/life_beach.jpg', 'ruchika/life_drink.jpg'];
+// 26 cards: the photo order is shuffled so the same photo never sits next to itself, and each card shows its own crop and size
+const TUN = Array.from({length: 26}, (_, i) => {
+  const order = [0, 3, 1, 4, 2, 1, 0, 4, 3, 2, 4, 1, 3, 0, 2, 3, 4, 0, 1, 2, 0, 2, 4, 1, 3, 4];
+  const r = (n: number) => ((i * 7919 + n * 104729) % 997) / 997;
+  return {src: LIFE_PICS[order[i]], w: 250 + Math.round(r(1) * 90), h: 330 + Math.round(r(2) * 90), z: 1 + r(3) * 0.7,
+    pos: `${30 + Math.round(r(4) * 40)}% ${25 + Math.round(r(5) * 45)}%`};
+});
 const l2Cur = (t: number) => L2.filter((b) => t >= b.at - 0.05).length - 1;
 const lineSize = (s: string) => Math.min(190, 930 / (s.length * 0.66));
 /** the current beat's words, big and green, swapping with a blur */
@@ -893,7 +863,9 @@ const Life2Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
             const op = clamp((z + 1100) / 500) * clamp((560 - z) / 300) * tween(t, LIFE2.a, 0.4) * clamp(gap / 70) * clamp(sub / 70);
             return (
               <div key={i} style={{position: 'absolute', left: 540 - 150 + Math.cos(ang) * 470, top: 880 - 190 + Math.sin(ang) * 700, transform: `translateZ(${z}px)`, opacity: op}}>
-                <Img src={staticFile(LIFE_PICS[i % LIFE_PICS.length])} style={{width: 300, height: 380, objectFit: 'cover', borderRadius: 20, display: 'block', border: '5px solid rgba(255,255,255,0.9)', boxSizing: 'border-box'}} />
+                <div style={{width: TUN[i].w, height: TUN[i].h, borderRadius: 20, overflow: 'hidden', border: '5px solid rgba(255,255,255,0.9)', boxSizing: 'border-box'}}>
+                  <Img src={staticFile(TUN[i].src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: TUN[i].pos, scale: `${TUN[i].z}`, transformOrigin: TUN[i].pos, display: 'block'}} />
+                </div>
               </div>
             );
           })}
@@ -960,7 +932,7 @@ const Life2Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
 export const LIFE2_HIDE = [32, 33, 34, 35];
 
 export type RuchikaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; work?: Opt; db?: Opt; band?: Opt; u60?: Opt; life?: Opt};
-export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'D', db = 'A', band = 'C', u60 = 'A', life = 'A'}) => {
+export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', band = 'A', u60 = 'A', life = 'A'}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
@@ -976,7 +948,6 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'D', d
       <RuchikaSticker t={t} />
       <PhotoRoll t={t} />
       <BhavikaTag t={t} />
-      <WorkOpt t={t} o={work} />
       <HomeScene t={t} db={db} band={band} />
       <BARoll t={t} />
       <U60Opt t={t} o={u60} />
@@ -985,7 +956,7 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', work = 'D', d
   );
   const top = (
     <>
-      <LpSubs t={t} where="top" hide={[...(u60 === 'A' ? [29] : []), ...WORK_HIDE[work], ...DB_HIDE[db], ...BAND_HIDE[band], ...LIFE2_HIDE]} />
+      <LpSubs t={t} where="top" hide={[...(u60 === 'A' ? [29] : []), ...DB_HIDE[db], ...BAND_HIDE[band], ...LIFE2_HIDE]} />
       <EndCard t={t} />
     </>
   );
