@@ -719,6 +719,170 @@ const HomeScene: React.FC<{t: number; db: Opt; band: Opt}> = ({t, db, band}) => 
   </Scene>
 );
 
+// ---------- Round 3: one scene for "didn't own a dumbbell" -> "resistance band in her own room" ----------
+export type HomeX = 'none' | 'E' | 'F' | 'G' | 'H';
+const BAND_WORD = 25.88;
+const Badge: React.FC<{p: number; ok: boolean; size?: number}> = ({p, ok, size = 120}) => {
+  if (p <= 0) return null;
+  return (
+    <div style={{width: size, height: size, flexShrink: 0, borderRadius: 999, background: ok ? `linear-gradient(180deg, ${G1}, ${G2})` : 'linear-gradient(180deg, #FF6363, #E02F2F)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: `0 0 36px ${ok ? 'rgba(59,224,106,0.6)' : 'rgba(255,71,71,0.55)'}, 0 12px 24px -10px rgba(0,0,0,0.7)`, scale: `${lerp(Math.min(1.1, p * 1.25), 0.3, 1)}`, opacity: clamp(p * 3), border: `${size * 0.05}px solid #fff`, boxSizing: 'border-box'}}>
+      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 100 100">
+        <path d={ok ? 'M18 54 L42 76 L84 26' : 'M24 24 L76 76 M76 24 L24 76'} fill="none" stroke="#fff" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(p * 1.4)} />
+      </svg>
+    </div>
+  );
+};
+const popP = (t: number, at: number) => (t < at ? 0 : popAt(t, at));
+const SubShade = () => <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 58%, rgba(0,0,0,0.55) 76%, rgba(0,0,0,0.8) 100%)'}} />;
+
+/** E: one big photo card flips in 3D — dumbbell (greys out, red cross) turns into the resistance band (green tick) */
+const HomeFlip: React.FC<{t: number}> = ({t}) => {
+  const flip = tween(t, BAND_AT - 0.05, 0.75, EASE_IN_OUT);
+  const grey = ease(t, DB_AT, 0.5);
+  const ring = ease(t, ROOM_AT, 0.9);
+  const face = (back: boolean): React.CSSProperties => ({position: 'absolute', inset: 0, borderRadius: 34, overflow: 'hidden', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+    border: back ? `7px solid ${G1}` : '7px solid rgba(255,255,255,0.92)', boxSizing: 'border-box', transform: back ? 'rotateY(180deg)' : undefined,
+    boxShadow: back ? '0 0 70px rgba(59,224,106,0.5), 0 30px 60px -20px rgba(0,0,0,0.8)' : '0 30px 60px -20px rgba(0,0,0,0.8)'});
+  return (
+    <Scene t={t} w={HOME}>
+      {ring > 0 ? <div style={{position: 'absolute', left: 540 - 520, top: 860 - 520, width: 1040, height: 1040, borderRadius: 999, border: `4px solid ${G1}`, opacity: (1 - ring) * 0.8, scale: `${lerp(ring, 0.7, 1.15)}`}} /> : null}
+      <div style={{position: 'absolute', left: 540 - 340, top: 860 - 430, width: 680, height: 860}}>
+        <In3D t={t} at={HOME.a + 0.05}>
+          <div style={{perspective: 1800}}>
+            <div style={{position: 'relative', width: 680, height: 860, transformStyle: 'preserve-3d', transform: `rotateY(${flip * 180}deg) scale(${1 + Math.sin(flip * Math.PI) * 0.06})`}}>
+              <div style={face(false)}>
+                <Photo src="ruchika/stock_db1.jpg" pos="68% 50%" zoom={lerp(clamp((t - HOME.a) / 2), 1.08, 1)} grey={grey} />
+                <div style={{position: 'absolute', right: 30, top: 30}}><Badge p={ease(t, DB_AT + 0.05, 0.45)} ok={false} /></div>
+              </div>
+              <div style={face(true)}>
+                <Photo src="ruchika/stock_band2.jpg" pos="50% 40%" zoom={lerp(clamp((t - BAND_AT) / 2), 1.1, 1)} />
+                <div style={{position: 'absolute', right: 30, top: 30}}><Badge p={ease(t, BAND_WORD, 0.45)} ok /></div>
+                <div style={{position: 'absolute', left: 30, top: 30, opacity: popP(t, ROOM_AT) > 0 ? 1 : 0}}>
+                  <div style={{width: 120, height: 120, borderRadius: 999, background: 'rgba(255,255,255,0.95)', display: 'flex', alignItems: 'center', justifyContent: 'center', scale: `${lerp(Math.min(1.1, popP(t, ROOM_AT) * 1.25), 0.3, 1)}`,
+                    boxShadow: '0 12px 24px -10px rgba(0,0,0,0.7)'}}><Emoji name="house" size={74} /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </In3D>
+      </div>
+    </Scene>
+  );
+};
+
+/** F: cinematic zoom-through — full-screen dumbbells go grey, the camera punches through them into the band, full screen */
+const HomeZoom: React.FC<{t: number}> = ({t}) => {
+  if (t < HOME.a - 0.02 || t > HOME.b + 0.32) return null;
+  const o = Math.min(tween(t, HOME.a, 0.2, EASE_OUT), 1 - tween(t, HOME.b, 0.3, EASE_IN));
+  const punch = tween(t, BAND_AT - 0.4, 0.4, EASE_IN);
+  const land = tween(t, BAND_AT, 0.55, EASE_OUT);
+  const burst = t >= BAND_AT ? 1 - tween(t, BAND_AT, 0.4, EASE_OUT) : 0;
+  return (
+    <AbsoluteFill style={{opacity: o, background: '#000'}}>
+      {t < BAND_AT + 0.05 ? (
+        <AbsoluteFill style={{opacity: 1 - punch * 0.9, filter: punch > 0 ? `blur(${punch * 18}px)` : undefined}}>
+          <Photo src="ruchika/stock_db1.jpg" pos="66% 50%" zoom={lerp(clamp((t - HOME.a) / 1.8), 1.0, 1.08) * lerp(punch, 1, 3.4)} grey={ease(t, DB_AT, 0.55)} />
+        </AbsoluteFill>
+      ) : null}
+      {t >= BAND_AT - 0.02 ? (
+        <AbsoluteFill style={{opacity: land, filter: land < 1 ? `blur(${(1 - land) * 16}px)` : undefined}}>
+          <Photo src="ruchika/stock_band2.jpg" pos="45% 45%" zoom={lerp(land, 1.7, 1.1) * lerp(clamp((t - BAND_AT - 0.55) / 1.6), 1, 0.96)} />
+        </AbsoluteFill>
+      ) : null}
+      {burst > 0 ? <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(190,255,205,0.95), rgba(59,224,106,0.6) 35%, rgba(0,0,0,0) 75%)', opacity: burst}} /> : null}
+      <SubShade />
+    </AbsoluteFill>
+  );
+};
+
+/** G: her home-gym checklist with real photos — dumbbells crossed off, resistance band and her own room ticked */
+const HOME_ROWS = [
+  {at: HOME.a + 0.15, mark: DB_AT + 0.05, ok: false, label: 'Dumbbells', src: 'ruchika/stock_db3.jpg', pos: '50% 50%'},
+  {at: BAND_AT, mark: BAND_WORD, ok: true, label: 'Resistance band', src: 'ruchika/stock_band2.jpg', pos: '50% 40%'},
+  {at: ROOM_AT - 0.1, mark: ROOM_AT + 0.25, ok: true, label: 'Her own room', src: '', pos: ''},
+];
+export const HOME_G_HIDE = [16, 17, 18];
+const HomeList: React.FC<{t: number}> = ({t}) => (
+  <Scene t={t} w={HOME}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 860, translate: '0 -50%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 42}}>
+      <Small t={t} at={HOME.a + 0.05} text="Her home gym" size={58} color="rgba(255,255,255,0.75)" />
+      {HOME_ROWS.map((r, i) => {
+        const p = ease(t, r.at, 0.45);
+        const m = ease(t, r.mark, 0.45);
+        const off = !r.ok && m > 0;
+        return (
+          <div key={i} style={{width: 960, height: 236, borderRadius: 38, display: 'flex', alignItems: 'center', gap: 38, padding: '0 38px', boxSizing: 'border-box',
+            background: r.ok && m > 0 ? 'linear-gradient(180deg, rgba(59,224,106,0.16), rgba(19,177,62,0.08))' : 'rgba(255,255,255,0.06)',
+            border: `3px solid ${r.ok && m > 0 ? G1 : 'rgba(255,255,255,0.16)'}`, boxShadow: r.ok && m > 0 ? `0 0 ${40 * m}px rgba(59,224,106,0.4)` : undefined,
+            opacity: p, translate: `${(1 - p) * -60}px 0`, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined}}>
+            <div style={{width: 168, height: 168, borderRadius: 26, overflow: 'hidden', flexShrink: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+              {r.src ? <Photo src={r.src} pos={r.pos} grey={off ? m : 0} /> : <Emoji name="house" size={118} />}
+            </div>
+            <div style={{flex: 1, fontFamily: MONT, fontWeight: 900, fontSize: 62, letterSpacing: -1.6, whiteSpace: 'nowrap', color: off ? `rgba(255,255,255,${1 - m * 0.55})` : W}}>
+              <span style={{position: 'relative', display: 'inline-block'}}>
+                {r.label}
+                {off ? <div style={{position: 'absolute', left: -8, top: '50%', height: 9, borderRadius: 9, background: '#FF4747', width: `calc(${m * 100}% + 16px)`}} /> : null}
+              </span>
+            </div>
+            <Badge p={m} ok={r.ok} size={120} />
+          </div>
+        );
+      })}
+    </div>
+  </Scene>
+);
+
+/** H: grey dumbbells stream past out of the depth, then clear for one resistance band photo that slams in and stretches */
+const HTUN = Array.from({length: 18}, (_, i) => {
+  const r = (n: number) => ((i * 7919 + n * 104729) % 997) / 997;
+  const pics = ['ruchika/stock_db1.jpg', 'ruchika/stock_db2.jpg', 'ruchika/stock_db3.jpg'];
+  return {src: pics[[0, 2, 1, 2, 0, 1, 1, 0, 2, 0, 2, 1, 2, 1, 0, 1, 2, 0][i]], w: 260 + Math.round(r(1) * 80), h: 300 + Math.round(r(2) * 80), pos: `${30 + Math.round(r(4) * 40)}% ${30 + Math.round(r(5) * 40)}%`};
+});
+const HomeTunnel: React.FC<{t: number}> = ({t}) => {
+  const N = HTUN.length;
+  const clear = tween(t, BAND_AT - 0.25, 0.4, EASE_IN);
+  const land = tween(t, BAND_AT, 0.5, EASE_OUT);
+  const stretch = t > BAND_WORD ? Math.sin(Math.min(1, (t - BAND_WORD) / 0.55) * Math.PI) * Math.exp(-(t - BAND_WORD) * 2) : 0;
+  const ring = ease(t, ROOM_AT, 0.9);
+  return (
+    <Scene t={t} w={HOME}>
+      {clear < 1 ? (
+        <AbsoluteFill style={{perspective: 900, perspectiveOrigin: '50% 46%', opacity: 1 - clear}}>
+          {HTUN.map((c, i) => {
+            const ang = (i / N) * Math.PI * 2 + i * 0.9;
+            const z = ((t - HOME.a) * 700 + i * 140) % (N * 140) - (N * 140 - 500);
+            const k = 900 / Math.max(60, 900 - z);
+            const px = 540 + Math.cos(ang) * 440 * k, py = 860 + Math.sin(ang) * 650 * k;
+            const sub = Math.max(Math.abs(px - 540) - (380 + 150 * k), Math.abs(py - 1560) - (70 + 190 * k));
+            const op = clamp((z + 1000) / 500) * clamp((560 - z) / 300) * tween(t, HOME.a, 0.4) * clamp(sub / 70) * clamp((1420 - py) / 160);
+            return (
+              <div key={i} style={{position: 'absolute', left: 540 - 150 + Math.cos(ang) * 440, top: 860 - 170 + Math.sin(ang) * 650, transform: `translateZ(${z}px)`, opacity: op}}>
+                <div style={{width: c.w, height: c.h, borderRadius: 20, overflow: 'hidden', border: '5px solid rgba(255,255,255,0.85)', boxSizing: 'border-box'}}>
+                  <Photo src={c.src} pos={c.pos} grey={0.35 + 0.65 * ease(t, DB_AT, 0.5)} />
+                </div>
+              </div>
+            );
+          })}
+        </AbsoluteFill>
+      ) : null}
+      {land > 0 ? (
+        <>
+          {ring > 0 ? <div style={{position: 'absolute', left: 540 - 500, top: 860 - 500, width: 1000, height: 1000, borderRadius: 999, border: `4px solid ${G1}`, opacity: (1 - ring) * 0.8, scale: `${lerp(ring, 0.7, 1.15)}`}} /> : null}
+          <div style={{position: 'absolute', left: 540 - 330, top: 860 - 410, width: 660, height: 820, borderRadius: 34, overflow: 'hidden', border: `7px solid ${G1}`, boxSizing: 'border-box',
+            boxShadow: '0 0 80px rgba(59,224,106,0.5), 0 30px 60px -20px rgba(0,0,0,0.8)', opacity: Math.min(1, land * 1.5),
+            transform: `scale(${lerp(land, 2.2, 1) * (1 + stretch * 0.06)}, ${lerp(land, 2.2, 1) * (1 - stretch * 0.04)}) translateY(${Math.sin((t - BAND_AT) * 1.8) * 6}px)`,
+            filter: land < 1 ? `blur(${(1 - land) * 14}px)` : undefined}}>
+            <Photo src="ruchika/stock_band2.jpg" pos="50% 40%" zoom={lerp(clamp((t - BAND_AT) / 2), 1.1, 1)} />
+          </div>
+        </>
+      ) : null}
+    </Scene>
+  );
+};
+const HomeXScene: React.FC<{t: number; o: HomeX}> = ({t, o}) =>
+  o === 'E' ? <HomeFlip t={t} /> : o === 'F' ? <HomeZoom t={t} /> : o === 'G' ? <HomeList t={t} /> : o === 'H' ? <HomeTunnel t={t} /> : null;
+
 // ---------- Full-screen before / after: front, then side for the waist ----------
 const BA_SHOTS = [
   {src: 'ruchika/before_front.jpg', at: BA.a, tag: 'Before', sub: 'Day 1'},
@@ -931,8 +1095,8 @@ const Life2Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
 };
 export const LIFE2_HIDE = [32, 33, 34, 35];
 
-export type RuchikaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; work?: Opt; db?: Opt; band?: Opt; u60?: Opt; life?: Opt};
-export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', band = 'A', u60 = 'A', life = 'A'}) => {
+export type RuchikaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; work?: Opt; db?: Opt; band?: Opt; u60?: Opt; life?: Opt; home?: HomeX};
+export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', band = 'A', u60 = 'A', life = 'A', home = 'none'}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
@@ -948,7 +1112,7 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', ban
       <RuchikaSticker t={t} />
       <PhotoRoll t={t} />
       <BhavikaTag t={t} />
-      <HomeScene t={t} db={db} band={band} />
+      {home === 'none' ? <HomeScene t={t} db={db} band={band} /> : <HomeXScene t={t} o={home} />}
       <BARoll t={t} />
       <U60Opt t={t} o={u60} />
       <Life2Opt t={t} o={life} />
@@ -956,7 +1120,7 @@ export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', ban
   );
   const top = (
     <>
-      <LpSubs t={t} where="top" hide={[...(u60 === 'A' ? [29] : []), ...DB_HIDE[db], ...BAND_HIDE[band], ...LIFE2_HIDE]} />
+      <LpSubs t={t} where="top" hide={[...(u60 === 'A' ? [29] : []), ...(home === 'none' ? [...DB_HIDE[db], ...BAND_HIDE[band]] : home === 'G' ? HOME_G_HIDE : []), ...LIFE2_HIDE]} />
       <EndCard t={t} />
     </>
   );
