@@ -1096,7 +1096,7 @@ const Life2Opt: React.FC<{t: number; o: Opt}> = ({t, o}) => {
 export const LIFE2_HIDE = [32, 33, 34, 35];
 
 export type RuchikaOpts = {layer?: 'all' | 'behind' | 'front' | 'top'; work?: Opt; db?: Opt; band?: Opt; u60?: Opt; life?: Opt; home?: HomeX};
-export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', band = 'A', u60 = 'A', life = 'A', home = 'none'}) => {
+export const RuchikaReel: React.FC<RuchikaOpts> = ({layer = 'all', db = 'A', band = 'A', u60 = 'A', life = 'A', home = 'F'}) => {
   const t = useCurrentFrame() / FPS;
   const behind = (
     <>
