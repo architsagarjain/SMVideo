@@ -19,8 +19,9 @@ def cues(cue, rng):
     at(ev['work']['a'], "pack:whoosh_fast", -16)       # her workday
     at(20.447, "pack:whoosh_soft", -15)                # "zero belief" behind her head
     at(ev['home']['a'], "pack:whoosh_fast", -16)       # dumbbell
-    at(ev['home']['db'] + 0.25, "pack:x_clickhit", -14)  # crossed out
-    at(ev['home']['band'] - 0.1, "pack:y_swoosh", -18)   # band swings in
+    at(24.26, "pack:x_clickhit", -14)                  # DUMBBELL struck out
+    at(ev['home']['band'] - 0.1, "pack:y_swoosh", -18) # gym and home cards swing in
+    at(26.14, "pack:y_ding", -19)                      # home card lights up
     at(ev['ba']['a'], "pack:whoosh_deep", -16)         # before photo, full screen
     at(ev['ba']['s1'], "pack:x_whip", -15)             # after
     at(ev['ba']['s1'] + 0.75, "pack:y_ding", -18)      # 59.7 kilos
