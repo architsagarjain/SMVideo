@@ -165,7 +165,6 @@ ev('hero', B(347), B(360), hide=True, icon='mobile', small='In', big='2022', sub
 ev('certs', B(387), B(396), hide=True, title='My certifications', items=[
     {'at': W(388) + 0.1, 'img': 'cert1'}, {'at': W(390), 'img': 'cert3'}, {'at': W(391), 'img': 'cert5'},
     {'at': W(392), 'img': 'cert2'}, {'at': W(393), 'img': 'cert4'}])
-ev('feature', W(396), B(412), side='left', img='timessquare', line1='Featured in', line2='Times Square, New York')
 ev('bullets', B(421), B(444), hide=True, title='We first understand you', items=[
     {'at': W(426), 'icon': 'target', 'text': 'Your goals'}, {'at': W(428), 'icon': 'plate', 'text': 'Your eating patterns'},
     {'at': W(431), 'icon': 'running', 'text': 'Your movement patterns'}, {'at': W(434), 'icon': 'anxious', 'text': 'Your challenges'},
@@ -175,19 +174,11 @@ ev('bullets', B(480), B(500), hide=True, title='Still on the menu', items=[
     {'at': W(493), 'icon': 'pizza', 'text': 'Meals out with friends and family'}])
 ev('hero', B(606), B(624), hide=True, icon='pill', cross=True, small='No unnecessary or', big='fancy supplements', sub='just to look complicated',
    smallAt=W(611), bigAt=W(615), subAt=W(617))
-ev('chips', W(631), B(646), side='left', stack=True, items=[
-    {'at': W(631), 'icon': 'blood', 'text': 'Latest blood work'}, {'at': W(643), 'icon': 'pill', 'text': 'Supplements only if needed'}])
-ev('chips', W(726), B(733), side='right', stack=True, items=[{'at': W(728), 'icon': 'scale', 'text': 'Not just a number on the scale', 'cross': True}])
-ev('chips', W(739), B(764), side='right', stack=True, title='Made for busy working women', items=[
-    {'at': W(745), 'icon': 'fire', 'text': 'Lose fat'}, {'at': W(747), 'icon': 'biceps', 'text': 'Build strength'},
-    {'at': W(750), 'icon': 'sparkles', 'text': 'Feel more confident'}])
 ev('bullets', B(764), B(800), hide=True, title='Maybe you', items=[
     {'at': W(765), 'icon': 'salad', 'text': "Have dieted before"}, {'at': W(770), 'icon': 'lifting', 'text': "Worked out, but couldn't stay consistent"},
     {'at': W(779), 'icon': 'clock', 'text': "Know what to do, but can't fit it in"}])
-ev('hero', B(800), B(806), hide=True, icon='cross', small="You don't need another", big='extreme plan', smallAt=W(800), bigAt=W(803))
-ev('chips', W(806), B(821), side='right', stack=True, items=[
-    {'at': W(811), 'icon': 'check', 'text': 'Something realistic'}, {'at': W(814), 'icon': 'target', 'text': 'The right guidance'}])
-ev('offer', W(844), B(858), side='right', at=W(846), priceAt=W(856))
+ev('bullets', B(800), B(821), hide=True, title='What you really need', items=[
+    {'at': W(804), 'icon': 'cross', 'text': 'No extreme plans'}, {'at': W(811), 'icon': 'check', 'text': 'Something realistic'}, {'at': W(814), 'icon': 'target', 'text': 'The right guidance'}])
 ev('bullets', B(858), B(882), hide=True, title='On our call', items=[
     {'at': W(864), 'icon': 'calendar', 'text': 'Your current routine'}, {'at': W(866), 'icon': 'target', 'text': 'Your goals'},
     {'at': W(868), 'icon': 'anxious', 'text': 'Your challenges'}, {'at': W(875), 'icon': 'clipboard', 'text': 'How the coaching programme works'}])

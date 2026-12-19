@@ -4977,7 +4977,7 @@
     2,
     4
    ],
-   "pos": "depth"
+   "pos": "chest"
   },
   {
    "s": 278.813,
@@ -5785,16 +5785,6 @@
    ]
   },
   {
-   "kind": "feature",
-   "a": 143.7,
-   "b": 150.24,
-   "hide": false,
-   "side": "left",
-   "img": "timessquare",
-   "line1": "Featured in",
-   "line2": "Times Square, New York"
-  },
-  {
    "kind": "bullets",
    "a": 152.64,
    "b": 161.807,
@@ -5867,68 +5857,6 @@
    "subAt": 220.293
   },
   {
-   "kind": "chips",
-   "a": 226.007,
-   "b": 231.407,
-   "hide": false,
-   "side": "left",
-   "stack": true,
-   "items": [
-    {
-     "at": 226.007,
-     "icon": "blood",
-     "text": "Latest blood work"
-    },
-    {
-     "at": 229.92,
-     "icon": "pill",
-     "text": "Supplements only if needed"
-    }
-   ]
-  },
-  {
-   "kind": "chips",
-   "a": 251.187,
-   "b": 252.84,
-   "hide": false,
-   "side": "right",
-   "stack": true,
-   "items": [
-    {
-     "at": 251.587,
-     "icon": "scale",
-     "text": "Not just a number on the scale",
-     "cross": true
-    }
-   ]
-  },
-  {
-   "kind": "chips",
-   "a": 255.26,
-   "b": 263.24,
-   "hide": false,
-   "side": "right",
-   "stack": true,
-   "title": "Made for busy working women",
-   "items": [
-    {
-     "at": 256.88,
-     "icon": "fire",
-     "text": "Lose fat"
-    },
-    {
-     "at": 257.66,
-     "icon": "biceps",
-     "text": "Build strength"
-    },
-    {
-     "at": 258.647,
-     "icon": "sparkles",
-     "text": "Feel more confident"
-    }
-   ]
-  },
-  {
    "kind": "bullets",
    "a": 263.24,
    "b": 272.973,
@@ -5953,24 +5881,17 @@
    ]
   },
   {
-   "kind": "hero",
+   "kind": "bullets",
    "a": 272.973,
-   "b": 275.033,
-   "hide": true,
-   "icon": "cross",
-   "small": "You don't need another",
-   "big": "extreme plan",
-   "smallAt": 273.033,
-   "bigAt": 273.833
-  },
-  {
-   "kind": "chips",
-   "a": 275.093,
    "b": 279.633,
-   "hide": false,
-   "side": "right",
-   "stack": true,
+   "hide": true,
+   "title": "What you really need",
    "items": [
+    {
+     "at": 274.133,
+     "icon": "cross",
+     "text": "No extreme plans"
+    },
     {
      "at": 276.513,
      "icon": "check",
@@ -5982,15 +5903,6 @@
      "text": "The right guidance"
     }
    ]
-  },
-  {
-   "kind": "offer",
-   "a": 286.78,
-   "b": 289.907,
-   "hide": false,
-   "side": "right",
-   "at": 286.9,
-   "priceAt": 288.84
   },
   {
    "kind": "bullets",
@@ -6151,23 +6063,18 @@
   },
   {
    "a": 252.9,
-   "b": 275.093,
+   "b": 279.693,
    "s": 1.0
   },
   {
-   "a": 275.093,
-   "b": 282.5,
-   "s": 1.14
-  },
-  {
-   "a": 282.5,
+   "a": 279.693,
    "b": 298.0,
-   "s": 1.0
+   "s": 1.14
   },
   {
    "a": 298.0,
    "b": 310.5,
-   "s": 1.14
+   "s": 1.0
   }
  ],
  "origin": [

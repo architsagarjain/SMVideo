@@ -553,8 +553,107 @@ const Price: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   );
 };
 
+// ---------- "No unnecessary or fancy supplements just to look complicated" — real photos ----------
+const SUPPS = ['supp3', 'supp1', 'supp2'];
+const XBadge: React.FC<{p: number; size?: number}> = ({p, size = 110}) => (p <= 0 ? null : (
+  <div style={{width: size, height: size, borderRadius: 999, flex: 'none', background: 'linear-gradient(180deg, #FF6363, #E02F2F)', border: `${size * 0.05}px solid #fff`, boxSizing: 'border-box',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 34px rgba(255,71,71,0.55), 0 12px 24px -10px rgba(0,0,0,0.7)', scale: `${lerp(Math.min(1.1, p * 1.25), 0.3, 1)}`, opacity: clamp01(p * 3)}}>
+    <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 100 100"><path d="M24 24 L76 76 M76 24 L24 76" fill="none" stroke="#fff" strokeWidth={15} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp01(p * 1.4)} /></svg>
+  </div>
+));
+const Strike: React.FC<{p: number}> = ({p}) => (p <= 0 ? null : (
+  <div style={{position: 'absolute', left: -14, top: '52%', height: 14, borderRadius: 14, background: '#FF4747', boxShadow: '0 0 24px rgba(255,71,71,0.6)', width: `calc(${clamp01(p) * 100}% + 28px)`}} />
+));
+const SuppWords: React.FC<{t: number; e: Ev; size?: number; strike?: boolean}> = ({t, e, size = 170, strike = true}) => (
+  <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+    <SmallText t={t} at={e.smallAt} text={e.small} size={58} />
+    <div style={{position: 'relative'}}>
+      {t > e.bigAt - 0.05 ? <BigGreen t={t} at={e.bigAt} text={e.big} size={size} /> : <div style={{height: size}} />}
+      {strike ? <Strike p={tween(t, e.bigAt + 0.55, 0.45, EASE_OUT)} /> : null}
+    </div>
+    <SmallText t={t} at={e.subAt} text={e.sub} size={54} />
+  </div>
+);
+const SuppScene: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const grey = tween(t, e.bigAt + 0.5, 0.6, EASE_OUT);
+  if (mode === 'A') {
+    // full-screen B-roll of real capsules that drains to grey; the line sits on it, big words struck through
+    const o = tween(t, e.a, 0.3, EASE_OUT);
+    return (
+      <Media style={{position: 'absolute', inset: 0, opacity: o}}>
+        <Img src={staticFile('landing/img/supp3.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 55%', scale: `${lerp(clamp01((t - e.a) / 8), 1.12, 1.0)}`,
+          filter: `grayscale(${grey}) brightness(${1 - grey * 0.25})`, display: 'block'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(0,0,0,0.72), rgba(0,0,0,0.35))'}} />
+        <AbsoluteFill style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}><SuppWords t={t} e={e} size={170} /></AbsoluteFill>
+      </Media>
+    );
+  }
+  if (mode === 'B') {
+    // three real supplement photos land in a row, each gets a red cross; the line underneath
+    const at = (i: number) => e.a + 0.15 + i * 0.35;
+    return (
+      <AbsoluteFill style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 50, paddingBottom: 40}}>
+        <div style={{display: 'flex', gap: 46}}>
+          {SUPPS.map((s, i) => {
+            const p = tween(t, at(i), 0.55, EASE_OUT);
+            const x = tween(t, e.bigAt + 0.2 + i * 0.25, 0.4, EASE_OUT);
+            return (
+              <div key={s} style={{position: 'relative', opacity: Math.min(1, p * 1.6), translate: `0 ${(1 - p) * 80}px`, scale: `${lerp(p, 0.8, 1)}`, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined}}>
+                <Media style={{width: 400, height: 300, borderRadius: 26, overflow: 'hidden', border: '6px solid rgba(255,255,255,0.92)', boxSizing: 'border-box', boxShadow: '0 30px 60px -24px rgba(0,0,0,0.85)'}}>
+                  <Img src={staticFile(`landing/img/${s}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: `grayscale(${x}) brightness(${1 - x * 0.3})`, display: 'block'}} />
+                </Media>
+                <div style={{position: 'absolute', right: -22, top: -22}}><XBadge p={x} size={96} /></div>
+              </div>
+            );
+          })}
+        </div>
+        <SuppWords t={t} e={e} size={130} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'C') {
+    // split: a full-height real photo on the left that greys out under a big red cross, the line on black at right
+    const p = tween(t, e.a, 0.6, EASE_OUT);
+    return (
+      <AbsoluteFill>
+        <Media style={{position: 'absolute', left: 0, top: 0, width: 900, height: 1080, overflow: 'hidden', opacity: p, maskImage: 'linear-gradient(90deg, #000 78%, transparent 100%)'}}>
+          <Img src={staticFile('landing/img/supp2.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '45% 50%', scale: `${lerp(clamp01((t - e.a) / 8), 1.1, 1.0)}`,
+            filter: `grayscale(${grey}) brightness(${1 - grey * 0.3})`, display: 'block'}} />
+          <div style={{position: 'absolute', left: 450 - 110, top: 540 - 110}}><XBadge p={tween(t, e.bigAt + 0.5, 0.45, EASE_OUT)} size={220} /></div>
+        </Media>
+        <div style={{position: 'absolute', left: 900, right: 40, top: 0, bottom: 40, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><SuppWords t={t} e={e} size={112} /></div>
+      </AbsoluteFill>
+    );
+  }
+  // D: real supplement photos stream out of the depth (like the 2022 screen), greyed, the line struck through in the middle
+  const N = 18;
+  return (
+    <AbsoluteFill style={{perspective: 900, perspectiveOrigin: '50% 45%'}}>
+      {Array.from({length: N}).map((_, i) => {
+        const ang = (i / N) * Math.PI * 2 + i * 0.9;
+        const z = ((t - e.a) * 520 + i * 190) % (N * 190) - (N * 190 - 500);
+        const k = 900 / Math.max(60, 900 - z);
+        const px = 960 + Math.cos(ang) * 760 * k, py = 486 + (470 + Math.sin(ang) * 420 - 486) * k;
+        const gap = Math.max(Math.abs(px - 960) - (600 + 130 * k), Math.abs(py - 520) - (230 + 150 * k));
+        const op = clamp01((z + 1100) / 500) * clamp01((560 - z) / 300) * tween(t, e.a, 0.4) * clamp01(gap / 70);
+        return (
+          <div key={i} style={{position: 'absolute', left: 960 - 150 + Math.cos(ang) * 760, top: 470 - 110 + Math.sin(ang) * 420, transform: `translateZ(${z}px)`, opacity: op}}>
+            <Media style={{width: 300, height: 220, borderRadius: 18, overflow: 'hidden', border: '4px solid rgba(255,255,255,0.85)', boxSizing: 'border-box'}}>
+              <Img src={staticFile(`landing/img/${SUPPS[(i * 7) % 3]}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${30 + ((i * 37) % 40)}% ${30 + ((i * 53) % 40)}%`, scale: `${1 + ((i * 13) % 5) * 0.12}`,
+                filter: `grayscale(${0.3 + 0.7 * grey})`, display: 'block'}} />
+            </Media>
+          </div>
+        );
+      })}
+      <div style={{position: 'absolute', zIndex: 5, left: 960 - 700, top: 540 - 330, width: 1400, height: 600, borderRadius: 999, background: 'radial-gradient(closest-side, rgba(3,8,6,0.97) 55%, rgba(3,8,6,0.8) 75%, rgba(3,8,6,0) 100%)'}} />
+      <div style={{position: 'absolute', zIndex: 6, left: 0, right: 0, top: 0, bottom: 40, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><SuppWords t={t} e={e} size={160} /></div>
+    </AbsoluteFill>
+  );
+};
+
 const Hero: React.FC<{t: number; e: Ev}> = ({t, e}) => {
   const oo = useO();
+  if (e.icon === 'pill' && oo.sp) return <Dark t={t} a={e.a}><SuppScene t={t} e={e} mode={oo.sp} /></Dark>;
   if (e.big === '2022' && oo.yr) return <Dark t={t} a={e.a}><Journey t={t} e={e} mode={oo.yr} /></Dark>;
   const p = pop(t, e.a + 0.05);
   const fl = Math.sin(t * 2) * 8;
