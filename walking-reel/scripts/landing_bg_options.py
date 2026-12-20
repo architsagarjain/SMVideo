@@ -1,5 +1,5 @@
 import sys, os, numpy as np, cv2
-os.environ['GRADE_STOPS'] = '0.6'; os.environ['GRADE_SAT'] = '1.35'
+os.environ.pop('GRADE_STOPS', None)   # start from the original, ungraded footage
 sys.argv = ['x', 'out/landing6/gsample', 'x', 'x']
 src = open('scripts/landing_hdr.py').read()
 exec(src[:src.index('enc = subprocess.Popen')])
@@ -20,15 +20,23 @@ def bg(Lb): return Lb * m + Lb * 0  # placeholder
 def comp(Lbg):  # her untouched, background replaced
     return Lbg * (1 - m) + L * m
 blurL = cv2.GaussianBlur(L, (0, 0), 7)
+def look(lift, dark, sat=1.0, blur=0, vig=0):
+    """lift = stops brighter (whole frame), dark = stops darker behind her, sat = colour, blur = bg softness, vig = darker edges"""
+    Lx = L * 2 ** lift
+    if sat != 1.0: Lx = Y(Lx) + (Lx - Y(Lx)) * sat
+    B = cv2.GaussianBlur(Lx, (0, 0), blur) if blur else Lx
+    out = B * 2 ** -dark * (1 - m) + Lx * m
+    if vig: out = out * (1 - (1 - 2 ** -vig) * vign * (1 - m))
+    return out
 OPTS = [
- ('1. Now', L),
- ('2. Background a little darker', comp(L * 2 ** -1.0)),
- ('3. Background darker', comp(L * 2 ** -1.7)),
- ('4. Background much darker', comp(L * 2 ** -2.5)),
- ('5. Darker + soft blur (depth)', comp(blurL * 2 ** -1.6)),
- ('6. Darker edges (vignette)', L * (1 - (1 - 2 ** -2.6) * vign * (1 - m))),
- ('7. Darker + less colour behind her', comp((Y(L) + (L - Y(L)) * 0.7) * 2 ** -1.6)),
- ('8. Darker + blur + vignette', comp(blurL * 2 ** -1.2) * (1 - (1 - 2 ** -1.6) * vign * (1 - m))),
+ ('1. Original (no change)', L),
+ ('2. Tiny lift, background a little darker', look(0.15, 1.0)),
+ ('3. Slight lift, background a little darker', look(0.25, 1.0)),
+ ('4. Slight lift, background darker', look(0.25, 1.4)),
+ ('5. A bit more lift, background darker', look(0.35, 1.4)),
+ ('6. Slight lift + a little colour, bg darker', look(0.25, 1.4, sat=1.1)),
+ ('7. Slight lift, bg darker + soft blur', look(0.25, 1.3, blur=4)),
+ ('8. Slight lift, bg darker + darker edges', look(0.25, 1.0, vig=1.0)),
 ]
 from PIL import Image, ImageDraw, ImageFont
 f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30)
