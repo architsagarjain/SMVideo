@@ -29,14 +29,14 @@ def look(lift, dark, sat=1.0, blur=0, vig=0):
     if vig: out = out * (1 - (1 - 2 ** -vig) * vign * (1 - m))
     return out
 OPTS = [
- ('1. Original (no change)', L),
- ('2. Tiny lift, background a little darker', look(0.15, 1.0)),
- ('3. Slight lift, background a little darker', look(0.25, 1.0)),
- ('4. Slight lift, background darker', look(0.25, 1.4)),
- ('5. A bit more lift, background darker', look(0.35, 1.4)),
- ('6. Slight lift + a little colour, bg darker', look(0.25, 1.4, sat=1.1)),
- ('7. Slight lift, bg darker + soft blur', look(0.25, 1.3, blur=4)),
- ('8. Slight lift, bg darker + darker edges', look(0.25, 1.0, vig=1.0)),
+ ('9. Tiny lift, background darker', look(0.15, 1.7)),
+ ('10. Slight lift, background darker', look(0.25, 1.7)),
+ ('11. Slight lift, background much darker', look(0.25, 2.1)),
+ ('12. A bit more lift, background much darker', look(0.35, 2.1)),
+ ('13. Slight lift + colour, bg much darker', look(0.25, 2.1, sat=1.1)),
+ ('14. Slight lift, bg darker + soft blur', look(0.25, 1.9, blur=4)),
+ ('15. Slight lift, bg darker + darker edges', look(0.25, 1.5, vig=1.3)),
+ ('16. Bg much darker + darker edges', look(0.25, 1.9, vig=1.3)),
 ]
 from PIL import Image, ImageDraw, ImageFont
 f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30)
