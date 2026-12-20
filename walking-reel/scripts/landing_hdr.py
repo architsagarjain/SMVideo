@@ -40,10 +40,10 @@ def footage_frames():
         for fr in reader(['-ss', f"{k['a']:.3f}", '-i', f, '-frames:v', str(k['n']),
                           '-vf', 'fps=30,scale=1920:1080:in_color_matrix=bt2020:in_range=tv:flags=lanczos,format=rgb48le', '-pix_fmt', 'rgb48le'], (H, W, 3), np.uint16):
             got += 1
-            yield fr.astype(np.float32) / 65535.0
+            yield grade(fr.astype(np.float32) / 65535.0)
         last = fr
         for _ in range(k['n'] - got):  # never drift: pad a short part with its last frame
-            yield last.astype(np.float32) / 65535.0
+            yield grade(last.astype(np.float32) / 65535.0)
 
 
 MATTE = os.environ.get('MATTE', 'out/landing2/matte.mp4')
@@ -71,6 +71,22 @@ REF = 0.2650
 def hlg_oetf(e):
     e = np.clip(e, 0, 1)
     return np.where(e <= 1 / 12, np.sqrt(3 * e), A_ * np.log(np.maximum(12 * e - B_, 1e-6)) + C_)
+
+
+def hlg_inv(e):
+    return np.where(e <= 0.5, e * e / 3, (np.exp((e - C_) / A_) + B_) / 12)
+
+
+# colour grade on her footage only (graphics, photos and clips on top are left as they are)
+GRADE = (np.float32(2 ** float(os.environ['GRADE_STOPS'])), np.float32(os.environ.get('GRADE_SAT', '1'))) if os.environ.get('GRADE_STOPS') else None
+LUMA = np.float32([0.2627, 0.678, 0.0593])
+
+
+def grade(fr):
+    if GRADE is None: return fr
+    L = hlg_inv(np.clip(fr, 0, 1)) * GRADE[0]
+    Y = (L * LUMA).sum(-1, keepdims=True)
+    return hlg_oetf(np.maximum(Y + (L - Y) * GRADE[1], 0)).astype(np.float32)
 
 
 def sdr_to_hlg(rgb8, boost, gamma):
