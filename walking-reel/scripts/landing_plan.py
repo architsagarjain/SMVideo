@@ -151,8 +151,9 @@ ev('bullets', B(61), B(81), hide=True, title='Most of the women I work with have
 ev('photo', W(120), B(139), side='right', img='priya_crew', tag='Client 1', role='Cabin crew', full=True, pills=[])
 ev('ba', B(139), B(152), hide=True, before='priya_before', after='priya_after', w0=72, w1=66, at0=W(146), at1=W(150),
    note='in about 3 months', noteAt=W(141), who='Client 1 · Cabin crew')
-ev('client2', B(152), B(175), hide=True, w0=85, w1=79, at0=W(167), at1=W(170), note='in 3 months', noteAt=W(173), items=[
-    {'at': W(157), 'icon': 'woman', 'text': 'Mother of three'}, {'at': W(161), 'icon': 'briefcase', 'text': 'Runs her own business'}])
+ev('photo', B(152), B(165), side='right', img='varuna_now', ratio=round(522 / 886, 4), tag='Client 2', role='Mother of 3', full=True, pills=[])
+ev('ba', B(165), B(175), hide=True, before='varuna_before', after='varuna_after', w0=85, w1=79, at0=W(167), at1=W(170),
+   note='in 3 months', noteAt=W(173), who='Client 2 · Mother of 3')
 ev('testimonial', S0, S0 + G, hide=False, segs=[{'at': S0 + LEAD, 'from': TEST_SEGS[0][0], 'dur': round(TEST_SEGS[0][1] - TEST_SEGS[0][0], 3)},
     {'at': round(S0 + LEAD + TEST_SEGS[0][1] - TEST_SEGS[0][0] + JOIN, 3), 'from': TEST_SEGS[1][0], 'dur': round(TEST_SEGS[1][1] - TEST_SEGS[1][0], 3)}])
 ev('price', B(232), B(246), hide=True, small='One-on-one call with me', at=W(239), priceAt=W(244))
@@ -172,6 +173,8 @@ ev('bullets', B(421), B(444), hide=True, title='We first understand you', items=
 ev('bullets', B(480), B(500), hide=True, title='Still on the menu', items=[
     {'at': W(490), 'icon': 'rice', 'text': 'Rice'}, {'at': W(491), 'icon': 'flatbread', 'text': 'Roti'},
     {'at': W(493), 'icon': 'pizza', 'text': 'Meals out with friends and family'}])
+WA_I = next(t['i'] for t in toks if 'whatsapp' in bare(t.get('w', t.get('t', ''))))
+ev('wa', W(WA_I) - 0.1, W(WA_I) + 2.9)   # WhatsApp logo beside her
 ev('hero', B(606), B(624), hide=True, icon='pill', cross=True, small='No unnecessary or', big='fancy supplements', sub='just to look complicated',
    smallAt=W(611), bigAt=W(615), subAt=W(617))
 ev('bullets', B(764), B(800), hide=True, title='Maybe you', items=[

@@ -1594,7 +1594,7 @@ const Client2Opt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) =>
 
 // --- client 1 photo, minimal (v2) ----------------------------------------------------------------------
 const CREW = 'landing/img/priya_crew_tall.jpg';
-const crewImg = (style: React.CSSProperties) => <Media style={{width: '100%', height: '100%'}}><Img src={staticFile(CREW)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style}} /></Media>;
+const crewImg = (style: React.CSSProperties, src: string = CREW) => <Media style={{width: '100%', height: '100%'}}><Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style}} /></Media>;
 const Label: React.FC<{t: number; at: number; tag: string; role: string; align?: 'flex-start' | 'flex-end'; size?: number; ink?: boolean}> = ({t, at, tag, role, align = 'flex-start', size = 104, ink}) => {
   const a = appear(t, at, 0.5), b = appear(t, at + 0.18, 0.6), ln = tween(t, at + 0.1, 0.6, EASE_OUT);
   return (
@@ -1611,10 +1611,12 @@ const PhotoMin: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   const k = tween(t, e.a, 0.6, EASE_OUT);
   const out = 1 - tween(t, e.b - 0.25, 0.25, EASE_IN);
   const life = clamp01((t - e.a) / (e.b - e.a));
-  const ratio = 840 / 1130;
+  const SRC = e.img && e.img !== 'priya_crew' ? `landing/img/${e.img}_tall.jpg` : CREW;
+  const ratio = e.ratio ?? 840 / 1130;
+  const crewImgS = (st: React.CSSProperties) => crewImg(st, SRC);
   const blurBg = (bright: number) => (
     <AbsoluteFill>
-      <div style={{position: 'absolute', inset: 0}}>{crewImg({filter: `blur(60px) brightness(${bright}) saturate(0.9)`, scale: '1.2'})}</div>
+      <div style={{position: 'absolute', inset: 0}}>{crewImgS({filter: `blur(60px) brightness(${bright}) saturate(0.9)`, scale: '1.2'})}</div>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 60% 75% at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.6))'}} />
     </AbsoluteFill>
   );
@@ -1625,7 +1627,7 @@ const PhotoMin: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
       <AbsoluteFill style={{opacity: out}}>
         {blurBg(0.42)}
         <div style={{position: 'absolute', left: x, top: 0, width: w, height: h, overflow: 'hidden', opacity: k, boxShadow: '0 0 120px rgba(0,0,0,0.7)'}}>
-          {crewImg({scale: `${lerp(life, 1.08, 1.0)}`})}
+          {crewImgS({scale: `${lerp(life, 1.08, 1.0)}`})}
           <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.55))'}} />
         </div>
         <div style={{position: 'absolute', left: 150, top: 380}}><Label t={t} at={e.a + 0.25} tag={e.tag} role={e.role} size={110} /></div>
@@ -1640,7 +1642,7 @@ const PhotoMin: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
         <AbsoluteFill style={{background: 'radial-gradient(circle 700px at 25% 45%, rgba(59,224,106,0.10), rgba(0,0,0,0))'}} />
         <div style={{position: 'absolute', right: 0, top: 0, width: w, height: h, opacity: k, translate: `${(1 - k) * 80}px 0`,
           maskImage: 'linear-gradient(90deg, transparent 0%, #000 22%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 22%)'}}>
-          {crewImg({scale: `${lerp(life, 1.06, 1.0)}`})}
+          {crewImgS({scale: `${lerp(life, 1.06, 1.0)}`})}
         </div>
         <div style={{position: 'absolute', left: 190, top: 390}}><Label t={t} at={e.a + 0.2} tag={e.tag} role={e.role} size={128} /></div>
       </AbsoluteFill>
@@ -1655,7 +1657,7 @@ const PhotoMin: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
         {blurBg(0.55)}
         <div style={{position: 'absolute', left: x, top: 36, width: w, height: h, borderRadius: 30, overflow: 'hidden', opacity: k, scale: `${lerp(k, 0.94, 1)}`,
           boxShadow: '0 60px 120px -40px rgba(0,0,0,0.9), 0 0 0 2px rgba(255,255,255,0.35)'}}>
-          {crewImg({scale: `${lerp(life, 1.06, 1.0)}`})}
+          {crewImgS({scale: `${lerp(life, 1.06, 1.0)}`})}
         </div>
         <div style={{position: 'absolute', right: 1920 - x + 50, top: 320, padding: '26px 34px 30px', borderRadius: 26, background: 'rgba(255,255,255,0.10)', backdropFilter: 'blur(20px)',
           border: '1.5px solid rgba(255,255,255,0.28)', boxShadow: '0 30px 60px -30px rgba(0,0,0,0.7)', ...riseIn(g, 20)}}>
@@ -1672,7 +1674,7 @@ const PhotoMin: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
         <div style={{position: 'absolute', left: x - 90, top: 20 - 90 + 10, width: w + 180, height: h + 180, borderRadius: 80, background: 'radial-gradient(ellipse, rgba(59,224,106,0.30), rgba(59,224,106,0) 70%)', opacity: k}} />
         <div style={{position: 'absolute', left: x, top: 30, width: w, height: h, borderRadius: 30, overflow: 'hidden', opacity: k, scale: `${lerp(k, 0.92, 1)}`,
           boxShadow: `0 0 0 3px ${G1}, 0 0 50px rgba(59,224,106,0.45), 0 50px 100px -40px rgba(0,0,0,0.9)`}}>
-          {crewImg({scale: `${lerp(life, 1.06, 1.0)}`})}
+          {crewImgS({scale: `${lerp(life, 1.06, 1.0)}`})}
         </div>
         <div style={{position: 'absolute', left: 230, top: 340}}><Label t={t} at={e.a + 0.25} tag={e.tag} role={e.role} size={120} /></div>
       </AbsoluteFill>
@@ -1873,6 +1875,17 @@ const TestimonialOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}
       <span style={{fontFamily: TIGHT, fontWeight: 700, fontSize: 28, letterSpacing: 4, textTransform: 'uppercase', color: W}}>{txt}</span>
     </div>
   );
+  if (mode === 'full') {
+    // the call fills the whole screen like B-roll: the iPad screen in the square recording, cropped to 16:9
+    return (
+      <AbsoluteFill style={{background: '#000'}}>
+        <Media style={{position: 'absolute', inset: 0, overflow: 'hidden', opacity: k}}>
+          <div style={{position: 'absolute', left: 0, top: Math.round(540 - 0.47 * 1920), scale: `${lerp(clamp01((t - e.a) / (e.b - e.a)), 1.0, 1.04)}`}}><TVideo t={t} e={e} size={1920} /></div>
+        </Media>
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.5))'}} />
+      </AbsoluteFill>
+    );
+  }
   if (mode === 'center') {
     // just the call, big and centred, a thin white edge
     return <Dark t={t} a={e.a}>{card({boxShadow: '0 50px 100px -40px rgba(0,0,0,0.9), 0 0 0 3px rgba(255,255,255,0.85)'})}</Dark>;
@@ -2422,10 +2435,27 @@ const CertsX: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   );
 };
 
+// WhatsApp logo that pops in beside her when she says "WhatsApp"
+const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';
+const WhatsAppSide: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const p = pop(t, e.a, 0.45);
+  const out = 1 - tween(t, e.b - 0.3, 0.3, EASE_IN);
+  const bob = Math.sin((t - e.a) * 2.2) * 6;
+  const S = 230;
+  return (
+    <div style={{position: 'absolute', left: 1440, top: 250 + bob, width: S, height: S, opacity: Math.min(1, p * 1.6) * out, scale: `${Math.max(0.01, p)}`}}>
+      <div style={{position: 'absolute', inset: -70, borderRadius: 999, background: 'radial-gradient(circle, rgba(37,211,102,0.45), rgba(37,211,102,0) 68%)'}} />
+      <div style={{position: 'absolute', inset: 0, borderRadius: 58, background: 'linear-gradient(160deg, #3BE07A, #1DAA55)', boxShadow: '0 30px 60px -20px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        <svg viewBox="0 0 24 24" width={S * 0.62} height={S * 0.62}><path d={WA_PATH} fill="#fff" /></svg>
+      </div>
+    </div>
+  );
+};
+
 const COMPONENTS: Record<string, React.FC<{t: number; e: Ev}>> = {
   nametag: NameTag, chips: Chips, stats: Stats, bullets: Bullets, photo: PhotoSide, ba: BA, client2: Client2,
   testimonial: TestimonialCut, price: Price, hero: Hero, steps: Steps, certs: Certs, feature: Feature, foods: Foods,
-  chats: Chats, offer: Offer, cta: CTA, endcard: EndCard, clip: Clip,
+  chats: Chats, offer: Offer, cta: CTA, endcard: EndCard, clip: Clip, wa: WhatsAppSide,
 };
 const FULLSCREEN = ['stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard', 'clip'];
 
@@ -2446,7 +2476,7 @@ const Footage: React.FC<{t: number}> = ({t}) => (
 
 export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Record<string, string>}> = ({layer = 'all', cap = 'tier', bg = 'grid', o = {}}) => {
   const t = useCurrentFrame() / FPS;
-  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'glow', pr: 'center', bd: 'blur', yr: 'tunnel', ct: 'coverflow', sp: 'A', ...o};
+  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'full', pr: 'center', bd: 'blur', yr: 'tunnel', ct: 'coverflow', sp: 'A', ...o};
   const FULL = (o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN).filter((k) => !(k === 'clip' && o.bd === 'pip'));
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULL.includes(e.kind) && t >= e.a && t < e.b);
@@ -2464,7 +2494,7 @@ export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Re
             return <C key={i} t={t} e={e} />;
           })}
         {full ? React.createElement(COMPONENTS[full.kind], {t, e: full}) : null}
-        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} photo={full?.kind === 'photo'} plain={full?.kind === 'testimonial' && o.tst === 'glow' ? TST_CAP : full?.kind === 'price' && o.pr === 'center' ? PRICE_CAP : undefined} /> : null}
+        {!hide ? <Captions t={t} dark={!!full} left={full?.kind === 'photo' && o.photo === 'split'} photo={full?.kind === 'photo' || (full?.kind === 'testimonial' && o.tst === 'full')} plain={full?.kind === 'testimonial' && o.tst === 'glow' ? TST_CAP : full?.kind === 'price' && o.pr === 'center' ? PRICE_CAP : undefined} /> : null}
         </>}
       </AbsoluteFill>
      </OptCtx.Provider>
