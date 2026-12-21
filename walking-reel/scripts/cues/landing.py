@@ -11,7 +11,7 @@ TS = [e for e in P['events'] if e['kind'] == 'testimonial'][0]
 # the client's call audio, at the voice level, in the testimonial gap
 INSERTS = [(S0, 'footage/landing/raw/6.mp4', s['from'], s['from'] + s['dur'], s['at'] - S0) for s in TS['segs']]
 # light background music under her voice: "Wholesome" by Kevin MacLeod (incompetech.com), CC BY 4.0
-MUSIC = ('music/wholesome_kevin_macleod.mp3', 0.0, -9)
+MUSIC = ('music/wholesome_kevin_macleod.mp3', 0.0, -4)
 FULL = ('stats', 'bullets', 'ba', 'client2', 'testimonial', 'price', 'hero', 'certs', 'foods', 'endcard', 'clip')
 
 

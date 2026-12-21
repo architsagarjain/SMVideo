@@ -148,10 +148,10 @@ ev('stats', B(27), B(45), hide=True, items=[
 ev('bullets', B(61), B(81), hide=True, title='Most of the women I work with have', items=[
     {'at': W(69), 'icon': 'briefcase', 'text': 'Demanding jobs'}, {'at': W(71), 'icon': 'house', 'text': 'Family responsibilities'},
     {'at': W(73), 'icon': 'plane', 'text': 'Frequent travel'}, {'at': W(76), 'icon': 'clock', 'text': 'Almost no time for themselves'}])
-ev('photo', W(120), B(139), side='right', img='priya_crew', tag='Client 1', role='Cabin crew', full=True, pills=[])
+ev('photo', W(120), B(139), side='right', img='priya_crew', tag='Client 1', role='Cabin crew', full=True, pills=[], chain=True)
 ev('ba', B(139), B(152), hide=True, before='priya_before', after='priya_after', w0=72, w1=66, at0=W(146), at1=W(150),
    note='in about 3 months', noteAt=W(141), who='Client 1 · Cabin crew')
-ev('photo', B(152), B(165), side='right', img='varuna_now', ratio=round(522 / 886, 4), tag='Client 2', role='Mother of 3', full=True, pills=[])
+ev('photo', B(152), B(165), side='right', img='varuna_now', ratio=round(522 / 886, 4), tag='Client 2', role='Mother of 3', full=True, pills=[], chain=True)
 ev('ba', B(165), B(175), hide=True, before='varuna_before', after='varuna_after', w0=85, w1=79, at0=W(167), at1=W(170),
    note='in 3 months', noteAt=W(173), who='Client 2 · Mother of 3')
 ev('testimonial', S0, S0 + G, hide=False, segs=[{'at': S0 + LEAD, 'from': TEST_SEGS[0][0], 'dur': round(TEST_SEGS[0][1] - TEST_SEGS[0][0], 3)},
@@ -212,6 +212,11 @@ for c in caps:
     if any(a < c['e'] and c['s'] < b for a, b in busy): continue
     if c['s'] - last_depth < 7: continue
     c['pos'] = 'depth'; last_depth = c['s']
+for c in caps:   # asked for by name
+    if 'personalised training' in ' '.join(w['t'] for w in c['w']).lower():
+        c['pos'] = 'depth'
+        for d in caps:   # keep the usual 7 s between words behind her
+            if d is not c and d['pos'] == 'depth' and abs(d['s'] - c['s']) < 7: d['pos'] = 'chest'
 
 plan = {'fps': FPS, 'frames': FRAMES, 'dur': round(OUT_DUR, 3), 'srcDur': round(SRC_DUR, 3), 'S0': S0, 'G': G,
         'caps': caps, 'events': EV, 'zoom': zoom, 'origin': [960, 420]}

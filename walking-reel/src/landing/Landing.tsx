@@ -824,14 +824,99 @@ const CTA: React.FC<{t: number; e: Ev}> = ({t, e}) => {
       <div style={{position: 'absolute', left: 0, right: 0, top: 870, display: 'flex', justifyContent: 'center'}}>
         <Button t={t} at={e.steps[0].at} text="Book your ₹99 call" size={56} />
       </div>
-      <div style={{position: 'absolute', left: 1240, top: 720 + Math.abs(Math.sin(t * 4)) * 18, scale: `${Math.max(0.01, pop(t, e.steps[0].at + 0.2))}`}}>
-        <Icon name="pointdown" size={140} />
-      </div>
     </AbsoluteFill>
   );
 };
 
+// ---------- end screen options: PeakX logo on the dark green grid ----------
+const LOGO = 'landing/img/peakx_logo.png';   // 1430 x 512, white "Peak" + neon green X
+const Logo: React.FC<{w: number; style?: React.CSSProperties}> = ({w, style}) => (
+  <Img src={staticFile(LOGO)} style={{width: w, height: Math.round((w * 512) / 1430), display: 'block', ...style}} />
+);
+const EndCardOpt: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
+  const a = e.a, k = tween(t, a, 0.7, EASE_OUT);
+  const tag = (at: number, size = 50) => <SmallText t={t} at={at} text="Fitness that works around your life" size={size} color="rgba(255,255,255,0.82)" />;
+  const btn = (at: number) => <Button t={t} at={at} text="Book your ₹99 call" size={54} />;
+  if (mode === 'B') {
+    // light sweep: the logo lands, a green beam sweeps across it, a soft ring pulses behind
+    const sweep = tween(t, a + 0.45, 0.9, EASE_IN_OUT);
+    const ring = clamp01((t - a - 0.3) / 1.6);
+    return (
+      <Dark t={t} a={a}>
+        <div style={{position: 'absolute', left: 960 - 330, top: 330 - 330, width: 660, height: 660, borderRadius: 999, border: `3px solid ${G1}`, opacity: (1 - ring) * 0.6, scale: `${lerp(ring, 0.6, 1.5)}`, boxShadow: `0 0 40px ${G1}`}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 210, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34}}>
+          <div style={{position: 'relative', opacity: k, scale: `${lerp(k, 0.85, 1)}`, filter: k < 1 ? `blur(${(1 - k) * 14}px)` : undefined, overflow: 'hidden'}}>
+            <Logo w={860} />
+            <div style={{position: 'absolute', top: -40, bottom: -40, width: 180, left: lerp(sweep, -260, 1000), background: 'linear-gradient(100deg, transparent, rgba(160,255,190,0.55), transparent)', rotate: '14deg', mixBlendMode: 'screen'}} />
+          </div>
+          {tag(a + 0.6)}
+          <div style={{marginTop: 18}}>{btn(a + 0.95)}</div>
+        </div>
+      </Dark>
+    );
+  }
+  if (mode === 'C') {
+    // community network: glowing people-dots on rings, linked by lines, turning slowly behind the logo
+    const nodes = Array.from({length: 28}, (_, i) => {
+      const ring = i % 3, r = [300, 430, 560][ring], ang = (i * 137.5 * Math.PI) / 180 + t * (ring % 2 ? 0.18 : -0.12);
+      return {x: 960 + Math.cos(ang) * r * 1.45, y: 400 + Math.sin(ang) * r * 0.62, at: a + 0.05 + (i % 14) * 0.05};
+    });
+    return (
+      <Dark t={t} a={a}>
+        <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
+          {nodes.map((n, i) => {
+            const m = nodes[(i + 3) % nodes.length], q = appear(t, Math.max(n.at, m.at) + 0.2, 0.5);
+            return <line key={'l' + i} x1={n.x} y1={n.y} x2={lerp(q, n.x, m.x)} y2={lerp(q, n.y, m.y)} stroke={G1} strokeOpacity={0.28} strokeWidth={2} />;
+          })}
+          {nodes.map((n, i) => {
+            const q = pop(t, n.at, 0.4);
+            return <circle key={'c' + i} cx={n.x} cy={n.y} r={Math.max(0.01, q) * (i % 4 === 0 ? 13 : 8)} fill={i % 4 === 0 ? G1 : '#BFF5CF'} style={{filter: `drop-shadow(0 0 10px ${G1})`}} />;
+          })}
+        </svg>
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 38% 30% at 50% 37%, rgba(3,8,6,0.92), rgba(3,8,6,0))'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 250, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30}}>
+          <div style={{opacity: k, scale: `${lerp(k, 0.8, 1)}`, filter: k < 1 ? `blur(${(1 - k) * 14}px)` : undefined}}><Logo w={760} /></div>
+          <SmallText t={t} at={a + 0.6} text="500+ clients · 1 lakh+ women in the community" size={44} color="rgba(255,255,255,0.8)" />
+          <div style={{marginTop: 14}}>{btn(a + 0.95)}</div>
+        </div>
+      </Dark>
+    );
+  }
+  if (mode === 'D') {
+    // giant X: the X from the logo draws itself huge and faint behind, the logo settles in front
+    const draw = tween(t, a, 1.1, EASE_OUT);
+    return (
+      <Dark t={t} a={a}>
+        <svg width={1920} height={1080} style={{position: 'absolute', inset: 0, opacity: 0.55}}>
+          {[[560, -80, 1360, 1160], [1360, -80, 560, 1160]].map(([x1, y1, x2, y2], i) => (
+            <line key={i} x1={x1} y1={y1} x2={lerp(draw, x1, x2)} y2={lerp(draw, y1, y2)} stroke={G1} strokeOpacity={0.35} strokeWidth={70} strokeLinecap="round" style={{filter: `drop-shadow(0 0 30px ${G1})`}} />
+          ))}
+        </svg>
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 36% 26% at 50% 34%, rgba(3,8,6,0.95), rgba(3,8,6,0))'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34}}>
+          <div style={{opacity: k, scale: `${lerp(k, 1.25, 1)}`, filter: k < 1 ? `blur(${(1 - k) * 16}px)` : undefined}}><Logo w={820} /></div>
+          {tag(a + 0.65)}
+          <div style={{marginTop: 18}}>{btn(a + 1.0)}</div>
+        </div>
+      </Dark>
+    );
+  }
+  // A: clean logo reveal: the logo rises out of a blur with a green glow under it, tagline and button below
+  return (
+    <Dark t={t} a={a}>
+      <div style={{position: 'absolute', left: 960 - 520, top: 120, width: 1040, height: 520, borderRadius: 999, background: 'radial-gradient(ellipse, rgba(59,224,106,0.30), rgba(59,224,106,0) 65%)', opacity: k}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 220, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34}}>
+        <div style={{opacity: k, translate: `0 ${(1 - k) * 60}px`, filter: k < 1 ? `blur(${(1 - k) * 18}px)` : undefined}}><Logo w={880} /></div>
+        {tag(a + 0.55)}
+        <div style={{marginTop: 18}}>{btn(a + 0.9)}</div>
+      </div>
+    </Dark>
+  );
+};
+
 const EndCard: React.FC<{t: number; e: Ev}> = ({t, e}) => {
+  const ecm = useO().ec;
+  if (ecm) return <EndCardOpt t={t} e={e} mode={ecm} />;
   const k = tween(t, e.a, 0.5, EASE_OUT);
   return (
     <Dark t={t} a={e.a}>
@@ -1609,7 +1694,7 @@ const Label: React.FC<{t: number; at: number; tag: string; role: string; align?:
 };
 const PhotoMin: React.FC<{t: number; e: Ev; mode: string}> = ({t, e, mode}) => {
   const k = tween(t, e.a, 0.6, EASE_OUT);
-  const out = 1 - tween(t, e.b - 0.25, 0.25, EASE_IN);
+  const out = e.chain ? 1 : 1 - tween(t, e.b - 0.25, 0.25, EASE_IN);
   const life = clamp01((t - e.a) / (e.b - e.a));
   const SRC = e.img && e.img !== 'priya_crew' ? `landing/img/${e.img}_tall.jpg` : CREW;
   const ratio = e.ratio ?? 840 / 1130;
@@ -2476,7 +2561,7 @@ const Footage: React.FC<{t: number}> = ({t}) => (
 
 export const Landing: React.FC<{layer?: Layer; cap?: string; bg?: string; o?: Record<string, string>}> = ({layer = 'all', cap = 'tier', bg = 'grid', o = {}}) => {
   const t = useCurrentFrame() / FPS;
-  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'full', pr: 'center', bd: 'blur', yr: 'tunnel', ct: 'coverflow', sp: 'A', ...o};
+  o = {chips: 'stack', net: 'combo', bul: 'cards', photo: 'split', c2: 'steps', nm: 'center', pc: 'pill', tst: 'glow', pr: 'center', bd: 'blur', yr: 'tunnel', ct: 'coverflow', sp: 'A', ...o};
   const FULL = (o.photo ? [...FULLSCREEN, 'photo'] : FULLSCREEN).filter((k) => !(k === 'clip' && o.bd === 'pip'));
   const active = EVENTS.filter((e) => t >= e.a && t <= e.b + 0.3);
   const full = active.find((e) => FULL.includes(e.kind) && t >= e.a && t < e.b);

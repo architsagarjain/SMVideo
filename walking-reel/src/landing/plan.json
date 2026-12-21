@@ -2895,7 +2895,7 @@
     4,
     6
    ],
-   "pos": "chest"
+   "pos": "depth"
   },
   {
    "s": 164.227,
@@ -2969,7 +2969,7 @@
     2,
     4
    ],
-   "pos": "depth"
+   "pos": "chest"
   },
   {
    "s": 168.467,
@@ -5637,7 +5637,8 @@
    "tag": "Client 1",
    "role": "Cabin crew",
    "full": true,
-   "pills": []
+   "pills": [],
+   "chain": true
   },
   {
    "kind": "ba",
@@ -5665,7 +5666,8 @@
    "tag": "Client 2",
    "role": "Mother of 3",
    "full": true,
-   "pills": []
+   "pills": [],
+   "chain": true
   },
   {
    "kind": "ba",
