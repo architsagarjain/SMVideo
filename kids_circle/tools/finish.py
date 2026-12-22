@@ -17,6 +17,7 @@ SCHOOL = "American Montessori Public School"
 TAG_IN, TAG_OUT = 0.8, 7.0          # seconds the line is on screen over the video
 TAG_Y = 482                          # pill centre: open floor inside the ring, below the teacher
 END_LEN, XFADE = 4.2, 0.7           # end screen length, crossfade into it
+BADGE_D, BADGE_M = 112, 22          # corner logo diameter and margin (px)
 
 
 def font(weight, size):
@@ -108,6 +109,34 @@ class EndScreen:
         return np.asarray(img.convert("RGB"))[..., ::-1].astype(np.float32)
 
 
+def badge_layer():
+    """Small round school logo with a white ring and soft shadow, for the top-left corner."""
+    ring = 5
+    pad = 16
+    size = BADGE_D + 2 * pad
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse((pad, pad + 4, pad + BADGE_D, pad + BADGE_D + 4), fill=(0, 0, 0, 110))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(6)))
+    s = 4
+    disc = Image.new("L", (BADGE_D * s, BADGE_D * s), 0)
+    ImageDraw.Draw(disc).ellipse((0, 0, BADGE_D * s - 1, BADGE_D * s - 1), fill=255)
+    disc = disc.resize((BADGE_D, BADGE_D), Image.LANCZOS)
+    white = Image.new("RGBA", (BADGE_D, BADGE_D), (255, 255, 255, 255)); white.putalpha(disc)
+    img.alpha_composite(white, (pad, pad))
+    lg = logo_image(BADGE_D - 2 * ring)
+    img.alpha_composite(lg, (pad + ring, pad + ring + (BADGE_D - 2 * ring - lg.height) // 2))
+    return np.asarray(img).astype(np.float32)
+
+
+def overlay_badge(frame, layer):
+    lh, lw = layer.shape[:2]
+    x = y = BADGE_M - 16
+    al = layer[..., 3:] / 255
+    frame[y:y + lh, x:x + lw] = frame[y:y + lh, x:x + lw] * (1 - al) + layer[..., 2::-1] * al
+    return frame
+
+
 def overlay_tagline(frame, t, layer):
     a = ease((t - TAG_IN) / 0.6) * (1 - ease((t - TAG_OUT) / 0.6))
     if a <= 0: return frame
@@ -124,6 +153,7 @@ def main():
     src, out = sys.argv[1], sys.argv[2]
     stills = [float(v) for v in sys.argv[4:]] if len(sys.argv) > 3 and sys.argv[3] == "--stills" else None
     layer = tagline_layer()
+    badge = badge_layer()
     end = EndScreen()
     cap = cv2.VideoCapture(src)
     frames_v = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -141,9 +171,9 @@ def main():
             ok, f = cap.read()
             f = f.astype(np.float32) if ok else last
             last = f
-            f = overlay_tagline(f.copy(), t, layer)
+            f = overlay_badge(overlay_tagline(f.copy(), t, layer), badge)
         else:
-            f = last
+            f = overlay_badge(last.copy(), badge)
         if i >= frames_v - n_x:
             te = (i - (frames_v - n_x)) / FPS
             e = end.frame(te)
