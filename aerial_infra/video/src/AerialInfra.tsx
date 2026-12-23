@@ -211,7 +211,7 @@ const MapScene: React.FC = () => {
         <svg width={W} height={H} style={{position: 'absolute', inset: 0}}>
           {dots.map(([x, y, c], i) => {
             const d = Math.hypot(x - hx, y - hy);
-            const a = ease(f, d / 40, d / 40 + 10);
+            const a = ease(f, 6 + d / 90, 6 + d / 90 + 8);
             const lit = c && f >= litAt[c] ? ease(f, litAt[c], litAt[c] + 8) : 0;
             const r = 3.4 * a + lit * 1.2;
             return <circle key={i} cx={x} cy={y} r={r} fill={lit > 0 ? `rgba(247,${Math.round(203 + 20 * lit)},${Math.round(21 + 40 * lit)},${0.35 + 0.65 * lit})` : 'rgba(156,200,255,0.26)'} />;
