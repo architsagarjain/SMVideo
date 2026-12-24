@@ -28,7 +28,8 @@ def look(lift, dark, sat=1.0, blur=0, vig=0):
     out = B * 2 ** -dark * (1 - m) + Lx * m
     if vig: out = out * (1 - (1 - 2 ** -vig) * vign * (1 - m))
     return out
-BASE = look(0.35, 1.4)          # the approved look (option 5): she is a touch brighter, the room behind darker
+NOW = look(0.35, 1.4)           # the approved look (option 5): she is a touch brighter, the room behind darker
+BASE = look(0.35, float(os.environ.get('BG', '2.0')))   # same, with the room behind her darker still
 def grade(Lx, warm=0.0, tint=0.0, con=1.0, sat=1.0, lift=0.0, split=0.0, skin=0.0):
     """colour looks on her footage, in linear light. warm: amber/blue balance, tint: magenta/green,
     con: contrast around her skin level, sat: colour, lift: milky blacks, split: teal shadows + warm highlights,
@@ -49,7 +50,8 @@ def grade(Lx, warm=0.0, tint=0.0, con=1.0, sat=1.0, lift=0.0, split=0.0, skin=0.
         L = L * (1 + skin * m * np.float32([0.6, 0.15, -0.35]))
     return np.maximum(L, 0)
 OPTS = [
- ('Now (option 5)', BASE),
+ ('Now (current video)', NOW),
+ ('Darker background, no colour change', BASE),
  ('1. Warm natural', grade(BASE, warm=0.05)),
  ('2. Golden', grade(BASE, warm=0.10, sat=1.08)),
  ('3. Cool clean', grade(BASE, warm=-0.05)),
