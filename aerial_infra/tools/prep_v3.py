@@ -1,5 +1,5 @@
 """Layers for the V3 opening, fleet and ending, cut from the user's plates in assets/wow. All layers keep the plates' own 1122x1402 geometry.
-Usage: python3 tools/prep_v3.py [open|end|fleet|hours|safety|growth|stars|people ...]"""
+Usage: python3 tools/prep_v3.py [open|end|fleet|hours|safety|growth|stars|people|logo ...]"""
 import sys, os, numpy as np, cv2
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
@@ -23,7 +23,7 @@ def membrane(im, m, grain=1.6, seed=3):
         rows += list(i[inn]); cols += list(j[inn]); vals += [-1.] * inn.sum(); q = i[~inn]; b[q] += base[yy[q], xx[q]]
     A = coo_matrix((vals + list(diag), (rows + list(range(n)), cols + list(range(n))))).tocsc()
     s[k] = np.stack([spsolve(A, b[:, c]) for c in range(3)], 1) + np.random.default_rng(seed).normal(0, grain, (n, 1)); o = im.copy(); o[y0:y1, x0:x1] = s; return o
-what = sys.argv[1:] or ["open", "end", "fleet", "hours", "safety", "growth", "stars", "people"]
+what = sys.argv[1:] or ["open", "end", "fleet", "hours", "safety", "growth", "stars", "people", "logo"]
 
 if "open" in what:
     A, B, Cc = rd("01A"), rd("01B"), rd("01C"); jpg("o_a", A); jpg("o_b", B)
@@ -42,8 +42,8 @@ if "open" in what:
     piv = np.array([962., 850.]); arm = poly([(120, 330), (330, 330), (480, 400), (660, 560), (700, 660), (900, 730), (965, 790), (965, 905), (860, 905), (680, 790), (560, 840), (330, 700), (230, 610), (120, 520)])
     w = cv2.GaussianBlur(dil(arm, 18), (0, 0), 38); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); w *= np.clip((xx - 60) / 260, 0, 1) * np.clip((1010 - xx) / 60, 0, 1)
     big = cv2.resize(Cc, None, fx=1, fy=1)
-    for k in range(48):
-        p = min(1, k / 40); p = p * p * (3 - 2 * p); th = np.deg2rad(3.2 - 7.2 * p) * w; c, s = np.cos(th), np.sin(th); dx, dy = xx - piv[0], yy - piv[1]
+    for k in range(56):                                       # one picture per output frame at the slowed-down speed
+        p = min(1, k * .75 / 40); p = p * p * (3 - 2 * p); th = np.deg2rad(3.2 - 7.2 * p) * w; c, s = np.cos(th), np.sin(th); dx, dy = xx - piv[0], yy - piv[1]
         fr = cv2.remap(big, (piv[0] + c * dx - s * dy).astype(np.float32), (piv[1] + s * dx + c * dy).astype(np.float32), cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE); cv2.imwrite(f"{OUT}/w_{k:02d}.jpg", np.clip(fr, 0, 255), [cv2.IMWRITE_JPEG_QUALITY, 93])
 
 if "end" in what:
@@ -171,4 +171,13 @@ if "people" in what:
     top = np.clip((640 - yy) / 260, 0, 1) * bl((xx > 105) & (xx < 1015), 14); inner = bl(np.abs(xx - 552) < 300, 60)
     for n, m in (("five", five), ("plus", plus), ("in", top * inner), ("out", top * (1 - inner)), ("lamps", bl((xx < 88) & (yy > 240), 9) * (1 - five) + bl((xx > 1020) & (yy > 240), 12))): png("p_" + n, P, np.clip(m, 0, 1))
     jpg("p_1", P)
+if "logo" in what:
+    G = cv2.imread("assets/logo.png").astype(np.float32); a = 1 - G.min(2) / 255; a[a < .02] = 0; col = np.clip((G - (1 - a[..., None]) * 255) / np.maximum(a, 1e-3)[..., None], 0, 255)
+    n, lab, st, ce = cv2.connectedComponentsWithStats((a > .12).astype(np.uint8)); yy, xx = np.mgrid[0:1350, 0:1080]; rr = np.hypot(xx - 534, yy - 597); lay = {k: np.zeros(a.shape, np.float32) for k in ("ring", "mark", "gem", "name", "sub")}
+    for i in range(1, n):
+        q = lab == i; x, y, w, h, ar = st[i]
+        k = "sub" if y > 935 else "name" if y > 840 else "ring" if ar > 300 and np.percentile(rr[q], 5) > 196 and w > 150 else "gem" if 530 < x < 545 and 430 < y < 445 and w < 80 else "mark"; lay[k][q] = 1
+    left = np.ones(a.shape, bool)
+    for k, m in lay.items(): m = (cv2.dilate(m, np.ones((5, 5))) > 0) & left; left &= ~m; cv2.imwrite(f"{OUT}/l_{k}.png", np.dstack([col, a * m * 255]).astype(np.uint8)); print(k, int(m.sum()))
+    print("lost", float((a * left).sum()))
 print("ok", what)

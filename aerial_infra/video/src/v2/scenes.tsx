@@ -87,7 +87,7 @@ export const Countries: React.FC = () => {
   };
   const label = (t: string, k: keyof typeof ON, dx: number, dy: number, dark = true) => {
     const p = at(PIN[k]);
-    return <Rise key={k} at={ON[k] + 8} dur={20} style={{left: p.x + dx, top: p.y + dy, whiteSpace: 'nowrap'}}><Line size={k === 'india' ? 54 : 40} weight={700} color={dark ? C.navy : C.white}>{t}</Line></Rise>;
+    return <Rise key={k} at={ON[k] + 8} dur={20} style={{left: p.x + dx, top: p.y + dy, whiteSpace: 'nowrap'}}><Line size={k === 'india' ? 74 : k === 'singapore' ? 52 : 58} weight={700} color={dark ? C.navy : C.white}>{t}</Line></Rise>;
   };
   const s = at(PIN.singapore), iw = at([480, 690]), ie = at([556, 748]), d = at(PIN.dubai), sg = mv(f, ON.singapore, ON.singapore + 14, 0, 1);
   const ring = ((f - ON.singapore) % 40) / 40;
@@ -107,11 +107,11 @@ export const Countries: React.FC = () => {
           <div style={{position: 'absolute', left: s.x - 13, top: s.y - 13, width: 26, height: 26, borderRadius: 13, background: C.yellow, transform: `scale(${sg})`}} />
           <div style={{position: 'absolute', left: s.x - 13, top: s.y - 13, width: 26, height: 26, borderRadius: 13, border: `3px solid ${C.yellow}`, transform: `scale(${1 + ring * 2.2})`, opacity: 1 - ring}} />
         </>}
-        {label('India', 'india', -70, 20)}{label('Nepal', 'nepal', 18, -78)}{label('Dubai', 'dubai', -86, 50)}{label('Singapore', 'singapore', 2, -122, false)}
+        {label('India', 'india', -100, -44)}{label('Nepal', 'nepal', 18, -78)}{label('Dubai', 'dubai', 54, 78, false)}{label('Singapore', 'singapore', -18, -122, false)}
       </Fill>
       <Fill style={{background: 'linear-gradient(180deg, #021845 0%, rgba(2,24,69,.96) 27%, rgba(2,24,69,.6) 38%, rgba(2,24,69,0) 48%)'}} />
       <Rise at={-2} style={NUM}><Head size={big}>{count}</Head></Rise>
-      <Rise at={8} style={{left: 362, top: 454}}><Line size={64} weight={700}>countries</Line></Rise>
+      <Rise at={8} style={{left: 352, top: 398}}><Head size={156} style={{lineHeight: 0.95, letterSpacing: 0}}>{count === 1 ? 'country' : 'countries'}</Head></Rise>
     </Fill>
   );
 };
@@ -136,7 +136,7 @@ export const Projects: React.FC = () => {
         ))}
       </Fill>
       <Rise at={47} style={NUM}><Head size={big}>7</Head></Rise>
-      <Rise at={55} style={{left: 350, top: 454}}><Line size={64} weight={700}>project sites</Line></Rise>
+      <Rise at={55} style={{left: 344, top: 398}}><Head size={156} style={{lineHeight: 0.95, letterSpacing: 0}}>project sites</Head></Rise>
     </Fill>
   );
 };

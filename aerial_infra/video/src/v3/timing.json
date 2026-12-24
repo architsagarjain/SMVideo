@@ -1,0 +1,13 @@
+{"T": 12, "scenes": [
+  {"name": "Intro",     "dur": 180, "orig": 120, "act": 117, "v": 1.33333333333},
+  {"name": "Growth",    "dur": 105, "orig": 60,  "act": 50,  "v": 1.5},
+  {"name": "Fleet",     "dur": 150, "orig": 105, "act": 82,  "v": 1.4},
+  {"name": "Hours",     "dur": 105, "orig": 75,  "act": 46,  "v": 1.5},
+  {"name": "Countries", "dur": 135, "orig": 105, "act": 81,  "v": 1.35},
+  {"name": "Projects",  "dur": 135, "orig": 90,  "act": 79,  "v": 1.4},
+  {"name": "Safety",    "dur": 120, "orig": 60,  "act": 50,  "v": 1.7},
+  {"name": "Stars",     "dur": 105, "orig": 60,  "act": 56,  "v": 1.5},
+  {"name": "People",    "dur": 120, "orig": 75,  "act": 58,  "v": 1.5},
+  {"name": "End",       "dur": 165, "orig": 150, "act": 110, "v": 1.25},
+  {"name": "Logo",      "dur": 120, "orig": 120, "act": 60,  "v": 1}
+]}

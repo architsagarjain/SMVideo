@@ -1,7 +1,7 @@
 // V3 set pieces: 2026 built and lit, the fleet revealed in the hangar, and the 7 lowered to make 2027.
 import React from 'react';
 import {Img} from 'remotion';
-import {C, Fill, Head, INOUT, Line, M, mv, OUT, Rise, SOFT, src, useF} from '../v2/kit';
+import {C, Fill, Head, INOUT, M, mv, OUT, Rise, SOFT, src, useF} from '../v2/kit';
 import {random} from 'remotion';
 import SHIELD from './shield.json';
 import {Bloom, Flash, L, Mist, Motes, PH, PW, Sparks, Stage, strike, v3, Water} from './fx';
@@ -11,7 +11,7 @@ const pulse = (f: number, at: number, d: number) => (f < at ? 0 : Math.exp(-(f -
 // ---------- opening, 120 frames. 0 spanner on the bolt, 30 spark bloom, pull back, 66-90 numerals strike, 90 sunrise
 export const LIGHTS = [66, 74, 82, 90];
 export const Intro: React.FC = () => {
-  const f = useF(), wide = f >= 32, k = Math.max(0, Math.min(47, f + 6));
+  const f = useF(), wide = f >= 32, k = Math.max(0, Math.min(55, Math.round((f + 6) / 0.75)));
   const p = mv(f, 32, 78, 0, 1, OUT), s = Math.exp(Math.log(4.2) * (1 - p)) * mv(f, 60, 144, 1, 1.045, lin), sun = mv(f, 88, 106, 0, 1, SOFT);
   return (
     <Fill style={{backgroundColor: '#04102C', overflow: 'hidden'}}>
@@ -41,7 +41,7 @@ export const Intro: React.FC = () => {
       <Flash o={pulse(f, 90, 5) * 0.14} />
       <Fill style={{background: 'linear-gradient(180deg, rgba(2,10,38,.5) 0%, rgba(2,10,38,0) 30%)', opacity: mv(f, 78, 92, 0, 1)}} />
       <Rise at={84} dur={26} style={{left: M - 4, top: 84, whiteSpace: 'nowrap'}}><Head size={196} style={{lineHeight: 0.95}}>Aerial Infra</Head></Rise>
-      <Rise at={92} style={{left: M, top: 276}}><Line size={62} weight={500}>The year in review</Line></Rise>
+      <Rise at={92} style={{left: M - 1, top: 272, whiteSpace: 'nowrap'}}><Head size={104} style={{lineHeight: 0.95, letterSpacing: 0}}>The year in review</Head></Rise>
     </Fill>
   );
 };
@@ -76,8 +76,8 @@ export const Fleet: React.FC = () => {
       </Stage>
       <Fill style={{background: 'linear-gradient(180deg, #02050D 0%, #02050D 8%, rgba(2,5,13,0) 26%)'}} />
       {n > 0 && <div style={{position: 'absolute', left: M - 8, top: 78}}><Head size={330} style={{lineHeight: 0.8, transformOrigin: '0 100%', transform: `scale(${1 + 0.1 * pulse(f, ON[n - 1], 4)})`}}>{n}</Head></div>}
-      <Rise at={10} style={{left: 262, top: 92}}><Head size={150} style={{lineHeight: 0.95}}>machines</Head></Rise>
-      <Rise at={DOORS + 6} style={{left: 266, top: 250}}><Line size={50} weight={700} color={C.yellow}>2 added this year</Line></Rise>
+      <Rise at={10} style={{left: 262, top: 92}}><Head size={150} style={{lineHeight: 0.95}}>{n < 2 ? 'machine' : 'machines'}</Head></Rise>
+      <Rise at={DOORS + 6} style={{left: 264, top: 236, whiteSpace: 'nowrap'}}><Head size={98} color={C.yellow} style={{lineHeight: 0.95, letterSpacing: 0}}>2 added this year</Head></Rise>
     </Fill>
   );
 };
@@ -113,8 +113,8 @@ export const Growth: React.FC = () => {
         <Motes f={f} o={lit * 0.8} y0={300} />
       </Stage>
       <Fill style={{background: 'linear-gradient(150deg, rgba(2,12,46,.5) 0%, rgba(2,12,46,0) 38%)'}} />
-      <Rise at={2} style={{left: M - 8, top: 100}}><Head size={430} style={{fontVariantNumeric: 'tabular-nums'}}>{Math.max(0, Math.min(8, Math.round(mv(f, 0, done, 0, 8, lin))))}%</Head></Rise>
-      <Rise at={10} style={{left: M, top: 440}}><Line size={64} weight={700}>growth</Line></Rise>
+      <Rise at={2} style={{left: M - 8, top: 84}}><Head size={340} style={{fontVariantNumeric: 'tabular-nums'}}>{Math.max(0, Math.min(8, Math.round(mv(f, 0, done, 0, 8, lin))))}%</Head></Rise>
+      <Rise at={10} style={{left: M - 4, top: 344}}><Head size={136} style={{lineHeight: 0.95, letterSpacing: 0}}>growth</Head></Rise>
     </Fill>
   );
 };
@@ -144,8 +144,8 @@ export const Hours: React.FC = () => {
         <Mist f={f} y={1050} color="rgba(255,176,96,.3)" o={0.5} />
       </Stage>
       <Fill style={{background: 'linear-gradient(0deg, rgba(2,6,20,.86) 0%, rgba(2,6,20,.55) 14%, rgba(2,6,20,0) 28%)'}} />
-      <Rise at={0} style={{left: M - 8, top: 1128}}><Head size={240} style={{fontVariantNumeric: 'tabular-nums'}}>{(Math.round(mv(f, 0, 42, 0, 250, INOUT)) * 10).toLocaleString('en-IN')}+</Head></Rise>
-      <Rise at={10} style={{left: 712, top: 1238, whiteSpace: 'nowrap'}}><Line size={56} weight={700}>hours on site</Line></Rise>
+      <Rise at={0} style={{left: M - 8, top: 1112}}><Head size={240} style={{fontVariantNumeric: 'tabular-nums'}}>{(Math.round(mv(f, 0, 42, 0, 250, INOUT)) * 10).toLocaleString('en-IN')}+</Head></Rise>
+      <Rise at={10} style={{left: 706, top: 1106, whiteSpace: 'nowrap'}}><Head size={112} style={{lineHeight: 0.9, letterSpacing: 0}}>hours<br />on site</Head></Rise>
     </Fill>
   );
 };
@@ -194,7 +194,7 @@ export const Stars: React.FC = () => {
       </Stage>
       <Fill style={{background: 'linear-gradient(180deg, rgba(2,8,30,.6) 0%, rgba(2,8,30,0) 28%)', opacity: mv(f, 22, 36, 0, 1)}} />
       <Rise at={26} style={{left: M - 4, top: 84, whiteSpace: 'nowrap'}}><Head size={190} style={{lineHeight: 0.95}}>5-star rated</Head></Rise>
-      <Rise at={33} style={{left: M, top: 270}}><Line size={56} weight={700}>on Justdial</Line></Rise>
+      <Rise at={33} style={{left: M - 2, top: 258, whiteSpace: 'nowrap'}}><Head size={118} color={C.yellow} style={{lineHeight: 0.95, letterSpacing: 0}}>on Justdial</Head></Rise>
     </Fill>
   );
 };
@@ -220,9 +220,9 @@ export const People: React.FC = () => {
         <div style={{...box, height: 1200, mixBlendMode: 'screen', opacity: rim, WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: '640px auto', maskSize: '640px auto', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', background: 'linear-gradient(90deg, rgba(255,176,72,.85) 0%, rgba(255,160,60,.18) 24%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 74%, rgba(70,130,255,.7) 100%), linear-gradient(180deg, rgba(90,150,255,.55) 0%, rgba(0,0,0,0) 14%)'}} />
       </div>
       <Fill style={{background: 'linear-gradient(180deg, rgba(3,9,28,0) 62%, rgba(3,9,28,.93) 86%)'}} />
-      <Rise at={24} style={{left: M, top: 938}}><Head size={124} style={{lineHeight: 0.95, letterSpacing: 0}}>years</Head></Rise>
-      <Rise at={28} style={{left: M, top: 1118, whiteSpace: 'nowrap'}}><Head size={132} style={{lineHeight: 0.98, wordSpacing: '0.06em'}}>Suraj Kumar Pandey</Head></Rise>
-      <Rise at={35} style={{left: M, top: 1252}}><Line size={42} color={C.yellow} weight={700}>Head of Operations</Line></Rise>
+      <Rise at={24} style={{left: M, top: 922}}><Head size={136} style={{lineHeight: 0.95, letterSpacing: 0}}>years</Head></Rise>
+      <Rise at={28} style={{left: M, top: 1088, whiteSpace: 'nowrap'}}><Head size={132} style={{lineHeight: 0.98, wordSpacing: '0.06em'}}>Suraj Kumar Pandey</Head></Rise>
+      <Rise at={35} style={{left: M, top: 1216, whiteSpace: 'nowrap'}}><Head size={94} color={C.yellow} style={{lineHeight: 0.95, letterSpacing: 0}}>Head of Operations</Head></Rise>
     </Fill>
   );
 };
@@ -261,9 +261,31 @@ export const End: React.FC = () => {
         <Motes f={f} n={70} o={on} y0={60} />
       </Stage>
       <Flash o={pulse(f, LAND, 5) * 0.16} />
-      <Rise at={LAND + 36} style={{left: M, top: 84}}><Line size={48} weight={700}>Aerial Infra</Line></Rise>
-      <Rise at={LAND + 8} dur={28} style={{left: M - 4, top: 160, whiteSpace: 'nowrap'}}><Head size={220} style={{lineHeight: 0.95}}>Thank you</Head></Rise>
-      <Rise at={LAND + 20} dur={28} style={{left: M - 2, top: 404, whiteSpace: 'nowrap'}}><Head size={118} color={C.yellow} style={{lineHeight: 0.95, letterSpacing: 0}}>See you higher in</Head></Rise>
+      <Rise at={LAND + 8} dur={28} style={{left: M - 4, top: 92, whiteSpace: 'nowrap'}}><Head size={216} style={{lineHeight: 0.95}}>Thank you</Head></Rise>
+      <Rise at={LAND + 20} dur={28} style={{left: M - 2, top: 338, whiteSpace: 'nowrap'}}><Head size={128} color={C.yellow} style={{lineHeight: 0.95, letterSpacing: 0}}>See you higher in</Head></Rise>
+    </Fill>
+  );
+};
+
+// ---------- logo, 120 frames. The lights of 2027 open into white and the client's own logo assembles, untouched, on it
+export const Logo: React.FC = () => {
+  const f = useF(), r = mv(f, -9, 22, 0, 1500, INOUT), z = mv(f, 0, 120, 0.9, 0.94, lin);
+  const m = `radial-gradient(circle at 540px 800px, #000 ${Math.max(0, r - 260)}px, transparent ${r}px)`, sweep = mv(f, 2, 34, 0, 372, SOFT), sh = mv(f, 58, 86, -400, 1500, SOFT);
+  const ring = `conic-gradient(from 215deg at 534px 597px, #000 ${Math.max(0, sweep - 12)}deg, transparent ${sweep}deg)`, lay: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1350};
+  const wipe = mv(f, 26, 54, -10, 112, SOFT), nm = `linear-gradient(90deg, #000 ${wipe - 10}%, transparent ${wipe}%)`;
+  return (
+    <Fill style={{overflow: 'hidden'}}>
+      <Bloom x={540} y={800} r={Math.max(1, r * 1.25)} o={mv(f, -9, 0, 0, 0.9) * mv(f, 10, 24, 1, 0)} />
+      <Fill style={{background: 'radial-gradient(90% 75% at 50% 46%, #FFFFFF 0%, #FFFFFF 55%, #EEF1F7 100%)', WebkitMaskImage: f < 22 ? m : undefined, maskImage: f < 22 ? m : undefined}}>
+        <div style={{...lay, transformOrigin: '540px 683px', transform: `scale(${z})`}}>
+          <Img src={v3('l_ring.png')} style={{...lay, WebkitMaskImage: ring, maskImage: ring}} />
+          <div style={{...lay, clipPath: 'inset(0 0 585px 0)'}}><Img src={v3('l_mark.png')} style={{...lay, transform: `translateY(${mv(f, 8, 38, 360, 0)}px)`, opacity: mv(f, 8, 14, 0, 1)}} /></div>
+          <Img src={v3('l_gem.png')} style={{...lay, transformOrigin: '572px 504px', transform: `translateY(${mv(f, 28, 46, -60, 0)}px)`, opacity: mv(f, 28, 34, 0, 1)}} />
+          <Img src={v3('l_name.png')} style={{...lay, WebkitMaskImage: nm, maskImage: nm}} />
+          <Img src={v3('l_sub.png')} style={{...lay, transform: `translateY(${mv(f, 42, 64, 26, 0)}px)`, opacity: mv(f, 42, 56, 0, 1, lin)}} />
+          <div style={{...lay, WebkitMaskImage: `url(${v3('l_name.png')})`, maskImage: `url(${v3('l_name.png')})`, background: `linear-gradient(105deg, transparent ${sh - 140}px, rgba(255,255,255,.6) ${sh}px, transparent ${sh + 140}px)`}} />
+        </div>
+      </Fill>
     </Fill>
   );
 };

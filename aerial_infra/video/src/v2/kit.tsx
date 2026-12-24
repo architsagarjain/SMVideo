@@ -48,7 +48,9 @@ export const Fill = AbsoluteFill;
 // ---------- motion
 // Scenes mount before their cut, so their clock runs from a negative frame: 0 is the cut itself.
 export const Offset = React.createContext(0);
-export const useF = () => useCurrentFrame() - React.useContext(Offset);
+// V3 slows scenes down without retiming every key: Warp maps real frames after the cut to scene frames.
+export const Warp = React.createContext((r: number) => r);
+export const useF = () => React.useContext(Warp)(useCurrentFrame() - React.useContext(Offset));
 const clampO = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const};
 export const OUT = Easing.bezier(0.16, 1, 0.3, 1), INOUT = Easing.bezier(0.76, 0, 0.18, 1), SOFT = Easing.bezier(0.33, 0, 0.15, 1);
 export const mv = (f: number, a: number, b: number, from: number, to: number, e: (n: number) => number = OUT) => interpolate(f, [a, b], [from, to], {...clampO, easing: e});
