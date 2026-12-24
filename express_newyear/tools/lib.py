@@ -6,7 +6,7 @@ ROOT = os.getcwd(); T = ROOT + '/.work/tex/'
 def lin(h): h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; return tuple(((x + .055) / 1.055) ** 2.4 if x > .04045 else x / 12.92 for x in c) + (1,)
 def reset(W=1080, H=1350, spp=64, scale=100, threads=2):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = spp; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .03
-    s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.max_bounces = 6; s.cycles.diffuse_bounces = 3; s.cycles.transparent_max_bounces = 24; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.sample_clamp_indirect = 4
+    s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 2; s.cycles.transparent_max_bounces = 24; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.sample_clamp_indirect = 4
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = W, H, scale; s.render.threads_mode = 'FIXED'; s.render.threads = threads; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .35; s.render.image_settings.file_format = 'PNG'; s.render.use_persistent_data = True
     s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True; return s
 def world(col, st): n = bpy.context.scene.world.node_tree.nodes['Background']; n.inputs[0].default_value = lin(col); n.inputs[1].default_value = st
@@ -26,6 +26,11 @@ def paper(name, col='#ffffff', img=None, back=None, thin=.25, emit=None, est=0, 
     if thin:
         tr = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = thin; L.new(c, tr.inputs[0]); L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
     return m
+def blend(m, img2, uv=None):
+    """adds a second picture to a paper material; returns the node whose factor crosses from the first to the second"""
+    nt = m.node_tree; N, L = nt.nodes, nt.links; t1 = [n for n in N if n.type == 'TEX_IMAGE'][0]; t2 = N.new('ShaderNodeTexImage'); t2.image = bpy.data.images.load(img2, check_existing=True); x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; to = [l.to_socket for l in t1.outputs[0].links]
+    for q in to: L.new(x.outputs[2], q)
+    L.new(t1.outputs[0], x.inputs[6]); L.new(t2.outputs[0], x.inputs[7]); x.inputs[0].default_value = 0; return x.inputs[0]
 def glow(name, col, st, img=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); e = nt.nodes.new('ShaderNodeEmission'); o = nt.nodes.new('ShaderNodeOutputMaterial'); e.inputs[0].default_value = lin(col); e.inputs[1].default_value = st; nt.links.new(e.outputs[0], o.inputs[0])
     if img: t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(img, check_existing=True); t.extension = 'EXTEND'; nt.links.new(t.outputs[0], e.inputs[0])

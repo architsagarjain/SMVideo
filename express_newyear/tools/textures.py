@@ -25,5 +25,11 @@ def grad(stops, name, h=1024):
     y = np.linspace(0, 1, h); p = [s[0] for s in stops]; g = np.stack([np.interp(y, p, [s[1][c] for s in stops]) for c in range(3)], 1); Image.fromarray(np.repeat(g[:, None], 64, 1).astype(np.uint8)).save(T + name)
 grad([(0, (8, 14, 52)), (.55, (24, 40, 118)), (.85, (58, 74, 170)), (1, (96, 100, 190))], 'night.png'); grad([(0, (46, 70, 168)), (.38, (120, 128, 205)), (.60, (246, 160, 132)), (.76, (255, 158, 74)), (1, (255, 206, 120))], 'dawn.png')
 
-# inside of the page: the client's crane on paper, for the unfolding
-c = Image.open('assets/c900.png'); W, H = 1720, 2720; a = Image.new('RGBA', (W, H), PAP + (255,)); a.paste(c, ((W - c.width) // 2, H - c.height - 12), c); fibre(a.convert('RGB'), 2).save(T + 'open.png')
+# inside of the page: the client's crane printed exactly where the real one will stand (shots.py), on a sheet of three squares by two
+import sys; sys.path.insert(0, 'tools'); from shots import CRANE as K, PANEL as PN
+from PIL import ImageEnhance
+U = 3000 / (3 * PN); a = Image.new('RGBA', (3000, 2000), PAP + (255,)); w = round(K['w'] * U); h = round(w * 1104 / 2184)
+for n in ('x900_shadow', 'x900'):
+    c = Image.open(f'assets/{n}.png').resize((w, h), Image.LANCZOS); o = Image.new('RGBA', a.size, 0); o.paste(c, (round((K['x'] - K['w'] / 2 + 1.5 * PN - K['x']) * U), round(2000 - K['z'] * U - h))); a = Image.alpha_composite(a, o)
+q = np.asarray(ImageEnhance.Color(a.convert('RGB')).enhance(1.12)).astype(float) * [.97, 1.03, .92]; fibre(Image.fromarray(q.clip(0, 255).astype(np.uint8)), 2).save(T + 'open.png')
+b = Image.new('RGB', (1024, 1024), PAP); fibre(b, 2).save(T + 'blank.png'); d = ImageDraw.Draw(b); d.polygon([(1024, 0), (1024, 400), (624, 0)], fill=ORA); d.polygon([(0, 0), (0, 250), (250, 0)], fill=IND); fibre(b, 2).save(T + 'kite.png')
