@@ -5,8 +5,7 @@
 ## Before you start (1 minute, by hand)
 
 1. Open a new chat on chatgpt.com.
-2. Attach these 5 photos from the equipment zip: `01_white_side`, `02_white_front`, `07_yellow_threequarter`, `10_red_full_reach`, `11_green_tracked`.
-   (If red or green is not the client's, attach `04_white_closeup` and `08_yellow_front` instead.)
+2. Attach these 5 cleaned photos from `aerial_infra_equipment_clean.zip`: `white_full_reach`, `white_threequarter`, `white_front`, `white_side`, `yellow_threequarter`.
 3. Send this message with them: `These are my real machines. Use them as reference for every image in this chat.`
 4. Keep that chat open, then paste the whole box below into Claude in Chrome.
 
@@ -73,16 +72,15 @@ numerals blaze with bright warm-white and yellow light, with light beams rising 
 sparks drifting in the air. Keep the top third as empty sky.
 
 03A
-Inside a vast dark aircraft hangar, seen from a low central angle. My five machines from the reference
-photos stand in a wide V formation facing the camera, booms raised and fanned out like wings, each one
-complete, separate and not overlapping much. Almost no light: only thin blue rim light tracing their
-edges, haze, a glossy black wet floor with reflections. Behind them, huge closed hangar doors. Leave the
-top quarter dark and empty.
+Inside a vast, completely EMPTY aircraft hangar at night, seen straight on from a low central angle.
+No machines, no vehicles, no people. Huge closed hangar doors fill the back wall. Steel roof trusses with
+a row of five large spotlights hanging from them, all switched OFF. Almost no light, only a faint blue
+glow and haze. The floor is wide, open, glossy black and wet, and takes up the lower 45% of the frame.
 
 03B EDIT
-Keep the camera, framing and every machine exactly where they are. Now each machine is fully lit by its
-own powerful white spotlight from above with visible light cones. Their real colours are bright and
-glossy, and the hangar doors behind are open to a blazing orange and blue sunrise.
+Keep the camera, framing and building exactly where they are, still completely empty. The hangar doors are
+now wide open to a blazing orange and blue sunrise, with light streaming in across the wet floor and
+haze. All five spotlights are ON with strong visible white light cones.
 
 04A
 A spider lift from my reference photos stands alone in the centre of a wide open site, seen from very low
@@ -140,7 +138,7 @@ haze, a glossy wet floor with reflections.
 |---|---|---|
 | Opening (01) | "2026" built out of steel | Start on the sparks at the bolt, fly back to reveal the giant numerals, then sunrise hits and the lights switch on |
 | Growth (02) | A bar chart made of real towers | Towers shoot up one by one, the last one lights up yellow with "8%" |
-| Fleet (03) | Five machines hidden in a dark hangar | Spotlights hit one machine at a time on the beat, count 1 to 5, then the doors open to sunrise |
+| Fleet (03) | Five machines hidden in a dark hangar | I place your cleaned machine images in the hangar. Spotlights hit one at a time on the beat, count 1 to 5, then the doors open to sunrise |
 | Hours (04) | The sky as a clock | Day turns to night, star trails spin like a clock face while the counter runs to 2,500+ |
 | Safety (05) | A shield made of hard hats | Start on one helmet, pull back fast to reveal the whole shield, "200 accident-free days" |
 | Suraj (06) | Hero stage | Real photo, light beams sweep on, giant "5+" beside him |

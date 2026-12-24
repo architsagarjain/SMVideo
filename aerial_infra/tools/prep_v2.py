@@ -89,3 +89,17 @@ if "props" in what:
     import glob
     for k, v in T.items():
         im = Image.open(glob.glob(f"assets/{v}*")[0]).convert("RGB"); im.thumbnail((1200, 1600), Image.LANCZOS); im.save(f"{OUT}/{k}.jpg", quality=91); print(k, im.size)
+
+if "clean" in what:
+    # AI-cleaned machines on near-white: white paint on white needs the learned mask; whiteness only trims background left inside railings
+    os.makedirs("assets/equipment_clean/transparent", exist_ok=True)
+    for f in sorted(os.listdir("assets/equipment_clean")):
+        if not f.endswith(".png"): continue
+        im = cv2.imread(f"assets/equipment_clean/{f}"); a = cv2.imread(f"assets/masks/{f}", 0).astype(np.float32)
+        al = np.clip((cv2.GaussianBlur(a, (0, 0), .6) - 80) * 1.5, 0, 255)
+        solid = cv2.erode((al > 245).astype(np.uint8), np.ones((3, 3)))
+        _, near = cv2.distanceTransformWithLabels(1 - solid, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        ys, xs = np.where(solid == 1); lut = np.zeros((near.max() + 1, 3), np.uint8); lut[near[ys, xs]] = im[ys, xs]
+        d = cv2.distanceTransform(1 - solid, cv2.DIST_L2, 5); im = np.where(((d > 0) & (d < 3) & (im.min(2) > 200))[..., None], lut[near], im).astype(np.uint8)
+        ys, xs = np.where(al > 20); o = np.dstack([im, al.astype(np.uint8)])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        cv2.imwrite(f"assets/equipment_clean/transparent/{f}", o); cv2.imwrite(f"{OUT}/c_{f}", o); print(f, o.shape)
