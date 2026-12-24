@@ -1,0 +1,5 @@
+{"T": 13, "scenes": [
+  {"name": "Open", "dur": 180}, {"name": "History", "dur": 180, "in": "up"}, {"name": "Fleet", "dur": 162, "in": "down"}, {"name": "India", "dur": 144, "in": "left"},
+  {"name": "Sites", "dur": 162, "in": "up"}, {"name": "Lift", "dur": 216, "in": "left"}, {"name": "Tank", "dur": 144, "in": "down"}, {"name": "Egg", "dur": 162, "in": "left"},
+  {"name": "Wind", "dur": 162, "in": "up"}, {"name": "End", "dur": 162, "in": "fade"}, {"name": "Logo", "dur": 108, "in": "iris"}
+]}
