@@ -1,4 +1,4 @@
-"""Soundtrack for the 15.0 s Express Cranes New Year film. Fully synthesised: felt piano, strings pad, bells, paper sounds on picture.
+"""Soundtrack for the 15.0 s Express Cranes New Year film. Fully synthesised: an upbeat tune (ukulele, glockenspiel, whistle, claps, bouncy bass) with paper sounds on picture.
 Run: OMP_NUM_THREADS=1 .work/bl/bin/python tools/music.py   ->  output/music.wav (48 kHz stereo 16-bit, 720000 samples)"""
 import os
 os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
@@ -76,50 +76,85 @@ def flap(d=.26):
 def pin(f): t = T(.06); return np.sin(TAU * f * t) * np.exp(-t / .006) * np.minimum(1, t / .0005) + filt(nz(len(t)), 'band', [1800, 5000]) * np.exp(-t / .002) * .4
 def thump(d=.4): t = T(d); return (np.sin(TAU * 88 * t) + .4 * np.sin(TAU * 131 * t)) * (1 - np.exp(-t / .005)) * np.exp(-t / .07) + filt(nz(len(t)), 'low', 600) * np.exp(-t / .025) * .3
 
-# ---------------------------------------------------------------- score, D major. The beat eases from .6925 s to .65 s so every cut is a downbeat
-B1, B2, B3 = (7.87 - 2.33) / 8, (REVEAL - 7.87) / 4, (LOGO - REVEAL) / 4
-t0 = 2.33 - 3 * B1                                                  # .2525 s
-CH = [(0., 2.33, 38, (57, 62, 64, 66), .030, .5), (2.33, 2.33 + 4 * B1, 35, (54, 62, 66, 69), .036, .6), (2.33 + 4 * B1, 7.87, 43, (55, 62, 66, 71), .046, .8),
-      (7.87, 7.87 + 2 * B2, 40, (59, 62, 67, 71, 74), .056, 1.), (7.87 + 2 * B2, 10.34, 45, (57, 62, 64, 69, 76), .062, 1.),
-      (REVEAL, REVEAL + 2 * B3, 38, (57, 62, 66, 69, 74, 78), .092, 1.5), (REVEAL + 2 * B3, REVEAL + 3 * B3, 43, (59, 62, 67, 71, 74, 79), .086, 1.5), (REVEAL + 3 * B3, LOGO, 45, (57, 61, 64, 69, 73, 76), .086, 1.4),
-      (LOGO, 14.0, 38, (57, 62, 66, 69, 74, 78), .080, 1.2)]
-for a, b, r, ch, g, br in CH:
-    big = a >= REVEAL - .01; att = {0.: .9, REVEAL: .05, LOGO: .06}.get(a, .32 if not big else .12); rel = .95 if a == LOGO else .22 if b == 10.34 else .55; early = .10 if att == .32 else 0
-    for m in ch: add(pad(m, b - a + early, att, rel, 5 + 4 * br, .35 if 2 < a < 10 else 0), a - early, g * (.7 if m > 72 else 1), 0, .45)
-    add(pad(r + (12 if r < 40 else 0), b - a + early, att, rel, 2.2), a - early, g * 1.25, 0, .15)
-    if big: add(low(r, b - a + (1.1 if a == LOGO else .45), .9), a, .15 if a == REVEAL else .13, 0, .1)
-# melody: the small opening motif returns, complete, at the reveal
-for t, m, v in [(t0, 78, .8), (t0 + B1, 81, .7), (t0 + 2 * B1, 76, .65), (2.33, 74, .8), (2.33 + 2 * B1, 78, .7), (2.33 + 3 * B1, 76, .6), (2.33 + 4 * B1, 74, .8), (2.33 + 6 * B1, 78, .75), (2.33 + 7 * B1, 81, .8),
-                (7.87, 83, .95), (7.87 + B2, 79, .75), (7.87 + 2 * B2, 81, .85), (7.87 + 3 * B2, 76, .55)]:
-    add(felt(m, 2.4, v), t, .125, rng.uniform(-.2, .2), .55); add(felt(m - 12, 2.2, v), t, .06, -.15, .35)
-    if t < 2.4: add(bell(m + 12, 1.8, 3.), t, .016, .25, .9)          # a breath of music box over the opening
-for k, m in enumerate((78, 81, 83, 85, 86)):
-    t = REVEAL + k * B3; g = 1.15 if k in (0, 4) else 1.
-    add(felt(m, 2.2, g), t, .15, 0, .5); add(felt(m - 12, 2.2, g), t, .11, -.2, .4); add(bell(m, 2.4), t, .055 * g, .2, .8)
-# arpeggio: quiet, off the melody
-def arp(a, beat, nb, ch, g):
-    for i in range(nb * 2):
-        m = sorted(ch)[[0, 2, 1, 3][i % 4] % len(ch)] + (12 if i % 4 == 3 else 0); add(felt(m, 1.2, .75 + .25 * (i % 2 == 0)), a + i * beat / 2, g, .45 if i % 2 else -.45, .5)
-arp(2.33, B1, 4, (59, 62, 66, 69), .035); arp(2.33 + 4 * B1, B1, 4, (59, 62, 66, 67), .046); arp(7.87, B2, 2, (59, 62, 67, 71), .055); arp(7.87 + 2 * B2, B2, 1, (57, 62, 64, 69), .055)
-arp(REVEAL, B3, 2, (62, 66, 69, 74), .065); arp(REVEAL + 2 * B3, B3, 1, (62, 67, 71, 74), .065); arp(REVEAL + 3 * B3, B3, 1, (61, 64, 69, 73), .06)
-# pulse
-for i in range(8): add(pulse(47 if i < 4 else 43), 2.33 + i * B1, .045 + .010 * i, 0, .05)
-for i in range(3): add(pulse(40 if i < 2 else 45), 7.87 + i * B2, .13, 0, .05)
-for i in range(4):
-    r = (38, 38, 43, 45)[i]
-    for o, g in ((0, .17), (.5, .09), (.75, .07)): add(pulse(r + 12 if o else r, .45), REVEAL + (i + o) * B3, g, 0, .06)
-    for o in (.5, 1.): add(shaker(), REVEAL + (i + o) * B3 - .06, .011, .3, .3)
-# reveal: warm low hit, rolled bells, air
-add(low(38, 2.6, .8), REVEAL, .17, 0, .15); add(low(50, 2.2, .7), REVEAL, .10, 0, .2)
-for i, m in enumerate((74, 81, 86, 90, 93)): add(bell(m, 3.2), REVEAL + i * .028, .060 - .007 * i, -.5 + .25 * i, .9)
-add(sweep(1.3, 5200, 2400, .06), REVEAL - .05, .020, 0, .5)
-# letters: one rising D pentatonic line shared by both words
+# ---------------------------------------------------------------- band instruments
+def uke(m, d=.9, v=1.):                                             # bright nylon pluck
+    t = T(d); f = hz(m); x = sum(np.sin(np.pi * k * .19) / k ** .85 * np.sin(TAU * f * k * np.sqrt(1 + .00012 * k * k) * t) * np.exp(-t * (2.6 + .95 * k)) for k in range(1, 15) if k * f < 12000)
+    return (x + filt(nz(len(t)), 'band', [1200, 5000]) * np.exp(-t / .003) * .25) * (1 - np.exp(-t / .0012)) * np.clip((d - t) / .06, 0, 1) * v
+def strum(ch, t, g, d=.8, up=False, mute=False):
+    for i, m in enumerate(ch[::-1] if up else ch): add(uke(m, .11 if mute else d, 1 - .05 * i), t + i * (.009 if up else .012), g * (.75 if up else 1), -.38 + .10 * i, .10)
+def glock(m, d=1.1): t = T(d); f = hz(m); return (np.sin(TAU * f * t) * np.exp(-t * 4.2) + .38 * np.sin(TAU * f * 2.76 * t) * np.exp(-t * 11) + .16 * np.sin(TAU * f * 5.4 * t) * np.exp(-t * 26) * (f * 5.4 < 20000)) * (1 - np.exp(-t / .0008)) * np.clip((d - t) / .1, 0, 1)
+def marimba(m, d=.6): t = T(d); f = hz(m); return (np.sin(TAU * f * t) * np.exp(-t * 7) + .30 * np.sin(TAU * f * 3.93 * t) * np.exp(-t * 24) + .1 * np.sin(TAU * f * 9.2 * t) * np.exp(-t * 60)) * (1 - np.exp(-t / .0015)) * np.clip((d - t) / .06, 0, 1)
+def whistle(m, d, prev=None):                                       # friendly whistle: gliding sine, light vibrato, a little air
+    t = T(d + .07); f = hz(m) * 2 ** (((prev or m) - m) / 12 * np.exp(-t / .016)); ph = TAU * np.cumsum(f * (1 + .006 * np.sin(TAU * 5.6 * t) * np.clip((t - .12) / .15, 0, 1))) / SR
+    a = np.minimum(1, t / .022) * np.clip((d + .07 - t) / .07, 0, 1) * (.88 + .12 * np.exp(-t / .1)); return (np.sin(ph) + .07 * np.sin(2 * ph) + filt(nz(len(t)), 'band', [hz(m) * .8, min(hz(m) * 1.4, 9000)]) * .07) * a
+def bass(m, d=.4): t = T(d); f = hz(m); return np.tanh(1.5 * (np.sin(TAU * f * t) + .5 * np.sin(2 * TAU * f * t) * np.exp(-t * 6) + .28 * np.sin(3 * TAU * f * t) * np.exp(-t * 11))) * (1 - np.exp(-t / .004)) * np.exp(-t * 2.4) * np.clip((d - t) / .05, 0, 1)
+def kick(): t = T(.30); return np.sin(TAU * (54 * t + 80 * .028 * (1 - np.exp(-t / .028)))) * np.exp(-t / .10) * np.minimum(1, t / .001) + filt(nz(len(t)), 'band', [1500, 5000]) * np.exp(-t / .003) * .14
+def clap():
+    t = T(.24); e = sum(np.exp(-np.maximum(t - q, 0) / (.006 if q < .025 else .055)) * (t >= q) for q in (0, .010, .019, .028)); return np.stack([filt(nz(len(t)), 'band', [900, 3800]) * e * .5 + filt(nz(len(t)), 'band', [2500, 8000]) * e * .18 for _ in (0, 1)], 1)
+def snap(): t = T(.10); return (filt(nz(len(t)), 'band', [1700, 3600]) * np.exp(-t / .012) + .5 * np.sin(TAU * 2300 * t) * np.exp(-t / .006)) * np.minimum(1, t / .0006)
+def shake(v=1., d=.075): t = T(d); return filt(nz(len(t)), 'high', 6200) * np.sin(np.pi * (t / d) ** .55) ** 2 * v
+def tamb(d=.22): t = T(d); return (filt(nz(len(t)), 'high', 7500) * .6 + sum(np.sin(TAU * f * t + f) for f in (6100, 7450, 8900, 10300)) * .16) * np.exp(-t / .05) * np.minimum(1, t / .001)
+def cym(d=2.): t = T(d); return np.stack([filt(nz(len(t)), 'high', 5200) * (np.exp(-t / .5) * .7 + np.exp(-t / .06) * .5) * np.minimum(1, t / .002) * np.clip((d - t) / .3, 0, 1) for _ in (0, 1)], 1)
+
+# ---------------------------------------------------------------- score: D major, 116 bpm. 16 beats from the city cut to the reveal; the logo lands five beats later
+B = (REVEAL - 2.33) / 16; E = (LOGO - REVEAL) / 10; at = lambda k: 2.33 + k * B; rv = lambda e: REVEAL + e * E
+D, G, Bm, A, Dh = (62, 66, 69, 74), (59, 62, 67, 71, 79), (59, 62, 66, 71, 78), (61, 64, 69, 73, 76), (62, 66, 69, 74, 78)
+# pick-up bar over the calendar: finger snaps and a cheeky plucked line
+for k, m in ((-4, 69), (-3.5, 74), (-3, 78), (-2.5, 74), (-2, 81), (-1.5, 78), (-1, 76), (-.5, 73)): add(uke(m, .5), at(k), .17, .15 if k % 1 else -.15, .15); add(marimba(m - 12), at(k), .13, 0, .1)
+for k in (-3, -1): add(snap(), at(k), .20, .25, .3)
+for k in np.arange(-4, 0, .5): add(shake(.6), at(k) - .02, .035, -.3, .1)
+for k in (-4, -2): add(bass(38 if k < -3 else 45, .5), at(k), .16)
+# groove
+CHB = [(0, 4, D, 38), (4, 8, G, 43), (8, 10.75, Bm, 47), (10.75, 12, G, 43), (12, 15, A, 45)]
+chord = lambda k: next((c, r) for a, b, c, r in CHB if a <= k < b)
+for a, b, c, r in CHB:
+    for m in c: add(pad(m, (b - a) * B, .06, .15, 9), at(a), .020 if a < 8 else .028, 0, .25)
+for k in range(15):                                                  # island strum: down, (down) up, up down up
+    c, r = chord(k); strum(c, at(k), .080 if k % 2 == 0 else .062, .5)
+    c, r = chord(k + .5); strum(c, at(k + .5), .070, .4, True)
+    if k % 2: strum(chord(k + .75)[0], at(k + .75), .045, mute=True)
+for k in range(15):
+    if k % 2 == 0: add(kick(), at(k), .42)
+    else: add(clap(), at(k), .26, 0, .22); add(tamb(), at(k), .045, .35, .15)
+    if k % 4 == 2: add(kick(), at(k + .5), .30)
+    elif k >= 8 and k % 2: add(kick(), at(k), .24)
+    for q in (0, .25, .5, .75): add(shake(1. if q == .5 else .45), at(k + q) - .015, .050, -.35, .08)
+for k, o in [(k, o) for k in range(0, 15, 2) for o in (0, .75, 1.5)]:                                       # bouncing bass: root, root, fifth
+    r = chord(min(k + o, 14.9))[1]; add(bass(r + (7 if o == 1.5 and r < 45 else 0), .34), at(k + o), .24)
+MEL = [(0, 78, .5), (.5, 81, .5), (1, 81, .5), (1.5, 83, .5), (2, 81, 1), (3, 78, .5), (3.5, 76, .5), (4, 79, .5), (4.5, 83, .5), (5, 83, .5), (5.5, 86, .5), (6, 83, 1), (7, 81, .5), (7.5, 79, .5),
+       (8, 78, .5), (8.5, 81, .5), (9, 83, .5), (9.5, 86, .5), (10, 90, .75), (10.75, 91, .75), (11.5, 86, .5), (12, 85, .5), (12.5, 86, .5), (13, 88, .5), (13.5, 90, .5), (14, 88, .75)]
+p = None
+for k, m, d in MEL:
+    add(glock(m), at(k), .085, .22, .35); add(marimba(m - 12), at(k), .13, -.2, .15); add(uke(m, .6), at(k), .085, .05, .2)
+    if k >= 4: add(whistle(m, d * B * .86, p), at(k), .060 if k < 8 else .075, -.05, .3); p = m
+for k, m in ((8.75, 74), (9.25, 78), (9.75, 81), (11, 83), (11.25, 79), (12.25, 81), (12.75, 85), (13.25, 88), (13.75, 85)): add(glock(m + 12, .6), at(k), .022, .6, .5)   # sparkles between the notes
+for i, k in enumerate(np.arange(14.25, 15.3, .25)): add(clap(), at(k), .09 + .035 * i, 0, .15); add(kick(), at(k), .10 + .03 * i)                                       # little run into the breath
+# reveal: the whole band, 3 + 3 + 4
+for a, b, c, r in ((0, 3, Dh, 38), (3, 6, G, 43), (6, 10, A, 45)):
+    for m in c: add(pad(m, (b - a) * E, .02, .12, 12), rv(a), .050, 0, .3); add(pad(m + 12, (b - a) * E, .02, .12, 9), rv(a), .018, 0, .3)
+    add(bass(r, .6), rv(a), .32); add(bass(r + 12, .3), rv(a + 1.5 if b - a == 3 else a + 2), .20); add(kick(), rv(a), .52)
+    for e in range(a, b): strum(c, rv(e), .105 if e == a else .072, .5, e % 2 == 1)
+for e in range(0, 10):
+    if e % 2 == 0: add(clap(), rv(e), .30, 0, .25); add(tamb(), rv(e), .06, .35, .2); add(kick(), rv(e), .30)
+    for q in (0, .5): add(shake(.9 if q == 0 else .5), rv(e + q) - .015, .055, -.35, .08)
+p = None
+for e, m, d in ((0, 90, 1), (1, 88, 1), (2, 90, 1), (3, 91, 1), (4, 90, 1), (5, 86, 1), (6, 88, 1), (7, 85, 1), (8, 88, 1), (9, 90, 1)):
+    add(glock(m), rv(e), .115, .2, .4); add(marimba(m - 12), rv(e), .16, -.2, .15); add(uke(m, .6), rv(e), .10, 0, .2); add(whistle(m, d * E * .86, p), rv(e), .090, -.05, .35); add(whistle({90: 86, 91: 88 if e != 3 else 86, 88: 85, 86: 83, 85: 81}[m], d * E * .86), rv(e), .038, .3, .3); p = m
+add(cym(), REVEAL, .085, 0, .2); add(low(38, 1.2, .5), REVEAL, .16)
+for i, m in enumerate((74, 78, 81, 86, 90, 93)): add(bell(m, 2.2), REVEAL + i * .022, .040, -.5 + .2 * i, .7)
+# letters: one rising run shared by both words, light over the band
 Lt = sorted([(t, -.35) for t in (11.93, 12.03, 12.13, 12.23, 12.33)] + [(t, .35) for t in (12.27, 12.37, 12.47, 12.67, 12.77, 12.87, 12.97)])
-for i, ((t, p), m) in enumerate(zip(Lt, (69, 71, 74, 76, 78, 81, 83, 86, 88, 90, 93, 95))): add(bell(m, 1.7, 3.2), t, .036 - .0011 * i, p + .03 * (i - 5), .7)
-# logo: gentle resolved accent
-for i, m in enumerate((74, 78, 81, 86, 93)): add(bell(m, 1.75, 2.), LOGO + i * .035, .040 - .004 * i, -.4 + .2 * i, .8)
+for i, ((t, p), m) in enumerate(zip(Lt, (81, 83, 86, 88, 90, 93, 95, 98, 100, 102, 105, 107))): add(glock(m, .8), t, .026, p + .03 * (i - 5), .5)
+# logo and button ending: chord, three steps up, final ta-da
+def hit(t, g, d):
+    strum((50, 57) + Dh, t, .13 * g, d); add(bass(38, min(d, .9)), t, .32 * g); add(kick(), t, .50 * g); add(clap(), t, .30 * g, 0, .3); add(cym(1.6), t, .06 * g, 0, .2)
+    for m in Dh: add(pad(m, d * .6, .02, d * .4, 11), t, .042 * g, 0, .4)
+    for i, m in enumerate((86, 90, 93)): add(glock(m, 1.), t + .012 * i, .085 * g, -.2 + .2 * i, .5)
+hit(LOGO, .9, .5)
+for e, m in ((11, 81), (12, 83), (12.5, 85)): add(glock(m), rv(e), .10, .1, .4); add(marimba(m - 12), rv(e), .15, -.1, .2); add(uke(m, .5), rv(e), .10, 0, .2); add(whistle(m, .11), rv(e), .06, 0, .3)
+add(snap(), rv(12), .14, .2, .3); hit(rv(13), 1.05, 1.0); add(whistle(86, .55, 85), rv(13), .080, 0, .45); add(bell(98, 1.2, 3.), rv(13) + .04, .03, .3, .7)
 # text line at 5.40
-for i, m in enumerate((86, 90, 93, 98)): add(bell(m, 1.6, 3.5), 5.40 + i * .055, .024 - .003 * i, -.3 + .2 * i, .9)
+for i, m in enumerate((86, 90, 93, 98)): add(glock(m, .9), 5.40 + i * .05, .030, -.3 + .2 * i, .6)
 
 # ---------------------------------------------------------------- sounds on picture
 FX = 2.2                                                            # one knob for all picture sounds
@@ -151,9 +186,10 @@ breath = 1 - .85 * np.clip((tt - 10.22) / .28, 0, 1) ** 1.2 * np.clip((REVEAL - 
 q = T(2.4); ir = np.stack([filt(nz(len(q)), 'band', [220, 2600], 1) * np.exp(-q / .50) + .7 * filt(nz(len(q)), 'band', [2600, 8000], 1) * np.exp(-q / .26) for _ in (0, 1)], 1)
 ir *= (np.minimum(1, q / .012))[:, None]; ir /= np.sqrt((ir ** 2).sum(0)); ir = np.vstack([np.zeros((int(.014 * SR), 2)), ir])
 wet = np.stack([fftconvolve(bus['verb'][:, c], ir[:, c])[:N] for c in (0, 1)], 1)
-music = bus['mus'] * breath[:, None] + wet * .62 * breath[:, None]
-ride = np.interp(tt, [0, 2.2, 5.1, 7.8, 10.5, REVEAL, 15], [1.35, 1.35, 1.25, 1.1, 1.0, 1.0, 1.0])
-fade = np.where(tt < 14.0, 1., np.cos(np.pi / 2 * np.clip((tt - 14.0) / .96, 0, 1)) ** 2) * np.minimum(1, tt / .01);
+music = bus['mus'] * breath[:, None] + wet * .34 * breath[:, None]
+music = music - .46 * filt(music, 'low', 150, 1) + .55 * filt(music, 'high', 2200, 1)      # bright, light on its feet
+ride = np.interp(tt, [0, 2.2, 5.1, 7.8, 10.5, REVEAL, 15], [1.3, 1.3, 1.0, 1.0, 1.0, 1.0, 1.0])
+fade = np.where(tt < 14.35, 1., np.cos(np.pi / 2 * np.clip((tt - 14.35) / .62, 0, 1)) ** 2) * np.minimum(1, tt / .01);
 
 def lufs(x):                                                        # ITU-R BS.1770 at 48 kHz
     y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x, axis=0); y = lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], y, axis=0)
