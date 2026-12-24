@@ -4,7 +4,7 @@ import json, os, shutil, sys, numpy as np, cv2
 from PIL import Image
 from scipy.interpolate import RBFInterpolator
 OUT = "video/public/v2"; os.makedirs(OUT, exist_ok=True)
-what = sys.argv[2:] or ["map", "people", "kit"]
+what = sys.argv[2:] or ["map", "people", "kit", "props"]
 
 if "map" in what:
     # coast landmarks: lon, lat -> pixel on assets/plates/map.png. The plate is an artwork, so it needs a local warp.
@@ -70,3 +70,22 @@ if "kit" in what:
         im = Image.open(f"equipment_white_bg/transparent/{f}"); im.thumbnail((1400, 1400), Image.LANCZOS); im.save(f"{OUT}/{f}"); print(f, im.size)
     for fam, ws in (("sofia-sans-extra-condensed", (800, 900)), ("sofia-sans", (500, 700))):
         for w in ws: shutil.copy(f"video/node_modules/@fontsource/{fam}/files/{fam}-latin-{w}-normal.woff2", "video/public/fonts/")
+
+if "props" in what:
+    def cut(name, lim):
+        im = cv2.imread(f"assets/plates/{name}.png"); bg = cv2.GaussianBlur(im, (0, 0), 60) if False else np.median(im[:200], (0, 1))
+        m = (np.abs(im.astype(int) - bg).max(2) > 52).astype(np.uint8); m[lim[1]:] = 0; m[:lim[0]] = 0
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cs = sorted([c for c in cs if cv2.contourArea(c) > 3000], key=lambda c: cv2.boundingRect(c)[0]); out = []
+        for c in cs:
+            a = np.zeros(m.shape, np.uint8); cv2.drawContours(a, [c], -1, 255, -1); a = cv2.GaussianBlur(cv2.erode(a, np.ones((3, 3))), (0, 0), .9)
+            x, y, w, h = cv2.boundingRect(c); x, y, w, h = x - 3, y - 3, w + 6, h + 6
+            out.append(np.dstack([im, a])[y:y + h, x:x + w])
+        return out
+    sh = max(cut("shield", (290, 1036)), key=lambda i: i.size); cv2.imwrite(f"{OUT}/shield_cut.png", sh); print("shield", sh.shape)
+    for i, st in enumerate(cut("stars", (560, 820))): cv2.imwrite(f"{OUT}/star{i}.png", st); print("star", i, st.shape)
+    T = {"p1": "photos/img5", "p2": "projects/chennai/17iB7", "p3": "projects/datacentre/1_54", "p4": "projects/navimumbai/1QfW", "p5": "projects/outletmall/11CL",
+         "p6": "projects/varanasi/1hqv", "p7": "projects/top/1K9S"}
+    import glob
+    for k, v in T.items():
+        im = Image.open(glob.glob(f"assets/{v}*")[0]).convert("RGB"); im.thumbnail((1200, 1600), Image.LANCZOS); im.save(f"{OUT}/{k}.jpg", quality=91); print(k, im.size)
