@@ -181,6 +181,18 @@ Dd=D-Pd; Dd*=(np.abs(Dd).max(2,keepdims=True)>3)
 def dl(x0,y0,x1,y1): return reg(Dd,x0,y0,x1,y1)
 dL=dl(270,168,670,425); dH=dl(230,460,720,566); dN=dl(140,567,810,667); dY=dl(312,668,632,768); dln=dl(100,708,311,727); drn=dl(633,708,840,727); dT=dl(175,778,770,826); dB=dl(100,1408,842,1498)
 Yl=np.abs(dY[1]).max(2)>30
+# end-cut headline, set to match the artwork's own lettering
+from PIL import Image, ImageDraw, ImageFont
+import os
+def headline(txt,cap_top,cap_bot,width=None):
+    q=4; ft=lambda z:ImageFont.truetype(os.environ.get('HF','../fonts/y_figtree/package/files/figtree-latin-900-normal.woff'),z)
+    capt=(cap_bot-cap_top)*K*q; b=ft(1000).getbbox('H'); f=ft(int(1000*capt/(b[3]-b[1]))); b=f.getbbox('H'); m=Image.new('L',(W*q,int(capt*1.5)),0); d=ImageDraw.Draw(m)
+    tr=-.012*capt; w=sum(f.getlength(c) for c in txt)+tr*(len(txt)-1); x=470.5*K*q-w/2; print(txt,'width',round(w/q/K))
+    for i,c in enumerate(txt): d.text((x,int(capt*.2)-b[1]),c,font=f,fill=255); x+=f.getlength(txt[i:i+2])-f.getlength(txt[i+1:i+2])+tr if i+1<len(txt) else 0
+    a=cv2.resize(np.asarray(m),(W,m.size[1]//q),interpolation=cv2.INTER_AREA).astype(np.float32)/255; y0=int(round(cap_top*K-capt*.2/q)); F=np.zeros((H,W),np.float32); F[y0:y0+a.shape[0]]=a; return F
+NAVY=np.median(D[int(470*K):int(660*K),int(160*K):int(790*K)].reshape(-1,3)[(D[int(470*K):int(660*K),int(160*K):int(790*K)].max(2)<125).ravel()],0)
+HL=headline('THE ONLY',470,558)+headline('WAY IS UP',575,662); DHL=(NAVY-Pd)*np.clip(HL,0,1)[...,None]
+dH=reg(DHL,60,460,881,566); dN=reg(DHL,60,567,881,667)
 SUN=(440.5*K,1125*K); dS=np.hypot(xx-SUN[0],yy-SUN[1]); aS=np.arctan2(yy-SUN[1],xx-SUN[0]); lift_d=cv2.imread('dawn_lift.png',0).astype(np.float32)[...,None]/255
 def slide(im,L,p,frac=1.):
     if p<=0: return

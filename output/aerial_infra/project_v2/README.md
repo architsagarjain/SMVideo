@@ -1,4 +1,4 @@
-Source for `../aerial_infra_new_year_2027_v3.mp4` (15 s, 1080x1920, 30 fps).
+Source for `../aerial_infra_new_year_2027_v4.mp4` (15 s, 1080x1920, 30 fps).
 Order: prep1.py, prep2.py, six.py (layers) -> music.py, mix.py (sound) -> film.py (frames).
 Paths inside the scripts point at the scratch folder they were made in.
 
