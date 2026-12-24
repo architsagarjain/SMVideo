@@ -6,7 +6,8 @@ from functools import lru_cache
 from multiprocessing import Pool
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); from shots import E_CAM, crane_quad
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import moon
+from shots import E_CAM, crane_quad
 ASSETS = os.path.join(os.path.dirname(HERE), 'assets')
 W, H, FPS, N = 1080, 1350, 30, 450
 START = dict(c=0, n=70, d=236); LAST = dict(c=69, n=165, d=213)
@@ -59,6 +60,7 @@ def grow(a):
 def read(p, alpha):
     a = cv2.imread(p, cv2.IMREAD_UNCHANGED)
     if a is None: raise RuntimeError(f'cannot read {p}')
+    if '/n/' in p: a = moon.clean(a)
     a = a.astype(np.float32) / (65535 if a.dtype == np.uint16 else 255)
     if a.ndim == 2: a = np.dstack([a] * 3)
     if not alpha: return grow(a[..., 2::-1].copy())
@@ -122,7 +124,7 @@ def plate():
 
 def dawn(f):
     g = frame('d', f); im = plate() * (1 - g[..., 3:]) + g[..., :3]
-    k = smooth((f - 82) / 8)                                    # the printed crane becomes the real one
+    k = smooth((f - 81) / 5)                                    # the printed crane becomes the real one
     if k > 0:
         x, y, sh, c, d, dm = crane(); over(im, x, y, sh, k)
         gain = .12 * smooth((f - 82) / 6) * (1 - smooth((f - 88) / 12)); s = (f - 84) / 26
