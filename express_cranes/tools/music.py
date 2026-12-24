@@ -47,39 +47,40 @@ def thud(): t = T(.35); return np.sin(2 * np.pi * np.cumsum(64 + 60 * np.exp(-t 
 
 # ---- harmony, laid out scene by scene so that every cut lands on a chord
 Bm, G, D, A, Em, Fs = (35, (62, 66, 71, 74)), (31, (62, 67, 71, 74)), (38, (62, 66, 69, 74)), (33, (61, 64, 69, 73)), (40, (64, 67, 71, 76)), (30, (61, 66, 70, 73))
-PLAN = {'Open': [(6, Bm), (4, G)], 'History': [(4, Bm), (6, G)], 'Fleet': [(4, D), (5, A)], 'India': [(4, Bm), (4, G)], 'Sites': [(4, D), (5, A)], 'Lift': [(4, Bm), (3, G), (5, A)], 'Tank': [(4, Em), (4, A)], 'Egg': [(4, G), (5, A)], 'Wind': [(4, D), (5, G)], 'End': [(4, Bm), (2, G), (3, A)], 'Logo': [(6, D)]}
+PLAN = {'Open': [(6, Bm), (4, G)], 'History': [(4, Bm), (6, G)], 'Fleet': [(4, D), (5, A)], 'India': [(4, Bm), (4, G)], 'Sites': [(4, D), (5, A)], 'Lift': [(4, Bm), (3, G), (5, A)], 'Tank': [(4, Em), (4, A)], 'Egg': [(4, G), (5, A)], 'Wind': [(4, D), (5, G)], 'Work': [(4, Bm), (3, A)], 'Name': [(2, G), (2.3333, A), (6.6667, D)]}
 SEQ = []
 for n in names:
     t = ST[n]
     for b, c in PLAN[n]: SEQ.append((t, b * B, c, n)); t += b * B
-LEVEL = {'Open': .5, 'History': .75, 'Fleet': 1, 'India': 1, 'Sites': 1, 'Lift': 1.15, 'Tank': .8, 'Egg': .32, 'Wind': 1.05, 'End': 1.25, 'Logo': .9}
+LEVEL = {'Open': .5, 'History': .75, 'Fleet': 1, 'India': 1, 'Sites': 1, 'Lift': 1.15, 'Tank': .8, 'Egg': .32, 'Wind': 1.05, 'Work': 1.2, 'Name': 1.1}
 for t0, d, (b, ch), n in SEQ:
     L = LEVEL[n]
     for i, m in enumerate(ch): add(strings(m - 12 if i < 2 else m, d, 700 + 1100 * L), t0, .062 * L + .012, (-.6, .5, -.25, .6)[i], .5, 'duck')
     add(strings(b + 12, d, 420), t0, .12 * L + .02, 0, .2, 'duck')
-    if n in ('End', 'Wind', 'Lift'): add(strings(ch[3] + 12, d, 3000, .5), t0, .026 * L, .2, .8)
-MEL = {'Fleet': [(0, 78), (2, 76), (3, 74), (4, 73), (6, 76), (8, 69)], 'India': [(0, 74), (2, 78), (3, 81), (4, 83), (6, 81)], 'Sites': [(0, 78), (2, 76), (3, 74), (4, 73), (6, 76), (8, 81)], 'Wind': [(0, 78), (2, 81), (3, 83), (4, 86), (6, 83), (8, 81)], 'End': [(0, 83), (2, 81), (3, 78), (4, 79), (5, 81), (6, 85), (8, 88)], 'Logo': [(0, 86)]}
+    if n in ('Work', 'Name', 'Wind', 'Lift'): add(strings(ch[3] + 12, d, 3000, .5), t0, .026 * L, .2, .8)
+MEL = {'Fleet': [(0, 78), (2, 76), (3, 74), (4, 73), (6, 76), (8, 69)], 'India': [(0, 74), (2, 78), (3, 81), (4, 83), (6, 81)], 'Sites': [(0, 78), (2, 76), (3, 74), (4, 73), (6, 76), (8, 81)], 'Wind': [(0, 78), (2, 81), (3, 83), (4, 86), (6, 83), (8, 81)], 'Work': [(0, 83), (2, 81), (3, 78), (4, 76), (5, 81), (6, 85)], 'Name': [(0, 83), (2, 85), (4.3333, 86)]}
 for n, l in MEL.items():
-    for i, (b, m) in enumerate(l): nx = l[i + 1][0] if i + 1 < len(l) else (6 if n == 'Logo' else 9 if n != 'India' else 8); add(strings(m, (nx - b) * B - .1, 2600, .12), ST[n] + b * B, .05 * LEVEL[n], .1, .9); add(strings(m - 12, (nx - b) * B - .1, 1500, .12), ST[n] + b * B, .05 * LEVEL[n], -.2, .6)
+    for i, (b, m) in enumerate(l): nx = l[i + 1][0] if i + 1 < len(l) else {'Name': 11, 'Work': 7, 'India': 8}.get(n, 9); add(strings(m, (nx - b) * B - .1, 2600, .12), ST[n] + b * B, .05 * LEVEL[n], .1, .9); add(strings(m - 12, (nx - b) * B - .1, 1500, .12), ST[n] + b * B, .05 * LEVEL[n], -.2, .6)
 pat = [0, 2, 1, 3, 2, 3, 1, 2]; k = 0; t = 0.
-while t < ST['Logo'] + 1.2:
+while t < S('Name', 150):
     c = [s for s in SEQ if s[0] <= t + 1e-6][-1]; n = c[3]; soft = n in ('Open', 'Egg'); m = c[2][1][pat[k % 8]] + (12 if k % 8 in (3, 5) or n == 'Egg' else 0)
     if not (n == 'Open' and t < 2.4): add(pluck(m, 1.1 if soft else .6, (.55 + .4 * (k % 4 == 0)) * (.75 if soft else 1)), t, .14, .4 if k % 2 else -.4, .45, 'dry' if soft else 'duck')
     t += B / 2 if soft else B / 4; k += 1
 kicks = []; end = {n: (ST[names[i + 1]] if i + 1 < len(names) else DUR) for i, n in enumerate(names)}
-for n in ('History', 'Fleet', 'India', 'Sites', 'Lift', 'Tank', 'Wind', 'End'):
+for n in ('History', 'Fleet', 'India', 'Sites', 'Lift', 'Tank', 'Wind', 'Work', 'Name'):
     bars = round((end[n] - ST[n]) / B); q = LEVEL[n]
     for b in range(bars):
         t = ST[n] + b * B
+        if n == 'Name' and b >= 4: break                                                             # everything stops for the landing
         if n == 'History' and 5.5 <= b * 1.0 < 8: continue                                       # the air goes out above the clouds
-        if b % 4 in (0, 2) or (n in ('Lift', 'End', 'Fleet') and b % 4 == 3): add(drum(52 if b % 4 != 3 else 60), t, .42 * q, 0, .25); kicks.append(t)
+        if b % 4 in (0, 2) or (n in ('Lift', 'Work', 'Fleet') and b % 4 == 3): add(drum(52 if b % 4 != 3 else 60), t, .42 * q, 0, .25); kicks.append(t)
         if b % 4 == 1: add(drum(66, .7), t + B / 2, .2 * q, -.3, .3)
         if n != 'Tank':
             if b % 2: add(clap(), t, .13 * q, .08, .6)
             for j in range(4): add(frame(), t + j * B / 4, (.0, .05, .09, .05)[j] * q, (-.5, .5, .3, -.3)[j], .3); add(hat((.5, .7, 1, .6)[j]), t + j * B / 4, .06 * q, .35)
         c = [s for s in SEQ if s[0] <= t + 1e-6][-1][2][0]
         for o, g in ((0, .2), (B * .5, .13), (B * .75, .11)): add(sub(c, .26), t + o, g * q, 0, 0, 'duck')
-for n in ('Fleet', 'Lift', 'Wind', 'End'):                                                         # fills into the big scenes
+for n in ('Fleet', 'Lift', 'Wind', 'Work'):                                                         # fills into the big scenes
     for i in range(8): add(frame(.35), ST[n] - B * 2 + i * B / 4, .05 + .025 * i, -.5 + i / 8, .4)
 
 # ---- sounds on picture
@@ -91,19 +92,22 @@ add(steel(), S('Open', 118), .09, .2, .9)
 for i in range(30): add(tick(), S('History', 14 + i * 74 / 30), .05 + .001 * i, .5 if i % 2 else -.5, .3)
 add(sweep(1.6, 400, 9000, .92), S('History', 60), .22, 0, .5); add(bell(78, 4), S('History', 104), .07, -.2, 1); add(bell(83, 4), S('History', 110), .05, .3, 1); drop(S('History', 112), 2, .4)
 for i, f in enumerate((4, 22, 42, 62, 80)): add(engine(1.3), S('Fleet', f) - .2, .13, (-.6, .6)[i % 2], .15)
-add(thud(), S('Fleet', 100), .5, 0, .4); add(steel(2), S('Fleet', 102), .06, .3, .8)
-add(creak(3), S('India', -4), .5, .1, .5); add(rumble(2.8), S('India', -6), .55, 0, .3); add(crumble(3.6, 90), S('India', 12), .3, 0, .4); drop(S('India', 34), 3); drop(S('India', 44), 5, .4)
+add(engine(2.2), S('Fleet', 46), .24, .4, .2); add(thud(), S('Fleet', 92), .6, 0, .4); add(steel(2), S('Fleet', 94), .07, .3, .8); drop(S('Fleet', 84), 2, .3)
+add(rumble(3), S('India', -10), .5, 0, .3); add(sweep(3.4, 240, 2600, .7), S('India', -8), .10, 0, .5); drop(S('India', 40), 2, .45)
+for i, f in enumerate((10, 18, 24, 30, 36, 41, 46, 52, 57, 61, 65, 69, 74, 79, 85)): add(steel(1.1), S('India', f + 6), .028, (-.6, .6, -.2, .3)[i % 4], .5); add(frame(.4), S('India', f + 10), .10, (-.6, .6, -.2, .3)[i % 4], .4)
 for i in range(24): add(tick(), S('Sites', 20 + 70 * (i / 24) ** .8), .07, rng.uniform(-.7, .7), .4); 
 drop(S('Sites', 74), 2, .4); add(sweep(1.6, 2400, 300, .3), S('Sites', 16), .14, 0, .4)
 add(creak(3.4, 70, 11), S('Lift', -2), .8, .2, .5); add(rumble(4), S('Lift', 0), .8, 0, .3); add(crumble(3.8, 170), S('Lift', 8), .45, 0, .4); drop(S('Lift', 26), 3, .5)
 for f in (126, 156, 184): add(drum(48), S('Lift', f), .4, 0, .4); add(sweep(.35, 5000, 700, .1), S('Lift', f), .2, 0, .3)
 t = T(3.1); w = filt(nz(len(t)), 'band', [250, 2400]); f = np.interp(t, [0, 3.1], [180, 620]); g = np.sin(2 * np.pi * np.cumsum(f * (1 + .05 * np.sin(2 * np.pi * 7 * t))) / SR); add((w * .5 + g * .22 * (1 + .5 * np.sin(2 * np.pi * 9 * t))) * np.sin(np.pi * np.clip(t / 3.1, 0, 1)) ** .6, S('Tank', 2), .22, -.3, .4); add(bell(81), S('Tank', 90), .08, -.2, .9)
-add(creak(1.9, 110, 13), S('Egg', 4), .3, 0, .5); add(bell(98, 1.6), S('Egg', 60), .10, 0, .9); add(tick(), S('Egg', 60), .22, 0, .6); add(sweep(1.3, 500, 2600, .7), S('Egg', 70), .08, 0, .4); drop(S('Egg', 90), 5, .4); drop(S('Egg', 104), 5, .45)
+add(creak(1.9, 110, 13), S('Egg', 4), .3, 0, .5); add(bell(98, 1.6), S('Egg', 60), .10, 0, .9); add(tick(), S('Egg', 60), .22, 0, .6); add(sweep(1.3, 500, 2600, .7), S('Egg', 70), .08, 0, .4); drop(S('Egg', 84), 2, .4); drop(S('Egg', 96), 2, .45)
 add(winch(2.9, 80, 120), S('Wind', -6), .05, .2, .3); add(steel(2.2), S('Wind', 82), .11, -.2, .9); add(thud(), S('Wind', 82), .45, -.2, .4)
 for i in range(6): add(sweep(.8, 260, 800, .5), S('Wind', 104 + i * 9), .10 + .01 * i, -.4 + .1 * i, .3)
-drop(S('Wind', 40), 2, .4); add(sweep(1.6, 300, 8000, .97), S('End', 0) - 1.55, .2, 0, .4); add(drum(42, 1.8), S('End', 0), .6, 0, .5); add(steel(), S('End', 0), .07, 0, 1)
-add(sweep(1.4, 700, 9000, .6), S('Logo', -16), .18, 0, .5); add(drum(42, 1.8), S('Logo', 0), .5, 0, .5)
-for f, m in ((4, 74), (12, 78), (22, 81), (32, 86)): add(bell(m, 3.4), S('Logo', f), .06, -.3 + f / 50, 1)
+drop(S('Wind', 40), 2, .4); 
+for i in range(7): add(drum(44 if i % 2 == 0 else 54), S('Work', 18 * i), .34, 0, .4); add(sweep(.32, 6000, 800, .12), S('Work', 18 * i), .17, (-.4, .4)[i % 2], .3)
+add(sweep(1.7, 300, 9000, .97), S('Name', 0) - 1.65, .24, 0, .5); add(drum(42, 1.8), S('Name', 0), .5, 0, .6); add(winch(2.7, 95, 70), S('Name', -4), .07, .2, .3); add(creak(2.6, 80, 12), S('Name', 0), .55, .1, .5)
+add(drum(38, 2.2), S('Name', 78), .95, 0, .7); add(drum(58, 1.2), S('Name', 78), .4, 0, .5); add(steel(4), S('Name', 78), .15, .1, 1); add(rumble(1.6), S('Name', 76), .5, 0, .4); add(sweep(1.8, 900, 7000, .5), S('Name', 86), .09, 0, .6); drop(S('Name', 100), 2, .25)
+for f, m in ((80, 74), (89, 78), (98, 81), (107, 86), (134, 81), (143, 86), (152, 90)): add(bell(m, 3.6), S('Name', f), .06 if f < 120 else .035, -.4 + (f - 80) / 90, 1)
 
 duck = np.ones(N)
 for t in kicks: i = int(t * SR); e = 1 - .4 * np.exp(-np.arange(int(.45 * SR)) / SR / .13); duck[i:i + len(e)] = np.minimum(duck[i:i + len(e)], e[:N - i])

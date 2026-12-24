@@ -33,7 +33,7 @@ def mirror(f, m, g, fade=520):
     d = np.maximum(YY - g, 0); mx = XX + (1 + d * .004) * np.sin(YY * .4 + np.sin(XX * .03) * 2) * 1.5; p = cv2.remap(f * m[..., None], mx, 2 * g - YY, 1); q = cv2.remap(m, mx, 2 * g - YY, 1)
     p = cv2.GaussianBlur(p, (0, 0), 1.4); q = cv2.GaussianBlur(q, (0, 0), 1.4); a = q * (YY >= g) * np.clip(1 - d / fade, 0, 1); return p / np.maximum(q, 1e-3)[..., None] * .86, a
 def red():
-    z = np.load('.work/red_rgba.npz'); a = z['a'].astype(np.float32) / 255; yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32); w = np.zeros_like(a)
+    z = np.load('.work/red2_rgba.npz'); a = z['a'].astype(np.float32) / 255; yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32); w = np.zeros_like(a)
     for px, py, hx, hy, o in ((315, 189, 91, 102, 8), (650, 197, 99, 106, 14), (912, 202, 107, 109, 20), (1158, 208, 115, 113, 28), (1415, 212, 126, 117, 34)):   # true tyre outlines, measured on a 3x enlargement
         cx, cy, A, B, C = 540 + px / 3, 1080 + py / 3, (hx / 3) ** 2, (hy / 3) ** 2, o * hy / 9; X, Y = xx - cx, yy - cy
         q = np.sqrt((B * X * X - 2 * C * X * Y + A * Y * Y) / (A * B - C * C)); w = np.maximum(w, np.clip((1 - q) * 34 + .5, 0, 1))
@@ -61,10 +61,7 @@ def hist():
     im = im / np.maximum(a, 1e-3)[..., None]; im = np.clip((im - 128) * 1.14 + 136, 0, 255) * np.float32([1.02, 1.03, 1.06]); png('h_crane', im, a); print('crane', im.shape)
     c = P('02C'); jpg('h_sky', c); al = np.clip((c[..., 2] - 45) / 110, 0, 1) * np.clip((560 - YY) / 80, 0, 1); png('h_cloud', c + (255 - c) * .12, al); jpg('h_top', P('02D'))
 def big():
-    T = R('assets/sites/900t_19.jpg'); mk = np.zeros(T.shape[:2], np.float32); low = cv2.imread('assets/masks/900t_low.png', 0).astype(np.float32) / 255; low[2440:, 880:] = 0; low[2560:, :225] = 0; mk[1300:4000, 1900:3120] = low
-    sk = cv2.medianBlur(cv2.resize(T[:1700], None, fx=.1, fy=.1, interpolation=3).astype(np.uint8), 31); sk = cv2.resize(sk, (T.shape[1], 1700)).astype(np.float32); up = np.clip((np.abs(T[:1700] - sk).max(2) - 26) / 22, 0, 1)
-    up = up * poly((1700, 3120), [(1030, 0), (1300, 60), (2130, 380), (2330, 740), (2400, 1100), (2420, 1700), (1900, 1700), (1840, 900), (1000, 130)]); c = cv2.morphologyEx((up > .5).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5))); up = np.maximum(up, c * .98)
-    mk[:1500] = np.where(np.arange(1500)[:, None] < 1300, up[:1500], np.maximum(mk[:1500], up[:1500])); return T, mk
+    z = np.load('.work/big_rgba.npz'); return z['img'].astype(np.float32), z['a'].astype(np.float32) / 255   # made by tools/matte.py
 def lift():
     T, mk = big(); k = .275; right = 2760; gx = 3968; g = 1122; ox = W - right * k; f, m = place(T, mk, k, ox, g - gx * k); f = np.clip((f - 128) * 1.12 + 134, 0, 255) * np.float32([1, 1.03, 1.05]); print('tip', 1066 * k + ox, 40 * k + g - gx * k)
     bg = cv2.warpAffine(P('03A'), np.float32([[1.31, 0, -174], [0, 1.31, g - 843 * 1.31 - 14]]), (W, H), borderMode=1); jpg('l_bg', bg); png('l_crane', f, cut(f, m, g + 2)); rf, rm = mirror(f, m, g); png('l_crane_r', rf, rm * .6)
@@ -121,6 +118,10 @@ def sites():
         im = R(f'assets/sites/{n}.jpg'); h, w = im.shape[:2]
         if n == '900t_12': im = im[:1450]; h = 1450
         r = 4 / 5; cw, chh = (w, int(w / r)) if w / h < r else (int(h * r), h); y = int((h - chh) * .45); x = (w - cw) // 2; big_ = i == 0; jpg(f's_{i:02d}', cv2.resize(im[y:y + chh, x:x + cw], (1080, 1350) if big_ else (480, 600), interpolation=3 if big_ and cw < 1080 else 2), 90)
+def mont():
+    for i, (n, cy, z) in enumerate([('drive_01', .5, 1), ('900t_12', .30, 1.0), ('drive_20', .4, 1), ('900t_06', .62, 1.0), ('drive_06', .5, 1), ('drive_18', .4, 1), ('900t_19', .36, 1.12)]):
+        im = R(f'assets/sites/{n}.jpg'); im = im[:1440] if n == '900t_12' else im; h, w = im.shape[:2]; cw = min(w, h * .8) / z; ch = cw * 1.25; x = int((w - cw) * (.62 if n == '900t_19' else .5)); y = int((h - ch) * cy)
+        o = cv2.resize(im[y:y + int(ch), x:x + int(cw)], (1080, 1350), interpolation=2 if cw > 1080 else 3); m = o.mean(2, keepdims=True); o = m + (o - m) * 1.12; o = (o - 118) * 1.08 + 124; jpg(f'm_{i}', o, 92)
 def fleet():
     for p in sorted(os.listdir('.work/fl/assets/masks')):
         n = p[:-4]; im = R(f'assets/cranes/{n}.jpg'); a = cv2.imread(f'.work/fl/assets/masks/{p}', 0).astype(np.float32) / 255; a = np.clip((a - .25) / .6, 0, 1); ys, xs = np.where(a > .5); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1

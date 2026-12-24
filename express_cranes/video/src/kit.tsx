@@ -1,12 +1,19 @@
 // Shared pieces: type, easing, camera, water, particles. Plates keep their own 1122x1402 geometry; Cam scales them to the frame.
 import React from 'react';
-import {AbsoluteFill, continueRender, delayRender, Easing, Img, interpolate, random, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, continueRender, delayRender, Easing, getInputProps, Img, interpolate, random, staticFile, useCurrentFrame} from 'remotion';
 export const PW = 1122, PH = 1402, FIT = 1080 / PW, M = 72;
 export const INK = '#2E3192', ORANGE = '#F26522', WHITE = '#fff';
-if (typeof document !== 'undefined') {
-  const h = delayRender('font');
-  new FontFace('Archivo', `url(${staticFile('fonts/archivo-latin-standard-normal.woff2')})`, {weight: '100 900', stretch: '62% 125%'}).load().then((l) => { (document as any).fonts.add(l); continueRender(h); });
-}
+// headline cut, text cut, size factor, tracking, capitals. The film runs in FONT; tools/font_board.sh renders the others.
+export const FONTS: Record<string, [string, string, number, number, boolean]> = {A: ['outfit-800', 'outfit-600', 1, -0.025, false], B: ['urbanist-800', 'urbanist-700', 1.04, -0.02, false], C: ['poppins-700', 'poppins-600', 0.94, -0.035, false],
+  D: ['saira-extra-condensed-800', 'saira-extra-condensed-700', 1.24, 0, false], E: ['big-shoulders-display-900', 'big-shoulders-display-800', 1.16, 0, true], F: ['bebas-neue-400', 'bebas-neue-400', 1.26, 0.005, true]};
+const FONT = FONTS[(getInputProps() as any).font ?? 'A'];
+export const useFont = () => {
+  const [ok, set] = React.useState(false), [h] = React.useState(() => delayRender('font'));
+  React.useEffect(() => { Promise.all([['Head', FONT[0]], ['Text', FONT[1]]].map(([n, f]) => new FontFace(n, `url(${staticFile(`fonts/${f}.woff2`)})`).load().then((l) => (document as any).fonts.add(l)))).then(() => { set(true); continueRender(h); }); }, [h]);
+  return ok;
+};
+let pen: CanvasRenderingContext2D | null = null; const seen: Record<string, number> = {};
+const widthOf = (s: string, fam: string) => { const k = fam + s; if (seen[k]) return seen[k]; pen ??= document.createElement('canvas').getContext('2d')!; pen.font = `200px ${fam}`; return (seen[k] = pen.measureText(s).width / 200 + FONT[3] * s.length); };
 export const x = (n: string) => staticFile(`x/${n}`);
 export const Off = React.createContext(0);
 export const useF = () => useCurrentFrame() - React.useContext(Off);           // 0 = the cut into this scene
@@ -14,17 +21,25 @@ const cl = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as cons
 export const OUT = Easing.bezier(0.16, 1, 0.3, 1), IO = Easing.bezier(0.72, 0, 0.18, 1), SOFT = Easing.bezier(0.4, 0, 0.1, 1), LAND = Easing.bezier(0.3, 0.2, 0.1, 1), LIN = (n: number) => n;
 export const mv = (f: number, a: number, b: number, from: number, to: number, e: (n: number) => number = OUT) => interpolate(f, [a, b], [from, to], {...cl, easing: e});
 
-// Type is lowered into place on an invisible hook: each letter comes down behind a hard edge and settles.
-export const Drop: React.FC<{at: number; size: number; children: string; color?: string; wdth?: number; wght?: number; step?: number; dur?: number; left?: number; right?: number; top: number; ls?: number; center?: boolean; out?: number}> =
-  ({at, size, children, color = WHITE, wdth = 100, wght = 800, step = 1.6, dur = 26, left, right, top, ls = -0.025, center, out}) => {
-    const f = useF(), up = out === undefined ? 0 : mv(f, out, out + 16, 0, -112, IO);
+// Type: whole words rise out of a hard edge, one after the other. Never wider than `fit`.
+export const Drop: React.FC<{at: number; size: number; children: string; color?: string; light?: boolean; left?: number; top: number; fit?: number; center?: boolean; out?: number; step?: number; dur?: number; soft?: boolean}> =
+  ({at, size, children, color = WHITE, light, left = M, top, fit, center, out, step = 5, dur = 24, soft}) => {
+    const f = useF(), t = FONT[4] ? children.toUpperCase() : children, fam = light ? 'Text' : 'Head', max = fit ?? (center ? 1080 - 2 * M : 1080 - M - left), z = Math.min(size * FONT[2], max / widthOf(t.replace(/\d/g, '0'), fam));
+    if (f < at - 1) return null;
     return (
-      <div style={{position: 'absolute', left: center ? 0 : left, right: center ? 0 : right, top: top - size * 0.12, overflow: 'hidden', padding: `${size * 0.12}px ${size * 0.05}px ${size * 0.12}px`, margin: `0 ${-size * 0.05}px`, textAlign: center ? 'center' : right !== undefined ? 'right' : 'left',
-        fontFamily: 'Archivo', fontWeight: wght, fontStretch: `${wdth}%`, fontSize: size, lineHeight: 0.98, letterSpacing: `${ls}em`, color, whiteSpace: 'pre', fontVariantNumeric: 'tabular-nums', fontKerning: 'normal'}}>
-        {children.split('').map((c, i) => <span key={i} style={{display: 'inline-block', transform: `translateY(${mv(f, at + i * step, at + i * step + dur, -128, 0, LAND) + up}%)`}}>{c === ' ' ? <span style={{display: 'inline-block', width: '0.27em'}} /> : c}</span>)}
+      <div style={{position: 'absolute', left: center ? 0 : left - z * 0.05, right: center ? 0 : undefined, top: top + size * 0.49 - z * 0.62, textAlign: center ? 'center' : 'left', fontFamily: fam, fontSize: z, lineHeight: 1, letterSpacing: `${FONT[3]}em`, color, whiteSpace: 'pre', fontVariantNumeric: 'tabular-nums', filter: soft ? 'drop-shadow(0 3px 22px rgba(8,24,84,.42))' : undefined}}>
+        {t.split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<span style={{display: 'inline-block', overflow: 'hidden', verticalAlign: 'top', padding: '0.12em 0.06em 0.2em', margin: '0 -0.06em'}}>
+          <span style={{display: 'inline-block', transform: `translateY(${mv(f, at + i * step, at + i * step + dur, 118, 0, OUT) + (out === undefined ? 0 : mv(f, out, out + 14, 0, -118, IO))}%)`}}>{w}</span></span></React.Fragment>)}
       </div>
     );
   };
+// A scene rendered in 3D (tools/g3), played frame for frame
+export const Seq: React.FC<{n: string; f: number; ripple?: number}> = ({n, f, ripple}) => {
+  const src = staticFile(`${n}/${String(Math.round(f) + 100).padStart(3, '0')}.jpg`), full: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1350};
+  return <><Img src={src} style={full} />{ripple && [0, 1].map((k) => {
+    const per = k ? 43 : 29, m = `repeating-linear-gradient(180deg, transparent 0px, #000 ${per * 0.35}px, #000 ${per * 0.5}px, transparent ${per * 0.85}px, transparent ${per}px)`, pos = `0 ${(k ? -1 : 1) * f * 0.7}px`;
+    return <div key={k} style={{position: 'absolute', left: 0, top: ripple, width: 1080, height: 1350 - ripple, overflow: 'hidden', opacity: 0.8, WebkitMaskImage: m, maskImage: m, WebkitMaskPosition: pos, maskPosition: pos}}><Img src={src} style={{...full, top: -ripple, transform: `translate(${(k ? -1 : 1) * 5 * Math.sin(f / 13 + k * 2)}px, ${(k ? 3 : -3) * Math.cos(f / 15)}px)`}} /></div>; })}</>;
+};
 
 // Camera over a plate: zoom s about plate point (fx, fy), never past the plate's edge unless free
 export const Cam: React.FC<{s?: number; fx?: number; fy?: number; dx?: number; dy?: number; r?: number; blur?: number; free?: boolean; children: React.ReactNode}> = ({s = 1, fx = PW / 2, fy = PH / 2, dx = 0, dy = 0, r = 0, blur = 0, free, children}) => {

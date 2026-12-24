@@ -1,7 +1,7 @@
 import React from 'react';
 import {Img, staticFile} from 'remotion';
 import FLEET from './fleet.json';
-import {Bloom, Cam, Debris, Drop, Fill, FIT, INK, IO, L, LAND, LIN, M, mv, ORANGE, OUT, PH, PW, Rope, SOFT, useF, Water, WHITE, x} from './kit';
+import {Bloom, Cam, Debris, Drop, Fill, INK, IO, L, LAND, LIN, M, mv, OUT, PH, PW, Rope, Seq, SOFT, useF, Water, x} from './kit';
 
 // 1. A hook goes tight on something below the horizon. It is the sun.
 export const Open: React.FC = () => {
@@ -25,12 +25,12 @@ export const Open: React.FC = () => {
         <L n="o_cNr.png" o={1 - warm} /><L n="o_cDr.png" o={warm} /><L n="o_cN.png" /><L n="o_cD.png" o={warm} />
       </Cam>
       {near > 0 && <Fill style={{opacity: near}}><Cam s={1.06 + f * 0.0035} fx={540} fy={640} dy={26 - f * 1.1} r={0.5 * Math.sin(f / 20)}><L n="o_close.jpg" /></Cam></Fill>}
-      <Drop at={120} size={92} top={1112} left={M} wdth={88} step={0.7}>Express Cranes</Drop>
-      <Drop at={128} size={92} top={1208} left={M} wdth={88} wght={500} step={0.7}>The year in review</Drop>
+      <Drop at={118} size={100} top={1098} soft>Express Cranes</Drop>
+      <Drop at={126} size={92} top={1204} light soft>The year in review</Drop>
     </Fill>
   );
 };
-const Digits: React.FC<{f: number}> = () => <Drop at={84} size={322} top={78} center wdth={114} wght={900} step={5} dur={34} ls={-0.03}>2026</Drop>;
+const Digits: React.FC<{f: number}> = () => <Drop at={84} size={380} top={64} center dur={34}>2026</Drop>;
 // the sun's reflection, cut into thin rows that slide against each other
 const SunMirror: React.FC<{f: number; hz: number; cy: number}> = ({f, hz, cy}) => {
   const c = 2 * hz - cy, n = 36, h = (PH - hz) / n;
@@ -57,18 +57,18 @@ export const History: React.FC = () => {
         </div>
         <L n="h_cloud.png" py={960 + 40 * s2 + 0} px={-120 + f * 0.6} o={0.0} />
       </Cam>}
-      {!above && f > -6 && <div style={{opacity: 1 - mv(f, 84, 96, 0, 1, SOFT)}}><Drop at={-8} size={236} top={150} left={M - 6} wdth={66} wght={800} step={2}>{String(yr)}</Drop></div>}
+      {!above && f > -6 && <div style={{opacity: 1 - mv(f, 84, 96, 0, 1, SOFT)}}><Drop at={-8} size={250} top={120} soft>{String(yr)}</Drop></div>}
       <Fill style={{background: '#F4F7FD', opacity: fog}} />
-      <Drop at={112} size={430} top={84} left={M - 14} wdth={100} wght={900} step={4}>59</Drop>
-      <Drop at={122} size={104} top={504} left={M} wdth={84} step={0.8}>years of</Drop>
-      <Drop at={128} size={104} top={608} left={M} wdth={84} step={0.8}>heavy lifting</Drop>
+      <Drop at={110} size={470} top={70} soft>59</Drop>
+      <Drop at={118} size={116} top={500} soft>years of</Drop>
+      <Drop at={124} size={116} top={616} soft>heavy lifting</Drop>
     </Fill>
   );
 };
 
 // 3. Thirty-five of them. The camera backs away down the line and they keep coming.
 const FL: Record<string, [number, number]> = FLEET as any;
-const N = Object.keys(FL), RIGHT = N.filter((n) => n.includes('435') || n.includes('335')), REST = N.filter((n) => !RIGHT.includes(n) && n !== 'sany-sac-7000s');
+const N = Object.keys(FL), RIGHT = N.filter((n) => n.includes('435') || n.includes('335')), REST = N.filter((n) => !RIGHT.includes(n) && n !== 'xcmg-xca900l8-1');
 type Unit = {n: string; X: number; d: number};
 const UNITS: Unit[] = (() => {
   const u: Unit[] = []; let a = 0, b = 0; const rows: [number, number[]][] = [[1.95, [-350, 350]], [2.65, [-470, -190, 195, 480]], [3.5, [-545, -330, -112, 115, 335, 548]], [4.6, [-510, -340, -170, 0, 170, 340, 510]], [5.9, [-525, -375, -225, -75, 75, 225, 375, 525]], [7.4, [-400, -265, -130, 0, 130, 265, 400]]];
@@ -85,39 +85,36 @@ const Truck: React.FC<{u: Unit; c: number}> = ({u, c}) => {
     <Img src={x(`f_${u.n}.png`)} style={{position: 'absolute', inset: 0, width: w, height: h}} />
   </div>;
 };
+// the 900-tonner, up front: it fills the frame from edge to edge
+const Flagship: React.FC<{x: number}> = ({x: dx}) => {
+  const [iw, ih] = FL['xcmg-xca900l8-1'], w = 1090, h = (w * ih) / iw, gy = h * 0.815, g = 1290, l = 60 + dx, src = x('f_xcmg-xca900l8-1.png');
+  return <div style={{position: 'absolute', left: l, top: g - gy, width: w, height: h}}>
+    <div style={{position: 'absolute', left: 0, top: gy, width: w, height: 190, overflow: 'hidden', opacity: 0.45, WebkitMaskImage: 'linear-gradient(180deg,#000,transparent)', maskImage: 'linear-gradient(180deg,#000,transparent)'}}><Img src={src} style={{position: 'absolute', left: 0, bottom: 190 - gy, width: w, height: h, transform: 'scaleY(-1)', transformOrigin: `50% ${gy}px`, top: -gy, bottom: undefined} as any} /></div>
+    <div style={{position: 'absolute', left: w * 0.27, right: 0, top: gy - 34, height: 62, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(10,20,60,.7), transparent)'}} />
+    <Img src={src} style={{position: 'absolute', inset: 0, width: w, height: h, filter: 'contrast(1.06) saturate(1.08)'}} />
+  </div>;
+};
 export const Fleet: React.FC = () => {
-  const f = useF(), c = mv(f, -13, 104, 6.6, 0, (n) => 1 - (1 - n) ** 2.1), hero = mv(f, 62, 108, 1900, 0, LAND), n = Math.round(mv(f, 4, 98, 1, 35, (t) => t ** 0.8));
+  const f = useF(), c = mv(f, -13, 104, 6.6, 0, (n) => 1 - (1 - n) ** 2.1), hero = mv(f, 48, 96, 1500, 0, LAND), n = Math.round(mv(f, 4, 98, 1, 35, (t) => t ** 0.8));
   return (
     <Fill style={{background: '#2F6FD0'}}>
       <Cam s={1.03 - 0.03 * mv(f, 0, 160, 0, 1, LIN)} fy={846}>
         <L n="salt.jpg" /><Water n="salt.jpg" f={f} y={850} o={0.4} />
         {UNITS.map((u, i) => <Truck key={i} u={u} c={c} />)}
-        <Truck u={{n: 'sany-sac-7000s', X: hero, d: 1.34}} c={0} />
+        <Flagship x={hero} />
       </Cam>
-      <Drop at={2} size={400} top={58} left={M - 14} wdth={100} wght={900} step={4}>{String(n).padStart(2, '0')}</Drop>
-      <Drop at={8} size={140} top={122} left={600} wdth={84} step={1}>cranes</Drop>
-      <Drop at={106} size={84} top={284} left={606} wdth={64} wght={700} step={0.7}>2 new in 2026</Drop>
+      <Drop at={2} size={420} top={46} soft>{String(n).padStart(2, '0')}</Drop>
+      <Drop at={8} size={132} top={84} left={594} soft>cranes</Drop>
+      <Drop at={84} size={92} top={236} left={598} light soft>2 new</Drop>
+      <Drop at={90} size={92} top={330} left={598} light soft>in 2026</Drop>
     </Fill>
   );
 };
 
-// 4. The whole country on four chains.
+// 4. The country itself, in real relief. The camera climbs off the southern coast and their cranes go up city by city.
 export const India: React.FC = () => {
-  const f = useF(), dy = mv(f, -13, 84, 1010, -18, LAND), sw = 1.1 * Math.sin((f - 20) / 17) * Math.exp(-Math.max(0, f - 20) / 60), lift = 1 - (dy + 18) / 1028;
-  return (
-    <Fill style={{background: '#2F7FE0'}}>
-      <Cam s={1.07 - 0.07 * mv(f, 0, 150, 0, 1, SOFT)} fy={1100}>
-        <L n="i_bg.jpg" /><Water n="i_bg.jpg" f={f} y={1280} o={0.5} />
-        <div style={{position: 'absolute', left: 200, top: 1300, width: 700, height: 74, borderRadius: '50%', opacity: 0.35 * lift, background: 'radial-gradient(closest-side, rgba(20,40,90,.8), transparent)'}} />
-        <Debris f={f} x0={170} x1={760} y={1190 + dy} floor={1390} n={120} a={10} b={120} color="#6d5847" />
-        <div style={{position: 'absolute', inset: 0, transformOrigin: '575px -900px', transform: `translateY(${dy}px) rotate(${sw}deg)`}}>
-          <L n="i_slab.png" px={61} py={640} />{[0, 1, 2, 3].map((i) => <L key={i} n={`i_ch${i}.png`} px={120} py={480} />)}<L n="i_hook.png" px={430} py={-928} />
-        </div>
-      </Cam>
-      <Drop at={34} size={186} top={102} left={M - 8} wdth={86} wght={900} step={3}>Pan</Drop>
-      <Drop at={44} size={186} top={102} right={M - 16} wdth={65} wght={900} step={3}>India</Drop>
-    </Fill>
-  );
+  const f = useF();
+  return <Fill style={{background: '#2F7FE0'}}><Seq n="gi" f={f} /><Fill style={{background: 'linear-gradient(180deg, rgba(16,66,170,.62) 0%, rgba(16,66,170,.3) 20%, transparent 34%)', opacity: mv(f, 20, 60, 0, 1, SOFT)}} /><Drop at={40} size={230} top={84} center soft>Pan India</Drop></Fill>;
 };
 
 // 5. Pull back from one job to all of them, hung in the air down an avenue of cables.
@@ -139,9 +136,9 @@ export const Sites: React.FC = () => {
           <Img src={x(`s_${String(s).padStart(2, '0')}.jpg`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover'}} />
         </div>;
       })}
-      <Drop at={74} size={330} top={1010} left={M - 10} wdth={98} wght={900} step={4} color={INK}>25</Drop>
-      <Drop at={84} size={142} top={1036} left={520} wdth={82} step={1} color={INK}>project</Drop>
-      <Drop at={90} size={142} top={1172} left={520} wdth={82} step={1} color={INK}>sites</Drop>
+      <Drop at={74} size={350} top={990} color={INK}>25</Drop>
+      <Drop at={80} size={136} top={1034} left={524} color={INK}>project</Drop>
+      <Drop at={86} size={136} top={1168} left={524} color={INK}>sites</Drop>
     </Fill>
   );
 };
@@ -162,9 +159,9 @@ export const Lift: React.FC = () => {
         <Debris f={f} x0={mx + 90} x1={mx + 520} y={885 + dy} floor={g + 6} n={150} a={12} b={112} color="#4a4644" />
         <div style={{position: 'absolute', left: 0, top: 0, width: PW, height: g + 4, overflow: 'hidden'}}>{Mount}</div>
       </Cam>
-      <Drop at={26} size={286} top={74} left={M - 10} wdth={88} wght={900} step={4}>900</Drop>
-      <Drop at={34} size={112} top={344} left={M} wdth={82} step={1}>ton crane</Drop>
-      <Drop at={58} size={88} top={474} left={M} wdth={68} wght={700} step={0.7}>100 metre reach</Drop>
+      <Drop at={26} size={300} top={62} fit={520} soft>900</Drop>
+      <Drop at={34} size={112} top={344} fit={520} soft>ton crane</Drop>
+      <Drop at={56} size={92} top={464} fit={520} light soft>100 m reach</Drop>
     </Fill>
   );
 };
@@ -175,8 +172,8 @@ const Reel: React.FC<{f: number}> = ({f}) => {
       <Img src={staticFile(`tl/${i}_${String(Math.min(46, t + 1)).padStart(2, '0')}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `scale(${1.03 + t * 0.0012})`, filter: 'contrast(1.04) saturate(1.06)'}} />
       <Fill style={{background: 'linear-gradient(180deg, rgba(8,14,50,.9) 6%, rgba(8,14,50,.62) 28%, transparent 52%)'}} />
       <Fill style={{background: '#fff', opacity: mv(t, 0, 5, 0.45, 0)}} />
-      <Drop at={130} size={214} top={76} left={M - 8} wdth={82} wght={900} step={1.4}>60 days’</Drop>
-      <Drop at={138} size={126} top={280} left={M} wdth={82} step={0.8}>work done in 20</Drop>
+      <Drop at={130} size={220} top={64}>60 days’</Drop>
+      <Drop at={138} size={128} top={290}>work done in 20</Drop>
     </Fill>
   );
 };
@@ -186,7 +183,7 @@ export const Tank: React.FC = () => {
   const f = useF(), p = mv(f, 4, 92, 0, 1, SOFT), dy = 730 * (1 - p), n = Math.round(90 * p), wob = Math.sin(f / 5) * (1 - p) * 3 + Math.sin(f / 9) * 1.2;
   return (
     <Fill style={{background: '#1C6FD6'}}>
-      <Cam s={1.06 - 0.06 * mv(f, -10, 150, 0, 1, SOFT)} fx={413} fy={760}>
+      <Cam s={1.2 - 0.05 * mv(f, -10, 150, 0, 1, SOFT)} fx={413} fy={1240} dx={-200}>
         <L n="t_a.jpg" />
         <div style={{position: 'absolute', left: 0, top: 1170, width: PW, height: PH - 1170, overflow: 'hidden', opacity: p}}><Img src={x('t_b.jpg')} style={{position: 'absolute', left: 0, top: -1170}} /></div>
         <Water n={p > 0.6 ? 't_b.jpg' : 't_a.jpg'} f={f} y={1186} o={0.45} />
@@ -194,9 +191,10 @@ export const Tank: React.FC = () => {
           <L n="t_top.png" px={220} py={340 + dy + wob} /></>}
         <Bloom cx={413} cy={900} r={560} o={0.28 * p} c="255,120,20" />
       </Cam>
-      <Drop at={0} size={244} top={440} left={640} wdth={62} wght={900} step={4} ls={-0.03}>{`${String(n).padStart(2, '0')}%`}</Drop>
-      <Drop at={20} size={116} top={694} left={642} wdth={76} step={1}>at work</Drop>
-      <Drop at={28} size={92} top={814} left={642} wdth={76} wght={700} step={0.8}>in 2026</Drop>
+      <Drop at={2} size={94} top={294} left={580} soft>Our cranes</Drop>
+      <Drop at={10} size={94} top={396} left={580} soft>worked</Drop>
+      <Drop at={14} size={260} top={500} left={574} soft>{`${String(n).padStart(2, '0')}%`}</Drop>
+      <Drop at={22} size={94} top={754} left={580} soft>of the year</Drop>
     </Fill>
   );
 };
@@ -212,8 +210,8 @@ export const Egg: React.FC = () => {
         <div style={{position: 'absolute', inset: 0, transformOrigin: '563px -1200px', transform: `translateY(${down ? b : a}px) rotate(${sw}deg)`}}><L n={down ? 'e_hookB.png' : 'e_hookA.png'} px={340} py={-240} /></div>
         <L n="e_cup.png" px={485} py={1110} />
       </Cam>
-      <Drop at={90} size={172} top={180} center wdth={82} wght={900} step={1.4}>0 accidents</Drop>
-      <Drop at={104} size={172} top={372} center wdth={70} wght={900} step={1.4}>0 breakdowns</Drop>
+      <Drop at={84} size={158} top={170} center soft>0 accidents</Drop>
+      <Drop at={96} size={158} top={340} center fit={960} soft>0 breakdowns</Drop>
     </Fill>
   );
 };
@@ -234,35 +232,37 @@ export const Wind: React.FC = () => {
         <div style={{opacity: off}}><Rope x1={404} y1={186} x2={404} y2={300 + dy} w={2.6} /><Rope x1={410} y1={186} x2={410} y2={300 + dy} w={2.6} /></div>
         <L n="w_rotor.png" px={407 - 300} py={318 - 330 + dy} style={{transformOrigin: '300px 330px', transform: `rotate(${spin}deg)`}} />
       </Cam>
-      <Drop at={40} size={320} top={74} left={690} wdth={78} wght={900} step={4}>45</Drop>
-      <Drop at={50} size={108} top={376} left={700} wdth={80} step={1}>cranes</Drop>
-      <Drop at={56} size={108} top={482} left={700} wdth={80} step={1}>in 2027</Drop>
+      <Drop at={40} size={330} top={70} left={640} soft>45</Drop>
+      <Drop at={48} size={116} top={372} left={646} soft>cranes</Drop>
+      <Drop at={54} size={116} top={490} left={646} soft>in 2027</Drop>
     </Fill>
   );
 };
 
-// 10. Two of their own cranes hold up the sun.
-export const End: React.FC = () => {
-  const f = useF(), s = mv(f, -13, 88, 5.4, 1, SOFT), close = mv(f, 146, 176, 0, 1, SOFT);
+// 10. Their own sites, cut on the beat.
+const CUT = 18, MOVE: [number, number, number][] = [[1, 0, 1], [-1, 0, 1], [0, -1, 1], [1, 0, -1], [0, 1, 1], [-1, 0, -1], [0, -1, 1]];
+export const Work: React.FC = () => {
+  const f = useF(), i = Math.min(6, Math.max(0, Math.floor(f / CUT))), t = f - i * CUT, [mx, my, z] = MOVE[i], q = mv(t, i ? 0 : -13, 9, 1, 0, OUT), lin = t / CUT, s = 1.1 + (z > 0 ? 0.05 * lin : 0.05 * (1 - lin)) + q * 0.16;
   return (
-    <Fill style={{background: '#061446'}}>
-      <Cam s={s + close * 0.5} fx={563} fy={599}>
-        <L n="z_end.jpg" /><Water n="z_end.jpg" f={f} y={925} o={0.55} amp={3} />
-        <Bloom cx={563} cy={599} r={420 + 14 * Math.sin(f / 14)} o={0.3 + 0.5 * close} />
-      </Cam>
-      <Drop at={64} size={82} top={64} center wdth={79} wght={800} step={0.7}>Let our 59 years of experience</Drop>
-      <Drop at={74} size={82} top={156} center wdth={79} wght={800} step={0.7}>do the heavy lifting for you</Drop>
+    <Fill style={{background: '#0b1230'}}>
+      <Img src={x(`m_${i}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `translate(${mx * (q * 70 - 14 * lin)}px, ${my * (q * 90 - 16 * lin)}px) scale(${s})`, filter: q > 0.03 ? `blur(${q * 9}px)` : undefined}} />
+      <Fill style={{background: 'linear-gradient(180deg, transparent 40%, rgba(8,14,50,.66) 66%, rgba(8,14,50,.92) 100%)'}} />
+      {i > 0 && <Fill style={{background: '#fff', opacity: mv(t, 0, 4, 0.22, 0)}} />}
+      <Drop at={2} size={112} top={924}>Let our 59 years</Drop>
+      <Drop at={14} size={112} top={1042} fit={936}>of experience do the</Drop>
+      <Drop at={34} size={112} top={1160}>heavy lifting for you</Drop>
     </Fill>
   );
 };
-export const Logo: React.FC = () => {
-  const f = useF(), p = mv(f, 14, 44, 0, 1, SOFT);
+// 11. The flagship sets the last word of the name into place, at sunrise.
+export const Name: React.FC = () => {
+  const f = useF(), hit = mv(f, 76, 80, 0, 1, OUT) * (1 - mv(f, 80, 124, 0, 1, OUT));
   return (
-    <Fill style={{background: '#fff'}}>
-      <div style={{position: 'absolute', left: 90, top: 520, width: 900, height: 141, overflow: 'hidden'}}><Img src={x('logo.png')} style={{position: 'absolute', left: 0, top: 0, width: 900, transform: `translateY(${mv(f, -4, 32, -112, 0, LAND)}%)`}} /></div>
-      <div style={{position: 'absolute', left: 540 - 60 * p, top: 742, width: 120 * p, height: 8, background: ORANGE}} />
-      <Drop at={26} size={104} top={800} center wdth={86} wght={700} color={INK} step={0.8}>See you in 2027</Drop>
+    <Fill style={{background: '#F08A3C'}}>
+      <Seq n="gl" f={f} ripple={1010} />
+      <Bloom cx={452} cy={595} r={560 + 200 * hit} o={0.16 + 0.03 * Math.sin(f / 15) + 0.4 * hit} c="255,176,84" />
+      <Drop at={100} size={150} top={92} fit={600} soft>See you</Drop>
+      <Drop at={108} size={150} top={240} fit={600} soft>in 2027</Drop>
     </Fill>
   );
 };
-void FIT; void IO; void WHITE;
