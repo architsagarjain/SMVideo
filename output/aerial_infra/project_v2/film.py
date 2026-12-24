@@ -67,11 +67,11 @@ class Pts:
             if z>.03: cv2.line(s.c,(int(x*16),int(y*16)),(int(u*16),int(v*16)),tuple(int(min(255,c*z)) for c in col),w,cv2.LINE_AA,4)
     def out(s,k=1.,b=5,g=1.5):
         f=s.c.astype(np.float32); sm=cv2.resize(f,(W//2,H//2),interpolation=cv2.INTER_AREA); return (f+cv2.resize(G(sm,b/2),(W,H))*g)*k
-FW=[(5.5,130,330,250,0),(5.72,955,300,270,1),(6.25,170,1090,230,0),(6.88,945,1010,230,2),(7.15,150,250,250,0),(7.5,890,190,280,0),(7.82,110,560,250,1),(8.125,900,250,330,0),(8.45,1010,1060,230,0),(8.6,75,1090,230,2),(8.85,800,230,300,1),(9.0,180,230,300,0)]
+FW=[(5.625,140,330,205,0),(6.5,950,300,205,1),(7.3,130,1080,180,0),(7.95,935,250,215,0),(8.6,130,270,205,1),(9.05,1000,1070,180,0)]
 CO=[(255,190,95),(255,240,215),(95,150,255)]
 FD=[]
 for i,_ in enumerate(FW):
-    g=np.random.default_rng(100+i); m=150; z=g.uniform(-1,1,m); a=g.uniform(0,6.283,m); q=np.sqrt(1-z*z); FD.append((np.stack([np.cos(a)*q,np.sin(a)*q],1)*g.uniform(.82,1.05,(m,1)),g.uniform(0,6.28,m)))
+    g=np.random.default_rng(100+i); m=105; z=g.uniform(-1,1,m); a=g.uniform(0,6.283,m); q=np.sqrt(1-z*z); FD.append((np.stack([np.cos(a)*q,np.sin(a)*q],1)*g.uniform(.82,1.05,(m,1)),g.uniform(0,6.28,m)))
 DUST=rng.normal(0,1,(420,2)); DU=rng.uniform(0,1,420)
 RP=np.clip((yy[1670:]-1670)/60,0,1)*(1-np.clip(G(cv2.dilate((np.abs(Dn).max(2)>22).astype(np.float32),np.ones((9,9))),4)[1670:]*1.3,0,1))
 def night(t):
@@ -88,14 +88,14 @@ def night(t):
         for (t0,x,y,R,c),(d,ph) in zip(FW,FD):
             u=t-t0
             if -.55<u<0:
-                v=(u+.55)/.55; hy=1560+(y-1560)*eo(v); p.lines([(x,hy+70*(1-v)+10)],[(x,hy)],[.7],(255,215,150),2)
+                v=(u+.55)/.55; hy=1560+(y-1560)*eo(v); p.lines([(x,hy+70*(1-v)+10)],[(x,hy)],[.4],(255,215,150),1)
             if 0<=u<2.1:
                 f=lambda q:np.array([x,y])+d*R*1.15*(1-math.exp(-2.6*max(q,0)))+np.array([0,42*max(q,0)**2])
                 a=(max(0,1-u/1.65)**1.25)*(1-.6*ss((u-.6)/.4)*(np.sin(t*38+ph)>0))*np.ones(len(d)); p.lines(f(u-.10),f(u-.03),a*.55,CO[c],1); p.lines(f(u-.045),f(u),a,CO[c],2); p.dots(f(u),a*.8,(255,240,215),.8)
-                if u<.16: glow(im,x,y,60,CO[c],(1-u/.16)*(1.1 if t0<6 else .5))
+                if u<.16: glow(im,x,y,60,CO[c],(1-u/.16)*.28)
         if p.any:
-            F=p.out(1.,7,1.7); dim=(1-.96*textdim*ss((t-5.2)/.8)*out)[...,None]; im+=F*dim*(1-turA)[...,None]*.95
-            h=1594; ref=F[h-(H-h)*3:h][::-1]; ref=cv2.resize(ref,(W,H-h)); ref=cv2.blur(ref,(9,61)); fl=(1-np.clip(turA[h:]*1.5,0,1))[...,None]; im[h:]+=ref*1.6*fl
+            F=p.out(1.,7,1.7); dim=(1-.96*textdim*ss((t-5.2)/.8)*out)[...,None]; im+=F*dim*(1-turA)[...,None]*.55
+            h=1594; ref=F[h-(H-h)*3:h][::-1]; ref=cv2.resize(ref,(W,H-h)); ref=cv2.blur(ref,(9,61)); fl=(1-np.clip(turA[h:]*1.5,0,1))[...,None]; im[h:]+=ref*.8*fl
     # jointed boom
     th=17*(1-ss((t-.45)/1.75)); th+=.5*math.exp(-max(t-2.2,0)*5)*math.sin(max(t-2.2,0)*22)*(t>2.2)
     lit=.30+.70*npss((t-.25)*1.1-(1-xx/W)*.35) if t<2 else 1.

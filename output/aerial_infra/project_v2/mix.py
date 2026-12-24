@@ -29,8 +29,8 @@ m=int(1.7*sr); put(sweep(1.7,1800,5200)*np.sin(np.linspace(0,np.pi,m))**.8,3.3,n
 crackle(4.3,1.6,90,.03)
 import re; FW=eval(re.search(r'FW=(\[.*?\])\n',open('film.py').read()).group(1))
 for (a,x,y,R,c) in FW:
-    p=x/540-1; p*=.75; d=.05; t=T(.5); put(np.sin(2*np.pi*(900*t+1300*t*t))*np.sin(np.pi*t/.5)**2,a-.55,p,.018); t=T(1.1); put(np.sin(2*np.pi*(75*t-14*t*t))*np.exp(-t*7)+band(len(t),200,2600)*np.exp(-t*11)*.7,a,p,.27); 
-    for q in rng.uniform(.3,1.2,36): put(band(200,2500,8000)*np.exp(-np.linspace(0,5,200)),a+q,p+rng.uniform(-.2,.2),.035)
+    p=x/540-1; p*=.75; d=.05; t=T(.5); put(np.sin(2*np.pi*(900*t+1300*t*t))*np.sin(np.pi*t/.5)**2,a-.55,p,.009); t=T(1.1); put(np.sin(2*np.pi*(75*t-14*t*t))*np.exp(-t*7)+band(len(t),200,2600)*np.exp(-t*11)*.7,a,p,.14); 
+    for q in rng.uniform(.3,1.2,36): put(band(200,2500,8000)*np.exp(-np.linspace(0,5,200)),a+q,p+rng.uniform(-.2,.2),.018)
 m=int(1.25*sr); put(sweep(1.25,250,4500)*np.linspace(0,1,m)**2,9.4,0,.26); t=T(1.8); put(np.sin(2*np.pi*(42*t+3*(1-np.exp(-t*8))))*np.exp(-t*2.6),10.62,0,.4)
 for a in (10.62,10.78,11.12): m=int(.28*sr); put(sweep(.28,700,3000)*np.sin(np.linspace(0,np.pi,m))**2,a,0,.10)
 for k in range(9):  # birds
