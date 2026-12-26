@@ -82,7 +82,7 @@ def stop(f):
     if f<372: return scene('remote',f).copy()
     l=scene('light',f)
     if f>=390: return l.copy()
-    d=scene('remote',f); bx,by=button(f); r=eo(f,371.5,390,2.2)*1900; q=np.hypot(xx-bx,yy-by)[...,None]; m=1/(1+np.exp(np.clip((q-r)/(30+r*.07),-30,30))); ring=np.exp(-((q-r)/(40+r*.10))**2)*(1-sm(f,382,390))
+    d=scene('remote',f); bx,by=button(f); r=eo(f,371.5,390,1.35)*1900; q=np.hypot(xx-bx,yy-by)[...,None]; m=1/(1+np.exp(np.clip((q-r)/(30+r*.07),-30,30))); ring=np.exp(-((q-r)/(40+r*.10))**2)*(1-sm(f,382,390))
     return np.clip(d*(1-m)+l*m+ring*np.array([.80,.95,1.])*.9,0,1.2)
 # ---------------------------------------------------------------- ending: the hall at sunrise
 def cut(p,box):                                            # the client's own artwork, lifted off its pale background
