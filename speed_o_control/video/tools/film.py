@@ -63,7 +63,7 @@ def opening(f):
 def products(f):
     im=scene('products',f).copy(); shade(im,1080,1260,.75*sm(f,90,110)); say(im,'PRODUCTS',74,900,WHITE,1262,f,100); say(im,'4 LAUNCHED IN 2026',42,800,GOLD,1318,f,116,st=3); return im
 def units(f):
-    im=scene('units',f).copy(); say(im,'UNITS SUPPLIED',90,900,WHITE,220,f,64); say(im,'IN ONE YEAR',50,800,GOLD,292,f,78); return im
+    im=scene('units',f).copy(); say(im,'UNITS SUPPLIED',90,900,WHITE,186,f,64); say(im,'IN ONE YEAR',50,800,GOLD,256,f,78); return im
 MK=[('INDIA',8),('SOUTH EAST ASIA',34),('MIDDLE EAST',60),('AFRICA',86),('WESTERN EUROPE',112),('BRAZIL',142),('USA',166)]
 def globe(f):
     im=scene('world',f).copy(); shade(im,1050,1300,.8)
