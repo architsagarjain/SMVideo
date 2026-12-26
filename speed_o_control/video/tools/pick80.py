@@ -1,7 +1,7 @@
 """80 different product cut-outs from the client's Drive -> .work/p80/NN.png"""
 import re, cv2, numpy as np, collections
 L=[l.strip() for f in('cut.txt','cut2.txt') for l in open('.work/dl/'+f)]
-bad=re.compile(r'min\.png|HAND|ITOWA|BATTERY|Gemini|SQ01|unnamed|knob|IMG_40|UNIVERSAL_MC_WITHOUT|knob|Winner|BIOMATRIC|_8_STEEL|sanora|COPPER_HEAD',re.I); G=collections.OrderedDict(); seen=[]
+bad=re.compile(r'min\.png|HAND|ITOWA|BATTERY|Gemini|SQ01|unnamed|knob|IMG_40|UNIVERSAL_MC_WITHOUT|knob|Winner|IMG_4678_01|SAFEDUCT_7_BAR|BIOMATRIC|_8_STEEL|sanora|COPPER_HEAD',re.I); G=collections.OrderedDict(); seen=[]
 for l in L:
     if bad.search(l): continue
     im=cv2.imread('.work/dl/'+l,-1)

@@ -8,7 +8,7 @@ def lin(c): return (*[(v/255)**2.2 for v in c],1)
 def mat(c,r=.35,coat=0.,metal=0.,em=0.,spec=.25):
     m=bpy.data.materials.new('m'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; I=b.inputs
     I['Base Color'].default_value=lin(c); I['Roughness'].default_value=r; I['Metallic'].default_value=metal; I['Coat Weight'].default_value=coat; I['Coat Roughness'].default_value=.08; I['Specular IOR Level'].default_value=spec
-    if em: I['Emission Color'].default_value=lin(c); I['Emission Strength'].default_value=em
+    I['Emission Color'].default_value=lin(c); I['Emission Strength'].default_value=em
     return m
 def link(o,parent=None):
     bpy.context.scene.collection.objects.link(o); o.parent=parent; return o
@@ -28,15 +28,16 @@ def decal(img,w,h,loc,parent=None,em=0.,rough=.3,rot=None,coat=.1):
     for l,c in zip(uv.data,((0,0),(1,0),(1,1),(0,1))): l.uv=c
     m=bpy.data.materials.new('d'); m.use_nodes=True; N=m.node_tree; b=N.nodes['Principled BSDF']; t=N.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(A(img),check_existing=True)
     N.links.new(t.outputs['Color'],b.inputs['Base Color']); N.links.new(t.outputs['Alpha'],b.inputs['Alpha']); b.inputs['Roughness'].default_value=rough; b.inputs['Coat Weight'].default_value=coat; b.inputs['Specular IOR Level'].default_value=.18
-    if em: N.links.new(t.outputs['Color'],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=em
+    N.links.new(t.outputs['Color'],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=em
     me.materials.append(m); o=bpy.data.objects.new('d',me); o.location=loc
     if rot: o.rotation_euler=rot
     return link(o,parent)
 W,H,T=6.5,10.35,.94
 KEYPOS=[((-1,1)[i%2]*1.5,2.82-(i//2)*2.17) for i in range(6)]; YB=-3.83
+HD={}
 def remote(lit=(),glow=0.,press={},stop_em=0.,start_em=.12,panel_em=0.,lod=0):
     """lit: key indexes that glow. press: {index|'stop'|'start': depth}. Returns the parent empty."""
-    root=link(bpy.data.objects.new('remote',None)); res=1 if lod else 5
+    root=link(bpy.data.objects.new('remote',None)); res=1 if lod else 5; HD.clear()
     Y=mat((247,178,12),.34,.12); K=mat((20,20,22),.42,.05); KG=mat((14,14,16),.22,.18)
     slab(rrect(W+.34,H+.34,1.25,T),-1.25,.02,.3,K,parent=root,res=res); slab(rrect(W,H,1.15,T),-.9,.42,.34,Y,parent=root,res=res)
     if not lod:
@@ -44,13 +45,13 @@ def remote(lit=(),glow=0.,press={},stop_em=0.,start_em=.12,panel_em=0.,lod=0):
             y=-4.0+i*.27
             if -.9<y<.9: continue
             for sd in(-1,1): x=sd*(W+.34)/2*(1+(T-1)*(y/H+.5)); slab([(-.09,-.075),(.09,-.075),(.09,.075),(-.09,.075)],-.95,-.12,.03,K,(x-sd*.035,y),root,1)
-    slab(rrect(4.9,.86,.42),.4,.47,.02,mat((128,4,12),.3,.1),(0,4.38),root,res); decal('.work/tex/panel.png',4.88,.851,(0,4.38,.475),root,em=panel_em)
+    slab(rrect(4.9,.86,.42),.4,.47,.02,mat((128,4,12),.3,.1),(0,4.38),root,res); HD['panel']=decal('.work/tex/panel.png',4.88,.851,(0,4.38,.475),root,em=panel_em)
     for i,(x,y) in enumerate(KEYPOS):
         dz=-press.get(i,0); c=(128,4,12) if i%2==0 else (250,186,26); e=glow if i in lit else 0
-        slab(rrect(2.74,2.02,.52),.36,.80,.13,KG,(x,y),root,res); slab(rrect(2.40,1.70,.38),.70+dz,.88+dz,.05,mat(c,.3,.1,em=e),(x,y),root,res); decal(f'.work/tex/k{i}.png',2.26,1.68,(x,y,.886+dz),root,em=e*1.3)
+        slab(rrect(2.74,2.02,.52),.36,.80,.13,KG,(x,y),root,res); HD[i]=[slab(rrect(2.40,1.70,.38),.70+dz,.88+dz,.05,mat(c,.3,.1,em=e or 1e-4),(x,y),root,res)]; HD[i].append(decal(f'.work/tex/k{i}.png',2.26,1.68,(x,y,.886+dz),root,em=e*1.3 or 1e-4))
     ds,dg=-press.get('stop',0),-press.get('start',0); R=mat((222,18,22),.25,.2,em=stop_em); G=mat((16,160,46),.25,.2,em=start_em)
-    slab(disc(.80),.3,.86,.03,K,(-1.5,YB),root,res); slab([(r*math.cos(t),r*math.sin(t)) for i in range(240) for t in[2*math.pi*i/240] for r in[1.08+.018*math.cos(40*t)]],.8+ds,1.12+ds,.05,R,(-1.5,YB),root,res); slab(disc(1.0),1.05+ds,1.36+ds,.15,R,(-1.5,YB),root,res); decal('.work/tex/stop.png',1.72,1.72,(-1.5,YB,1.366+ds),root,em=stop_em)
-    slab(disc(1.06),.36,.70,.12,KG,(1.5,YB),root,res); slab(disc(.86),.6+dg,.98+dg,.12,G,(1.5,YB),root,res); decal('.work/tex/start.png',1.66,1.66,(1.5,YB,.985+dg),root,em=start_em)
+    slab(disc(.80),.3,.86,.03,K,(-1.5,YB),root,res); slab([(r*math.cos(t),r*math.sin(t)) for i in range(240) for t in[2*math.pi*i/240] for r in[1.08+.018*math.cos(40*t)]],.8+ds,1.12+ds,.05,R,(-1.5,YB),root,res); HD['stop']=[bpy.context.scene.collection.objects[-1],slab(disc(1.0),1.05+ds,1.36+ds,.15,R,(-1.5,YB),root,res),decal('.work/tex/stop.png',1.72,1.72,(-1.5,YB,1.366+ds),root,em=stop_em or 1e-4)]
+    slab(disc(1.06),.36,.70,.12,KG,(1.5,YB),root,res); HD['start']=[slab(disc(.86),.6+dg,.98+dg,.12,G,(1.5,YB),root,res)]; HD['start'].append(decal('.work/tex/start.png',1.66,1.66,(1.5,YB,.985+dg),root,em=start_em or 1e-4))
     return root
 def join(root):
     """Bake a parented set into one mesh object (for instancing)."""
