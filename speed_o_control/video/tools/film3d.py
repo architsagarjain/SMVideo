@@ -32,7 +32,7 @@ def dots(pts,r,m,parent=None,seg=8):
 
 if name in('remote','light','hero'):
     LT=name!='remote'
-    if name=='hero': world((1,.97,.93),.8)
+    if name=='hero': world((1,.97,.93),.75)
     elif LT: bpy.ops.mesh.primitive_plane_add(size=600); bpy.context.object.data.materials.append(mat((236,236,240),.22)); world((1,.97,.93),.75)
     else: dark(.12)
     r=remote(press={}); r.location=(0,0,1.3); RZ=math.radians(6); r.rotation_euler=(0,0,RZ)
@@ -50,7 +50,7 @@ if name in('remote','light','hero'):
     def ins(k): x,y=KEYPOS[k]; sd=1 if x>0 else -1; return [(0,L(x+sd*2.6,y-4.6,3.9),L(x-.1*sd,y,.8),44,1.4,L(x,y,.9)),(19,L(x,y-1.5,3.3),L(x,y+.03,.88),42,2.4,L(x,y,.9))]
     SS=[(300,L(-3.6,-9.4,4.6),L(-.9,-3.6,.9),46,1.2,L(-1.5,-3.9,1.2)),(330,L(-2.0,-9.2,4.9),L(-.7,-3.6,.8),46,1.2,L(-1.3,-3.9,1.2)),(365,L(1.9,-8.4,4.7),L(1.2,-3.6,.8),46,1.2,L(1.5,-3.9,1.0)),(419,L(3.0,-13.4,9.2),L(.35,-1.3,.2),42,1.6,L(1.4,-3.9,.9))]
     def draw(f):
-        if name=='hero': shoot([*L(3.0,-13.6,9.4),*L(.1,-.35,0),40,math.log(8),*L(0,-2,.9)]); keyem('start',1.2); press('start',.16); return
+        if name=='hero': shoot(path(419,SS)); [keyem(i,.08) for i in range(6)]; [press(i,0) for i in range(6)]; press('stop',.26*push(419,322,400)); press('start',.20*push(419,372,400)); em(HD['panel'],.3); keyem('stop',.05); keyem('start',1.5); return
         if f<200:
             shoot(path(f,OPEN)); a=eo(f,4,40); em(HD['panel'],lp(.02,1.0,sm(f,8,26))); P=lp(.05,1,sm(f,20,96))
             for i in range(6): t=45+i*7.5; keyem(i,(.62+.5*math.exp(-max(f-t,0)/7))*(f>=t)*(1 if i or f<150 else lp(1,1.35,sm(f,150,170))))
