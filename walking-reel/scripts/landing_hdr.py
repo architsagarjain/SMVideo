@@ -132,6 +132,10 @@ if BASE:
 else:
     gfx, media = layer_frames(f'{LD}/gfx.webm'), layer_frames(f'{LD}/media.webm')
     back = layer_frames(f'{LD}/back.webm')
+# full layers + newer frame ranges on top: OVR_DIR holds {back,gfx,media}_<a>.webm for each a-b in OVR_RANGES
+OVR_DIR = os.environ.get('OVR_DIR')
+OVR = [tuple(map(int, r.split('-'))) for r in os.environ.get('OVR_RANGES', '').split(',') if r] if OVR_DIR and not BASE else []
+full_layers = (back, gfx, media) if OVR else None
 mat = matte_frames()
 last, lastm = None, None
 for f in range(N):
@@ -150,6 +154,13 @@ for f in range(N):
         enc.stdin.write(bf.tobytes())
         if f % 300 == 0: print('frame', f, flush=True)
         continue
+    if OVR:
+        fb, fg, fm = (next(x) for x in full_layers)   # keep the full layers in step
+        o = next((r for r in OVR if r[0] <= f <= r[1]), None)
+        if o and f == o[0]:
+            ob, og, om = (layer_frames(f'{OVR_DIR}/{n}_{o[0]}.webm') for n in ('back', 'gfx', 'media'))
+        lay = (next(ob), next(og), next(om)) if o else (fb, fg, fm)
+        back, gfx, media = (iter([x]) for x in lay)
     t = f / FPS
     if f < GAP0 or f >= GAP1:
         nxt = next(foot, None)
