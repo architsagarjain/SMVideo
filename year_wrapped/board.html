@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:DM;src:url("../fonts/DMSerifDisplay-Regular.ttf")}
+@font-face{font-family:CG;src:url("../fonts/CormorantGaramond-Italic[wght].ttf");font-weight:300 700}
+@font-face{font-family:Pop;src:url("../fonts/Poppins-Medium.ttf");font-weight:500}
+@font-face{font-family:Pop;src:url("../fonts/Poppins-SemiBold.ttf");font-weight:600}
+@font-face{font-family:Mont;src:url("../fonts/Montserrat[wght].ttf");font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{position:absolute;inset:0}
+.t{position:absolute;left:80px;right:80px;text-align:center}
+.num{font-family:DM;line-height:.95;letter-spacing:-.01em}
+.cg{font-family:CG;font-variant-numeric:lining-nums;font-weight:600;line-height:1.08}
+.pop{font-family:Pop;font-weight:500;line-height:1.35}
+.lotus{position:absolute;-webkit-mask:url(../love_wrapped/lotus_mask.png) center/contain no-repeat;mask-mode:luminance}
+.grain{position:absolute;inset:0;opacity:.10;mix-blend-mode:multiply}
+</style><div id="s"></div><script>
+const M='#7A1634',D='#3A081A',G='#E8B056',G2='#FFDE96',C='#FFF6EC',I='#FBF0E0',R='#B23A55',W=1080,H=1920;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const arch=(x,y,w,h)=>`M${x},${y+h}V${y+h*.42}C${x},${y+h*.2} ${x+w*.36},${y+h*.2} ${x+w/2},${y}C${x+w*.64},${y+h*.2} ${x+w},${y+h*.2} ${x+w},${y+h*.42}V${y+h}Z`;
+function flower(cx,cy,r,a='#F2992A',b='#FFC24D'){let s='';[[1,14,.34,a],[.7,11,.32,b],[.38,8,.27,a]].forEach(([k,n,p,c],j)=>{for(let i=0;i<n;i++){const t=i/n*6.283+j*.3;s+=`<circle cx="${cx+Math.cos(t)*r*k*.72}" cy="${cy+Math.sin(t)*r*k*.72}" r="${r*p}" fill="${c}" stroke="#C96A12" stroke-opacity=".35" stroke-width="${r*.03}"/>`}});return s+`<circle cx="${cx}" cy="${cy}" r="${r*.2}" fill="#D9771A"/>`}
+function garland(x0,x1,y,sag,r,n){let s='';for(let i=0;i<=n;i++){const u=i/n,x=x0+(x1-x0)*u,yy=y+sag*4*u*(1-u);s+=i%4==2?flower(x,yy,r,'#FFF1DC','#FFE2B8'):flower(x,yy,r)}return s}
+function mandala(cx,cy,R0,col,o=1){let s=`<g fill="none" stroke="${col}" opacity="${o}">`;
+ [[1,48,.075],[.86,36,.085],[.7,24,.11],[.5,16,.13],[.32,12,.1]].forEach(([k,n,p],j)=>{const r=R0*k;s+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="${r-8}" stroke-width="1"/>`;
+ for(let i=0;i<n;i++){const a=i/n*360,w=R0*p*.8,h=R0*p*1.5;s+=`<g transform="rotate(${a} ${cx} ${cy}) translate(${cx} ${cy-r-1})"><path d="M${-w/2},0C${-w/2},${-h*.6} ${-w*.12},${-h*.7} 0,${-h}C${w*.12},${-h*.7} ${w/2},${-h*.6} ${w/2},0" stroke-width="2"/><path d="M${-w/4},0C${-w/4},${-h*.4} 0,${-h*.5} 0,${-h*.62}C0,${-h*.5} ${w/4},${-h*.4} ${w/4},0" stroke-width="1.2"/><circle cx="0" cy="${-h-7}" r="2.6" fill="${col}"/></g>`}});return s+'</g>'}
+const svg=(b,d='')=>`<svg viewBox="0 0 1080 1920"><defs>${d}</defs>${b}</svg>`;
+const rg=(id,cx,cy,r,st)=>`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${st.map(([o,c,a=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
+const lg=(id,st,v=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}">${st.map(([o,c,a=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+const rect=f=>`<rect width="1080" height="1920" fill="${f}"/>`;
+const T=(y,cls,size,col,txt,x='')=>`<div class="t ${cls}" style="top:${y}px;font-size:${size}px;color:${col};${x}">${txt}</div>`;
+const names=['Pehla','Doosra','Teesra','Chautha','Paanchva','Chhatha','Saatvaan'];
+function head(n,col,on){let s='';for(let i=0;i<7;i++){const x=540+(i-3)*62,l=i<n;if(i)s+=`<line x1="${x-48}" x2="${x-14}" y1="196" y2="196" stroke="${col}" stroke-opacity="${l?1:.3}" stroke-width="3"/>`;s+=`<circle cx="${x}" cy="196" r="${i==n-1?13:9}" fill="${l?on:'none'}" stroke="${col}" stroke-opacity="${l?1:.4}" stroke-width="3"/>`}
+ return svg(s)+T(232,'cg',58,col,names[n-1]+' phera')}
+const lotus=(x,y,w,c)=>`<div class="lotus" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;background:${c}"></div>`;
+const S={
+cover(d){return svg(rect('url(#b)')+mandala(540,830,640,G,.38)+`<circle cx="540" cy="830" r="330" fill="url(#c)"/><circle cx="540" cy="830" r="330" fill="none" stroke="${G}" stroke-width="4"/>`+garland(-40,560,-10,190,46,15)+garland(520,1120,-10,190,46,15),
+ rg('b',540,830,1200,[[0,'#94203F'],[.55,M],[1,D]])+rg('c',540,830,330,[[0,'#5A0F28'],[1,D]]))
+ +lotus(465,560,150,G2)+T(715,'num',250,G2,'2026')+T(1270,'cg',112,C,'Ek saal.<br>Saat phere.')+T(1545,'pop',38,G2,'Shaadi Mangalam Wrapped','letter-spacing:.04em')},
+p1(d){let s=rect('url(#b)');const cols=7,w=120,g=20,x0=(1080-(cols*w+(cols-1)*g))/2;
+ // palace
+ const dome=(cx,y,r)=>`<path d="M${cx-r},${y}C${cx-r*1.25},${y-r*.9} ${cx-r*.25},${y-r*1.1} ${cx},${y-r*1.75}C${cx+r*.25},${y-r*1.1} ${cx+r*1.25},${y-r*.9} ${cx+r},${y}Z" fill="${G}"/><path d="M${cx},${y-r*1.7}v${-r*.45}" stroke="${G}" stroke-width="7"/><circle cx="${cx}" cy="${y-r*2.2}" r="9" fill="${G}"/>`;
+ s+=dome(540,1024,112)+dome(180,1085,84)+dome(900,1085,84)+`<rect x="376" y="1020" width="328" height="70" fill="${M}"/><rect x="${x0-46}" y="1085" width="${1080-2*x0+92}" height="900" fill="${M}"/><rect x="${x0-62}" y="1078" width="${1080-2*x0+124}" height="22" fill="${G}"/>`;
+ for(let r=0;r<5;r++)for(let c=0;c<cols;c++){const x=x0+c*(w+g),y=1130+r*172,k=rnd(),lit=k>.2;const f=lit?(k>.72?C:k>.45?G2:'#F5C06A'):'#5A0F28';s+=`<path d="${arch(x,y,w,150)}" fill="${f}" stroke="${G}" stroke-width="3"/>`;
+  if(lit){const cx=x+w/2,col=k>.6?R:D,t=Math.floor(rnd()*4);s+=`<clipPath id="k${r}${c}"><path d="${arch(x,y,w,150)}"/></clipPath><g clip-path="url(#k${r}${c})"><ellipse cx="${cx}" cy="${y+158}" rx="42" ry="46" fill="${col}"/><circle cx="${cx}" cy="${y+88}" r="22" fill="${col}"/>`+(t==0?`<path d="M${cx-27},${y+82}Q${cx},${y+38} ${cx+27},${y+82}Z" fill="${M}"/><circle cx="${cx}" cy="${y+64}" r="4" fill="${G}"/>`:t==1?`<circle cx="${cx+15}" cy="${y+70}" r="13" fill="${col}"/>`:t==2?`<path d="M${cx-30},${y+130}Q${cx-34},${y+58} ${cx},${y+58}Q${cx+34},${y+58} ${cx+30},${y+130}Z" fill="${col}"/>`:'')+'</g>'}}
+ return svg(s,rg('b',540,700,1300,[[0,'#FFF9F0'],[1,'#F4DFC2']]))+head(1,M,M)+T(345,'num',290,M,d.profiles)+T(640,'pop',44,D,'profiles joined us in 2026')},
+p2(d){let p='';const n=40,cx=540,cy=1120;for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283,r=(i%2?352:378);p+=(i?'L':'M')+(cx+Math.cos(a)*r)+','+(cy+Math.sin(a)*r)}
+ return svg(rect('url(#b)')+`<g opacity=".25">${mandala(540,1120,620,M)}</g><path d="M360,1380L250,1800L395,1725L470,1850L560,1420Z" fill="#5A0F28"/><path d="M720,1380L830,1800L685,1725L610,1850L520,1420Z" fill="${M}"/><path d="${p}Z" fill="url(#w)" stroke-linejoin="round" stroke="${M}" stroke-width="18"/><circle cx="540" cy="1120" r="296" fill="none" stroke="${G}" stroke-width="5"/><circle cx="540" cy="1120" r="280" fill="none" stroke="${G}" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/><path d="M405,1130L505,1232L690,1015" fill="none" stroke="${G2}" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>`,
+ rg('b',540,1050,1250,[[0,'#FFD27A'],[.6,'#F0A83A'],[1,'#DD8A22']])+rg('w',440,1000,520,[[0,'#A32748'],[1,'#64102B']]))+head(2,D,D)+T(355,'num',250,D,d.verified)+T(612,'pop',42,D,'profiles photo and ID verified')+`<div class="t cg" style="top:1545px;font-size:62px;color:${C}"><span style="background:${D};border-radius:60px;padding:14px 44px 20px">Aunty verification: pending</span></div>`},
+p3(d){const A='M-80,860C260,820 520,860 640,950C730,1020 730,1130 640,1190C520,1270 240,1300 -80,1250',B='M1160,775C900,755 620,735 490,835C385,910 375,1110 480,1235C590,1365 860,1370 1160,1375';
+ const rib=(p,a,b)=>[[156,'#0002'],[146,b],[132,a],[112,b],[106,a]].map(([w,c])=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}"/>`).join('');
+ return svg(rect('url(#b)')+'<g transform="translate(0 18)">'+rib(A,M,G)+rib(B,'#EDB04A','#FFF0CC')+`<clipPath id="o"><rect x="300" y="780" width="470" height="215"/></clipPath><g clip-path="url(#o)">${rib(A,M,G)}</g>`+flower(545,1070,88)+flower(470,1130,48,'#FFF1DC','#FFE2B8')+flower(622,1010,48,'#FFF1DC','#FFE2B8')+'</g>',
+ rg('b',540,1000,1250,[[0,'#FBE3DA'],[1,'#EDBDB2']]))+head(3,M,M)+T(355,'num',250,M,d.interests_sent)+T(612,'pop',42,D,'interests sent')+T(1440,'num',170,M,d.interests_accepted)+T(1612,'pop',42,D,'times, both sides said haan')},
+p4(d){const rows=[[d.states.padStart(3),'STATES'],[d.cities.padStart(3),'CITIES'],[d.languages.padStart(3),'LANGUAGES']];let s=rect('url(#b)')+`<rect x="60" y="660" width="960" height="850" rx="34" fill="#24040F"/><rect x="60" y="660" width="960" height="850" rx="34" fill="none" stroke="${G}" stroke-width="5"/>`;
+ const cell=(x,y,w,h,ch,c,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#f)"/><text x="${x+w/2}" y="${y+h*.5+f*.355}" font-family="Mont" font-weight="700" font-size="${f}" fill="${c}" text-anchor="middle">${ch}</text><rect x="${x}" y="${y+h/2-2}" width="${w}" height="4" fill="#24040F"/>`;
+ rows.forEach(([n,l],r)=>{const y=718+r*258;[...n].forEach((c,i)=>s+=cell(104+i*112,y,104,200,c==' '?'':c,G2,140));[...l.padEnd(9)].forEach((c,i)=>s+=cell(452+i*58.5,y+50,53,100,c==' '?'':c,C,50))});
+ return svg(s,rg('b',540,900,1300,[[0,'#94203F'],[1,'#4C0B20']])+lg('f',[[0,'#5E1530'],[.5,'#4A0E25'],[.5,'#5A132D'],[1,'#43091F']]))+head(4,G2,G)+T(345,'cg',112,C,'Rishte aaye<br>har taraf se.')+T(1555,'pop',38,G2,'Final destination: ek hi mandap')},
+p5(d){const k=[['Varna',1],['Vashya',2],['Tara',3],['Yoni',4],['Graha Maitri',5],['Gana',6],['Bhakoot',7],['Nadi',8]],cx=540,cy=1020;let s=rect('url(#b)');for(let i=0;i<170;i++)s+=`<circle cx="${rnd()*W}" cy="${rnd()*H}" r="${rnd()*2.4+.5}" fill="${G2}" opacity="${rnd()*.7+.15}"/>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="470" fill="none" stroke="${G}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="306" fill="#2A0512" stroke="${G}" stroke-width="3"/>`;
+ let a=0,df='';const P=(r,t)=>[cx+Math.sin(t)*r,cy-Math.cos(t)*r],u=6.28318/36;
+ k.forEach(([n,p],j)=>{const t0=a*u,t1=(a+p)*u;for(let i=0;i<p;i++){const [x,y]=P(438,(a+i+.5)*u);s+=`<circle cx="${x}" cy="${y}" r="13" fill="${G2}"/><circle cx="${x}" cy="${y}" r="24" fill="${G}" opacity=".18"/>`}
+ const [x1,y1]=P(306,t0),[x2,y2]=P(470,t0);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="2.5"/>`;const mid=(t0+t1)/2,flip=mid>1.6&&mid<4.7,r=flip?378:352,[m,q]=P(r,t0),[v,w]=P(r,t1);
+ if(p>1){df+=`<path id="a${j}" d="${flip?`M${v},${w}A${r},${r} 0 0 0 ${m},${q}`:`M${m},${q}A${r},${r} 0 0 1 ${v},${w}`}"/>`;s+=`<text font-family="Pop" font-weight="500" font-size="${p<3?28:36}" fill="${C}"><textPath href="#a${j}" startOffset="50%" text-anchor="middle">${n}</textPath></text>`}else{const [x,y]=P(362,mid);s+=`<text transform="translate(${x} ${y}) rotate(${mid*57.3-90})" y="9" font-family="Pop" font-weight="500" font-size="26" fill="${C}" text-anchor="middle">${n}</text>`}a+=p});
+ return svg(s,df+rg('b',540,1020,1200,[[0,'#6A1230'],[.6,'#36071A'],[1,'#1D030C']]))+head(5,G2,G)+T(365,'cg',92,C,'36 gunas. 8 koots.')+T(905,'num',184,G2,d.kundlis)+T(1090,'pop',36,C,'kundlis matched')+T(1545,'cg',66,G2,'Heartbeats skipped: also 36')},
+p6(d){const gl=(x,y,w,h)=>{const q=w*.14,id='g'+x+y;let s=`<clipPath id="${id}"><path d="M${x},${y}H${x+w}L${x+w-q},${y+h}H${x+q}Z"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFF7EA" opacity=".75"/><rect x="${x}" y="${y+h*.2}" width="${w}" height="${h}" fill="url(#tea)"/><rect x="${x}" y="${y+h*.2}" width="${w}" height="${h*.055}" fill="#F3D3A2"/>`;for(let i=1;i<6;i++){const a=x+w*i/6,b=x+q+(w-2*q)*i/6;s+=`<path d="M${a},${y+h*.36}L${b},${y+h*.93}" stroke="#fff" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>`}
+  return s+`<path d="M${x+w*.13},${y}L${x+w*.24},${y+h}" stroke="#fff" stroke-opacity=".5" stroke-width="10"/></g><path d="M${x},${y}H${x+w}L${x+w-q},${y+h}H${x+q}Z" fill="none" stroke="#7B3A14" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round"/>`};
+ let s=rect('url(#b)')+`<ellipse cx="540" cy="1530" rx="470" ry="44" fill="#7A1634" opacity=".22"/>`;const w=196,h=212;for(let r=0;r<4;r++){const n=r+1,y=678+r*h;for(let i=0;i<n;i++)s+=gl(540-(n*(w+18)-18)/2+i*(w+18),y,w,h)}
+ [500,545,588].forEach((x,i)=>s+=`<path d="M${x},${662}c-20,-26 20,-42 0,-68" fill="none" stroke="${M}" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>`);
+ return svg(s,rg('b',540,1050,1250,[[0,'#FFF4DD'],[1,'#F2CE92']])+lg('tea',[[0,'#C98247'],[1,'#96501F']]))+head(6,M,M)+T(328,'cg',104,M,'Cups of chai served:<br>ginti chhod di.')+T(1600,'pop',40,D,'“Bas dekhne aaye hain”')},
+p7(d){const cx=540,b=1420;let s=rect('url(#b)')+`<circle cx="540" cy="1180" r="620" fill="url(#gl)"/>`;for(let i=0;i<7;i++)s+=`<ellipse cx="${cx}" cy="${b+70}" rx="${235+i*48}" ry="${62+i*17}" fill="none" stroke="${G2}" stroke-opacity="${.95-i*.08}" stroke-width="5"/>`;
+ const fl=(w,h,f,o=1,dx=0)=>`<path d="M${cx-w},${b}C${cx-w*1.35},${b-h*.42} ${cx-w*.2+dx},${b-h*.5} ${cx+dx},${b-h}C${cx+w*.12+dx},${b-h*.66} ${cx+w*1.45},${b-h*.45} ${cx+w},${b}Z" fill="${f}" opacity="${o}"/>`;
+ s+=`<g filter="url(#bl)">${fl(190,560,'#FF7A1A',.55)}</g>`+fl(150,470,'#E4571B',1,-14)+fl(118,370,'#F58A1F',1,22)+fl(82,265,'#FFC043',1,-10)+fl(44,150,'#FFF0BE');
+ s+=`<path d="M${cx-190},${b-12}H${cx+190}V${b+32}H${cx-190}Z" fill="${G}"/><path d="M${cx-165},${b+32}H${cx+165}V${b+74}H${cx-165}Z" fill="#C4852F"/><path d="M${cx-140},${b+74}H${cx+140}V${b+118}H${cx-140}Z" fill="#9E6420"/>`;
+ for(let i=0;i<9;i++)s+=flower(cx-172+i*43,b+10,19);for(let i=0;i<46;i++)s+=`<circle cx="${cx+(rnd()-.5)*560}" cy="${b-80-rnd()*440}" r="${rnd()*4+1.5}" fill="#FFC25A" opacity="${rnd()*.8+.2}"/>`;
+ return svg(s,rg('b',540,1200,1350,[[0,'#A02743'],[.5,'#6A1230'],[1,'#2B0512']])+rg('gl',540,1180,620,[[0,'#FFA63D',.6],[1,'#FFA63D',0]])+'<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>')+head(7,G2,G)+T(345,'num',330,G2,d.weddings)+T(690,'cg',92,C,'shaadiyan.<br>Do parivaar, ek shuruaat.')},
+end(d){let s=rect('url(#b)')+`<path d="${arch(130,330,820,1700)}" fill="none" stroke="${G}" stroke-width="5"/><path d="${arch(170,392,740,1640)}" fill="url(#in)"/><g clip-path="url(#ac)">${mandala(540,1010,430,M,.16)}</g><path d="${arch(196,436,688,1600)}" fill="none" stroke="${G}" stroke-width="2.5"/>`;
+ s+=garland(-40,560,40,190,44,15)+garland(520,1120,40,190,44,15);for(const x of [70,1010])for(let i=0;i<20;i++)s+=flower(x,150+i*78,36,...(i%4==2?['#FFF1DC','#FFE2B8']:[]));
+ return svg(s,`<clipPath id="ac"><path d="${arch(196,436,688,1600)}"/></clipPath>`+rg('b',540,900,1300,[[0,'#8C1D3C'],[1,D]])+rg('in',540,1000,900,[[0,'#FFFBF4'],[1,'#F7DFB8']]))+lotus(445,640,190,M)+T(850,'num',150,M,'2027')+T(1015,'cg',128,D,'Agla phera<br>aapka.')+`<div class="t pop" style="top:1360px;font-size:40px;color:${C}"><span style="background:${M};border-radius:60px;padding:24px 50px;display:inline-block">Register free</span></div>`+T(1490,'pop',38,M,'shaadimangalam.com')}
+};
+window.show=async(n,d)=>{seed=7;document.getElementById('s').innerHTML=S[n](d);await document.fonts.ready;await Promise.all(['DM','CG','Pop','Mont'].map(f=>document.fonts.load('60px '+f)))};
+</script>
