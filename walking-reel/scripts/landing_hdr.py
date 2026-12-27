@@ -81,7 +81,8 @@ def hlg_inv(e):
 # GRADE_STOPS brighter, GRADE_SAT colour, BG_DARK stops darker behind her (through her RVM matte, edge pulled in)
 GRADE = (np.float32(2 ** float(os.environ.get('GRADE_STOPS', '0'))), np.float32(os.environ.get('GRADE_SAT', '1')))
 BG_DARK = np.float32(2 ** -float(os.environ['BG_DARK'])) if os.environ.get('BG_DARK') else None
-GRADING = bool(os.environ.get('GRADE_STOPS') or BG_DARK is not None)
+WARM = float(os.environ.get('GRADE_WARM', '0'))   # + warmer (amber), - cooler (blue)
+GRADING = bool(os.environ.get('GRADE_STOPS') or BG_DARK is not None or WARM)
 LUMA = np.float32([0.2627, 0.678, 0.0593])
 K9 = np.ones((9, 9), np.uint8)
 
@@ -89,6 +90,7 @@ K9 = np.ones((9, 9), np.uint8)
 def grade(fr, m=None):
     if not GRADING: return fr
     L = hlg_inv(np.clip(fr, 0, 1)) * GRADE[0]
+    if WARM: L = L * np.float32([1 + WARM, 1, 1 - WARM])
     if GRADE[1] != 1:
         Y = (L * LUMA).sum(-1, keepdims=True)
         L = np.maximum(Y + (L - Y) * GRADE[1], 0)
