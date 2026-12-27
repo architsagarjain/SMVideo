@@ -8,5 +8,5 @@ Year-end reel for Shaadi Mangalam, 1080x1920, 30 fps, about 89 s, cut to a 110 B
 - `make_audio.py`: cuts the tracks in `music/` (made with ElevenLabs Music) to the reel; A, B and C are the candidates.
 - `shoot.js`: `node shoot.js stills OUTDIR t1,t2` or `node shoot.js video OUT.mp4 START END`.
 - `options.js`, `options_shoot.js`, `options_board.sh`: photographic scene options for the cover and kundli slides (`assets/sc_*.jpg`), and the labelled boards.
-- Chosen so far: end slide 1 (in `reel.html`), music B, logo `assets/logo_full.png`.
+- Final choices: cover 4 (diyas), kundli 2 (tied scrolls, layers from `prep_layers.py`), end slide 1, music B, logo `assets/logo_full.png`.
 - `preview/`: stills, option boards and music previews sent for approval.

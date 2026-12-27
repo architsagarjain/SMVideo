@@ -1,6 +1,6 @@
 // node shoot.js stills OUTDIR t1,t2,...   |   node shoot.js video OUT.mp4 START_FRAME END_FRAME
 const { chromium } = require('playwright'); const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
-(async()=>{const [mode,o,a,z]=process.argv.slice(2);const d=JSON.parse(fs.readFileSync(path.join(__dirname,'data.json')));
+(async()=>{const [mode,o,a,z]=process.argv.slice(2);const d=JSON.parse(fs.readFileSync(path.join(__dirname,'data.json')));d.lamps=JSON.parse(fs.readFileSync(path.join(__dirname,'assets/lamps.json')));
 const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('file://'+path.join(__dirname,'reel.html'));const sc=await p.evaluate(d=>init(d),d);
 const grab=async(t,q)=>Buffer.from((await p.evaluate(([t,q])=>{draw(t);return cv.toDataURL('image/jpeg',q)},[t,q])).split(',')[1],'base64');

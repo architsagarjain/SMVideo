@@ -1,4 +1,4 @@
 // node options_shoot.js OUTDIR [c1,c2,...]
-const { chromium } = require('playwright'),fs=require('fs'),path=require('path');(async()=>{const [o,ks]=process.argv.slice(2),d=JSON.parse(fs.readFileSync(path.join(__dirname,'data.json')));fs.mkdirSync(o,{recursive:true});
+const { chromium } = require('playwright'),fs=require('fs'),path=require('path');(async()=>{const [o,ks]=process.argv.slice(2),d=JSON.parse(fs.readFileSync(path.join(__dirname,'data.json')));d.lamps=JSON.parse(fs.readFileSync(path.join(__dirname,'assets/lamps.json')));fs.mkdirSync(o,{recursive:true});
 const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+path.join(__dirname,'reel.html'));await p.evaluate(d=>init(d),d);await p.addScriptTag({path:path.join(__dirname,'options.js')});await p.evaluate(()=>optReady);
 for(const k of ks?ks.split(','):await p.evaluate(()=>Object.keys(OPT)))fs.writeFileSync(`${o}/${k}.jpg`,Buffer.from((await p.evaluate(k=>{drawOpt(k);return cv.toDataURL('image/jpeg',.93)},k)).split(',')[1],'base64'));await b.close()})();
