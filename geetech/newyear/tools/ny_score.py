@@ -32,7 +32,7 @@ add(rush(.9),F(213)-.5,.26,send=.3); add(thud(40,1.3),F(213),.30,0,.5); add(grit
 for i in range(6): add(ring*rng.uniform(.5,1),F(228+11*i),.007,(-.5,.5)[i%2],.7)
 x=T(1.9); up=filt(nz(len(x)),'band',[900,7000])*np.where(x<1.3,(x/1.3)**2.4,np.exp(-(x-1.3)/.16)); add(up,F(320)-1.3,.05,0,.5); add(thud(37,1.8),F(320),.26,0,.6); add(rush(1.4),F(318),.10,0,.4)
 q=T(1.5); ir=np.stack([filt(nz(len(q)),'band',[140,3600])*np.exp(-q/.32) for _ in(0,1)],1); ir/=np.sqrt((ir**2).sum(0)); wet=np.stack([fftconvolve(verb[:,c],ir[:,c])[:N] for c in(0,1)],1); FX=fx+wet*.5
-ride=(.62+.38*sm_(tt,0,7.))*(1+.42*sm_(tt,7.1,8.6)*(1-sm_(tt,10.0,11.6))); mus*=ride[:,None]; fade=np.where(tt<14.45,1,np.cos(np.pi/2*np.clip((tt-14.45)/.54,0,1))**2)*sm_(tt,-.1,1.)
+ride=(.62+.38*sm_(tt,0,7.))*(1+.42*sm_(tt,7.1,8.6)*(1-.55*sm_(tt,10.0,14.0))); mus*=ride[:,None]; fade=np.where(tt<14.45,1,np.cos(np.pi/2*np.clip((tt-14.45)/.54,0,1))**2)*sm_(tt,-.1,1.)
 def lufs(x):
     y=lfilter([1.53512485958697,-2.69169618940638,1.19839281085285],[1,-1.69065929318241,.73248077421585],x,axis=0); y=lfilter([1,-2,1],[1,-1.99004745483398,.99007225036621],y,axis=0); p=np.array([(y[i:i+19200]**2).mean(0).sum() for i in range(0,N-19199,4800)]); L=lambda v:-.691+10*np.log10(v+1e-15); p=p[L(p)>-70]; return L(p[L(p)>L(p.mean())-10].mean())
 g0=10**((TARGET-lufs(mus))/20); mix=(mus*g0+FX)*fade[:,None]
