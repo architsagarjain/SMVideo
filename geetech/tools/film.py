@@ -58,7 +58,7 @@ def say(im,t,s,w,c,y,f,t0,t1=9e9,st=3,sh=0.,glow=0.,cx=540):
 def shade(im,y0,y1,k,c=(.04,.05,.10)): g=np.clip((yy[...,None]-y0)/(y1-y0),0,1)*k; im[:]=im*(1-g)+np.float32(c)*g*.35
 @functools.lru_cache(1)
 def assets():
-    l=np.asarray(Image.open('assets/gt_logo_wide.png').convert('RGBA')).astype(np.float32)/255; y,x=np.nonzero(l[...,3]>.2); l=l[y.min():y.max()+1,x.min():x.max()+1][...,[2,1,0,3]]; k=900/l.shape[1]; l=cv2.resize(l,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); return l,cv2.imread('assets/footer.png').astype(np.float32)/255
+    l=np.asarray(Image.open('assets/gt_logo_wide.png').convert('RGBA')).astype(np.float32)/255; y,x=np.nonzero(l[...,3]>.2); l=l[y.min():y.max()+1,x.min():x.max()+1][...,[2,1,0,3]]; k=780/l.shape[1]; l=cv2.resize(l,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); return l,cv2.imread('assets/footer.png').astype(np.float32)/255
 def frame(f):
     im=base(f)*VIG; nm,a,b=next(q for q in K.SC if q[1]<=f<q[2]); t=f-a; L=b-a; g=.55
     if nm=='open': say(im,'THE YEAR',112,900,INK,146,t,34,148,glow=g); say(im,'BELOW THE SURFACE',78,900,RED,232,t,42,148,glow=g)
@@ -73,9 +73,9 @@ def frame(f):
         w=.42*sm(t,300,330)*np.clip((450-yy[...,None])/250,0,1); im=im*(1-w)+w*np.float32((.97,.97,.98))
         say(im,'WHAT WE BUILD BELOW',71,900,INK,140,t,122,214,glow=g); say(im,"HOLDS WHAT'S NEXT",82,900,RED,228,t,136,214,glow=g); say(im,'THANK YOU',150,900,INK,200,t,218,302,glow=g); say(im,'FOR BUILDING WITH US',62,900,RED,284,t,230,302,glow=g)
         lg,ft=assets(); e=eo(t,310,334)
-        if t>=310: q=lg.copy(); put(im,q,540-lg.shape[1]//2,int(78+(1-e)*26),sm(t,310,324)); r=(t-336)/22; m=np.exp(-((np.arange(lg.shape[1])[None]+np.arange(lg.shape[0])[:,None]*.4)/lg.shape[1]-r*1.3+.1)**2/.004) if 0<r<1.2 else None
-        if t>=310 and m is not None: put(im,np.dstack([np.ones(lg.shape[:2]+(3,),np.float32),(m*lg[...,3]*.55).astype(np.float32)]),540-lg.shape[1]//2,78)
-        say(im,'HAPPY NEW YEAR',98,900,INK,352,t,322,glow=.8); y=int(round(ft.shape[0]*(1-eo(t,330,350))))
+        if t>=310: q=lg.copy(); put(im,q,540-lg.shape[1]//2,int(48+(1-e)*26),sm(t,310,324)); r=(t-336)/22; m=np.exp(-((np.arange(lg.shape[1])[None]+np.arange(lg.shape[0])[:,None]*.4)/lg.shape[1]-r*1.3+.1)**2/.004) if 0<r<1.2 else None
+        if t>=310 and m is not None: put(im,np.dstack([np.ones(lg.shape[:2]+(3,),np.float32),(m*lg[...,3]*.55).astype(np.float32)]),540-lg.shape[1]//2,48)
+        say(im,'HAPPY NEW YEAR',98,900,INK,346,t,322,glow=.8); y=int(round(ft.shape[0]*(1-eo(t,330,350))))
         if t>=330 and y<ft.shape[0]: im[H-ft.shape[0]+y:]=ft[:ft.shape[0]-y]
     if f<7: im=im*sm(f,-3,7)
     im=im+GR[f%4]*.006; return (np.clip(im,0,1)*255+.5).astype(np.uint8)
