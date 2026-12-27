@@ -1,0 +1,82 @@
+"""Assemble the 60 s film. film.py still OUT.jpg f,f | chunk K N OUT.mp4 | cover OUT.jpg f"""
+import sys,os,cv2,math,functools,numpy as np,subprocess,glob; sys.path.insert(0,'tools')
+from PIL import Image,ImageDraw,ImageFont
+import timing as K; from timing import sm,eo
+W,H,N=1080,1350,K.N; FR=os.environ.get('FR','.work/fr'); cv2.setNumThreads(1); INK,RED,WH=(26,23,27),(206,22,18),(255,255,255)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.16*np.clip(np.hypot((xx-W/2)/W,(yy-H/2)/H)*1.35-.35,0,1)**1.5)[...,None]; R_=np.random.default_rng(2); GR=[R_.normal(0,1,(H,W,1)).astype(np.float32) for _ in range(4)]
+@functools.lru_cache(2)
+def _raw(f):
+    p=f'{FR}/{f:04d}.png'
+    if not os.path.exists(p):
+        if not os.environ.get('DRAFT'): raise SystemExit(f'missing {f}')
+        a,b=next((a,b) for _,a,b in K.SC if a<=f<b); L=[q for q in glob.glob(FR+'/[0-9]*.png') if a<=int(q[-8:-4])<b]
+        if not L: return np.full((H,W,3),.5,np.float32)
+        p=min(L,key=lambda q:abs(int(q[-8:-4])-f))
+    a=cv2.resize(cv2.imread(p),(W,H),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; a=a+(a-cv2.GaussianBlur(a,(0,0),1.4))*.45; a=np.clip(a,0,1); return a+(a*a*(3-2*a)-a)*.16
+def raw(f): return _raw(f).copy()
+# ---- the earth rushing past between scenes
+def _soil(h=1500):
+    r=np.random.default_rng(5); n=lambda s,k: cv2.resize(r.normal(0,1,(max(h//s,2),max(W//s,2))).astype(np.float32),(W,h),interpolation=cv2.INTER_CUBIC)*k; y=np.arange(h,dtype=np.float32)[:,None]+n(160,26)+n(40,7); C=np.float32([(92,150,206),(48,82,176),(136,196,240),(98,108,132),(92,138,196),(98,98,108),(92,150,206)])/255; q=np.clip(y/h*6,0,5.99); i=q.astype(int); t=np.clip((q-i-.42)/.16,0,1)[...,None]; return np.clip((C[i]*(1-t)+C[i+1]*t)*(1+n(6,.05)+n(18,.06))[...,None],0,1)
+SOIL=_soil(); UP={'piles','wall','road'}                                                     # scenes on the surface: we travel up to them
+def travel(f,c,nm):
+    """Whip through the ground around cut c, 9 frames either side."""
+    k=lambda x:(lambda t:t*t*t*(t*(6*t-15)+10))(min(max((x-c+9)/18,0),1)); A,B=raw(min(f,c-1)),raw(max(f,c)); S=np.vstack([B,SOIL,A] if nm in UP else [A,SOIL,B]); T=S.shape[0]-H; g=lambda x:(1-k(x) if nm in UP else k(x))*T; a,b=g(f-.35),g(f+.35); L=abs(b-a); m=max(int(L),1); o=int(min(a,b)); C=np.cumsum(np.vstack([np.zeros((1,W,3)),S.astype(np.float64)]),axis=0) if m>1 else None; i=np.arange(H)+min(o,T-m)
+    return (S[o:o+H] if m<=1 else (C[i+m]-C[i])/m).astype(np.float32)
+def base(f):
+    for (_,_,c),(nm,_,_) in zip(K.SC[:-1],K.SC[1:]):
+        if c-9<=f<c+9: return travel(f,c,nm)
+    return raw(f)
+# ---- type: words rise out of the ground line
+@functools.lru_cache(None)
+def font(s,w): q=ImageFont.truetype('assets/Montserrat.ttf',s); q.set_variation_by_axes([w]); return q
+@functools.lru_cache(400)
+def words(t,s,w,c,cx,y):
+    fn=font(s,w); sp=fn.getlength(' '); ww=t.split(' '); L=[fn.getlength(q) for q in ww]; tot=sum(L)+sp*(len(L)-1); assert tot<=1000,(t,tot); x=cx-tot/2; o=[]
+    for q,l in zip(ww,L):
+        im=Image.new('RGBA',(int(l)+44,int(s*1.75)),(*c,0)); ImageDraw.Draw(im).text((22+x-math.floor(x),int(s*1.2)),q,font=fn,fill=(*c,255),anchor='ls'); a=np.asarray(im).astype(np.float32)/255; o.append((math.floor(x)-22,int(y)-int(s*1.2),a[...,[2,1,0,3]])); x+=l+sp
+    return o
+def put(im,t,x,y,a=1.):
+    h,w=t.shape[:2]; x0,y0,x1,y1=max(x,0),max(y,0),min(x+w,W),min(y+h,H)
+    if x1<=x0 or y1<=y0 or a<=.003: return
+    t=t[y0-y:y1-y,x0-x:x1-x]; k=t[...,3:]*a; im[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-k)+t[...,:3]*k
+def say(im,t,s,w,c,y,f,t0,t1=9e9,st=3,sh=0.,glow=0.,cx=540):
+    if f<t0 or f>=t1: return
+    o=sm(f,t1-8,t1)
+    for i,(x,y0,a) in enumerate(words(t,s,w,c,cx,y)):
+        k=eo(f,t0+i*st,t0+i*st+15); d=(1-k)*s*1.05+o*s*1.05; h,wd=a.shape[:2]; b=cv2.warpAffine(a,np.float32([[1,0,0],[0,1,d]]),(wd,h)); cut_=int(s*1.2)+int(s*.24); e=1-min(max(d/(s*1.05),0),1)
+        if d>.3: b=b.copy(); b[cut_:]=0
+        for m,col in((sh,0.),(glow,1.)):
+            if m: r=int(s*.2)+8; q=cv2.copyMakeBorder(b[...,3],r,r,r,r,cv2.BORDER_CONSTANT); q=cv2.GaussianBlur(q,(0,0),s*.09+4); put(im,np.dstack([np.full_like(q,col)]*3+[np.clip(q*m,0,1)]),x-r,y0-r+(3 if col==0 else 0),e)
+        put(im,b,x,y0)
+def shade(im,y0,y1,k,c=(.04,.05,.10)): g=np.clip((yy[...,None]-y0)/(y1-y0),0,1)*k; im[:]=im*(1-g)+np.float32(c)*g*.35
+@functools.lru_cache(1)
+def assets():
+    l=np.asarray(Image.open('assets/gt_logo_wide.png').convert('RGBA')).astype(np.float32)/255; y,x=np.nonzero(l[...,3]>.2); l=l[y.min():y.max()+1,x.min():x.max()+1][...,[2,1,0,3]]; k=900/l.shape[1]; l=cv2.resize(l,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); return l,cv2.imread('assets/footer.png').astype(np.float32)/255
+def frame(f):
+    im=base(f)*VIG; nm,a,b=next(q for q in K.SC if q[1]<=f<q[2]); t=f-a; L=b-a; g=.55
+    if nm=='open': say(im,'THE YEAR',112,900,INK,146,t,34,148,glow=g); say(im,'BELOW THE SURFACE',78,900,RED,232,t,42,148,glow=g)
+    if nm=='bore':
+        shade(im,860,1180,.85*sm(t,12,26)*(1-sm(t,L-14,L-4))); n=round(21*sm(t,16,86)); say(im,f'{n} YEARS',178,900,WH,1150,t,14,L-9,sh=.7) if t>=36 else say(im,f'{n} YEARS',178,900,WH,1150,t,14,L-9,sh=.7); say(im,'GOING DEEPER SINCE 2005',60,800,WH,1240,t,30,L-9,sh=.7)
+    if nm=='piles': say(im,f'{K.pile_count(t):,}',190,900,INK,186,t,12,L-9,glow=g); say(im,'PILES AT NABINAGAR, BIHAR',62,900,RED,284,t,26,L-9,glow=g)
+    if nm=='proj': k=sm(t,8,22)*(1-sm(t,L-16,L-6)); shade(im,1010,1240,.88*k); say(im,'6 NEW PROJECTS',102,900,WH,1262,t,8,L-10,sh=.6)
+    if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,66,L-9,glow=g); say(im,'POWER · METRO · ROADS · TOWERS',50,900,RED,226,t,76,L-9,glow=g)
+    if nm=='road': say(im,'BHUBANESWAR TO PURI',72,900,INK,176,t,22,L-9,glow=g); say(im,'NHAI HIGHWAY, ODISHA',62,900,RED,256,t,34,L-9,glow=g)
+    if nm=='core': k=sm(t,34,52)*(1-sm(t,L-14,L-4)); s_=np.clip((330-yy[...,None])/260,0,1)*.80*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_; say(im,'OUR STRONGEST LAYER',75,900,WH,140,t,40,L-9,sh=.6); say(im,'OUR PEOPLE',112,900,WH,250,t,54,L-9,sh=.6)
+    if nm=='end':
+        w=.42*sm(t,300,330)*np.clip((450-yy[...,None])/250,0,1); im=im*(1-w)+w*np.float32((.97,.97,.98))
+        say(im,'WHAT WE BUILD BELOW',71,900,INK,140,t,122,214,glow=g); say(im,"HOLDS WHAT'S NEXT",82,900,RED,228,t,136,214,glow=g); say(im,'THANK YOU',150,900,INK,200,t,218,302,glow=g); say(im,'FOR BUILDING WITH US',62,900,RED,284,t,230,302,glow=g)
+        lg,ft=assets(); e=eo(t,310,334)
+        if t>=310: q=lg.copy(); put(im,q,540-lg.shape[1]//2,int(78+(1-e)*26),sm(t,310,324)); r=(t-336)/22; m=np.exp(-((np.arange(lg.shape[1])[None]+np.arange(lg.shape[0])[:,None]*.4)/lg.shape[1]-r*1.3+.1)**2/.004) if 0<r<1.2 else None
+        if t>=310 and m is not None: put(im,np.dstack([np.ones(lg.shape[:2]+(3,),np.float32),(m*lg[...,3]*.55).astype(np.float32)]),540-lg.shape[1]//2,78)
+        say(im,'HAPPY NEW YEAR',98,900,INK,352,t,322,glow=.8); y=int(round(ft.shape[0]*(1-eo(t,330,350))))
+        if t>=330 and y<ft.shape[0]: im[H-ft.shape[0]+y:]=ft[:ft.shape[0]-y]
+    if f<7: im=im*sm(f,-3,7)
+    im=im+GR[f%4]*.006; return (np.clip(im,0,1)*255+.5).astype(np.uint8)
+if __name__=='__main__':
+    c=sys.argv[1]
+    if c=='still': Z=float(os.environ.get('Z','.4')); r=[cv2.resize(frame(int(x)),None,fx=Z,fy=Z,interpolation=3) for x in sys.argv[3].split(',')]; n=int(os.environ.get('C','6')); r+=[r[0]*0]*(-len(r)%n); cv2.imwrite(sys.argv[2],np.vstack([np.hstack(r[i:i+n]) for i in range(0,len(r),n)]))
+    elif c=='cover': cv2.imwrite(sys.argv[2],frame(int(sys.argv[3])),[1,95])
+    else:
+        k,n,o=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; p=subprocess.Popen(f'ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -c:v libx264 -preset medium -crf 12 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv {o}'.split(),stdin=subprocess.PIPE)
+        for f in range(N*k//n,N*(k+1)//n): p.stdin.write(frame(f).tobytes())
+        p.stdin.close(); assert p.wait()==0

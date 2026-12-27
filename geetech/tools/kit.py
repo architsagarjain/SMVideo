@@ -24,6 +24,7 @@ def fog(m):
     return m
 def pos(T):
     g=T.nodes.new('ShaderNodeNewGeometry'); return g.outputs['Position']
+def opos(T): return T.nodes.new('ShaderNodeTexCoord').outputs['Object']
 def noise(T,v,s,det=6,r=.6):
     n=T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=s; n.inputs['Detail'].default_value=det; n.inputs['Roughness'].default_value=r; T.links.new(v,n.inputs['Vector']); return n.outputs['Fac']
 def ramp(T,f,stops,interp='LINEAR'):
@@ -48,9 +49,9 @@ def soil(depth=40.,s=1.,wet=.75):
     g=noise(T,P,2.2*s,10,.72); c=mul(T,c,ramp(T,g,[(.25,(120,112,105)),(.55,(225,222,218)),(.8,(255,255,255))]),.9)
     v=T.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=1.5*s; T.links.new(P,v.inputs['Vector']); st=ramp(T,v.outputs['Distance'],[(0,(255,255,255)),(.16,(200,195,190)),(.22,(0,0,0))]); h=mathn(T,'ADD',g,st); T.links.new(c,b.inputs['Base Color']); bump(T,b,h,.9,.22/s); return fog(m)
 def concrete(c=(150,148,144),s=1.):
-    m,T,b=base(.7,.3); P=pos(T); a=noise(T,P,.7*s,8,.65); f=noise(T,P,9*s,4); d=[int(v*.62) for v in c]; T.links.new(mul(T,ramp(T,a,[(.3,d),(.62,c)]),ramp(T,f,[(.3,(205,205,205)),(.6,(255,255,255))])),b.inputs['Base Color']); bump(T,b,f,.35,.03/s); return fog(m)
+    m,T,b=base(.7,.3); P=opos(T); a=noise(T,P,.7*s,8,.65); f=noise(T,P,9*s,4); d=[int(v*.62) for v in c]; T.links.new(mul(T,ramp(T,a,[(.3,d),(.62,c)]),ramp(T,f,[(.3,(205,205,205)),(.6,(255,255,255))])),b.inputs['Base Color']); bump(T,b,f,.35,.03/s); return fog(m)
 def steel(c=(150,146,140),r=.32):
-    m,T,b=base(r,.5,.55,c); P=pos(T); a=noise(T,P,1.6,8,.7); T.links.new(ramp(T,a,[(.32,(92,52,30)),(.5,c),(1,c)]),b.inputs['Base Color']); T.links.new(ramp(T,a,[(.3,(230,230,230)),(.55,(120,120,120))]),b.inputs['Roughness']); return fog(m)
+    m,T,b=base(r,.5,.55,c); P=opos(T); a=noise(T,P,1.6,8,.7); T.links.new(ramp(T,a,[(.32,(92,52,30)),(.5,c),(1,c)]),b.inputs['Base Color']); T.links.new(ramp(T,a,[(.3,(230,230,230)),(.55,(120,120,120))]),b.inputs['Roughness']); return fog(m)
 def flat(c,r=.5,em=0.,metal=0.): return fog(base(r,.3,metal,c,em)[0])
 def link(o,p=None): bpy.context.scene.collection.objects.link(o); o.parent=p; return o
 def mesh(V,F,m,smooth=False,p=None,loc=(0,0,0)):
