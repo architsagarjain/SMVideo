@@ -1,9 +1,10 @@
-# Shaadi Mangalam 2026 Wrapped: "Ek saal. Saat phere."
+# Year wrapped 2026
 
-A ~90 s year-end reel told as seven pheras, one number per phera. Storyboard stage: stills only.
+Year-end reel for Shaadi Mangalam, 1080x1920, 30 fps, about 89 s, cut to a 110 BPM song.
 
-- `data.json`: every number in the reel. Zeros are placeholders for Shaadi Mangalam's own 2026 figures.
-- `board.html`: the nine scenes, drawn in code (1080x1920).
-- `stills.js`: `node stills.js OUTDIR` renders one PNG per scene.
-- `IMAGE_PROMPT_claude_in_chrome.txt`: prompt for five optional ChatGPT images.
-- `preview/storyboard.jpg`: the current board.
+- `data.json`: the 2026 figures from Shaadi Mangalam's team.
+- `reel.html`: every scene; `draw(t)` renders any moment.
+- `prep_assets.py`: cuts the ChatGPT image grids into portraits, wedding and family tiles.
+- `make_audio.py`: edits the song so its drops land on the profile count and the marriages.
+- `shoot.js`: `node shoot.js stills OUTDIR t1,t2` or `node shoot.js video OUT.mp4 START END`.
+- `preview/`: stills sent for approval.
