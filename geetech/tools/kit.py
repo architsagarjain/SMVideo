@@ -42,10 +42,10 @@ def mathn(T,op,a,b=None,k=None):
 def mul(T,a,b,f=1.):
     n=T.nodes.new('ShaderNodeMix'); n.data_type='RGBA'; n.blend_type='MULTIPLY'; n.inputs[0].default_value=f; T.links.new(a,n.inputs[6]); T.links.new(b,n.inputs[7]); return n.outputs[2]
 STRATA=[(0,(150,112,76)),(.05,(206,150,92)),(.16,(222,164,98)),(.17,(176,82,48)),(.33,(196,96,56)),(.34,(240,196,136)),(.46,(228,178,116)),(.47,(150,122,106)),(.63,(132,108,98)),(.64,(196,138,92)),(.78,(172,116,78)),(.79,(108,98,98)),(1,(80,74,80))]
-def soil(depth=40.,s=1.,wet=.75):
+def soil(depth=40.,s=1.,wet=.75,rep=False):
     """Layered earth. Layers follow world z from 0 down to -depth."""
     m,T,b=base(wet,.25); P=pos(T); x=T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(P,x.inputs[0]); w=noise(T,P,.10*s,4,.55); w=mathn(T,'SUBTRACT',w,k=.5); w=mathn(T,'MULTIPLY',w,k=5.5/s)
-    z=mathn(T,'ADD',x.outputs[2],w); z=mathn(T,'DIVIDE',z,k=-depth); c=ramp(T,z,STRATA)
+    z=mathn(T,'ADD',x.outputs[2],w); z=mathn(T,'DIVIDE',z,k=-depth); z=mathn(T,'PINGPONG',z,k=1.) if rep else z; c=ramp(T,z,STRATA)
     g=noise(T,P,2.2*s,10,.72); c=mul(T,c,ramp(T,g,[(.25,(120,112,105)),(.55,(225,222,218)),(.8,(255,255,255))]),.9)
     v=T.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=1.5*s; T.links.new(P,v.inputs['Vector']); st=ramp(T,v.outputs['Distance'],[(0,(255,255,255)),(.16,(200,195,190)),(.22,(0,0,0))]); h=mathn(T,'ADD',g,st); T.links.new(c,b.inputs['Base Color']); bump(T,b,h,.9,.22/s); return fog(m)
 def concrete(c=(150,148,144),s=1.):

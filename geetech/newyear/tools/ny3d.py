@@ -134,7 +134,7 @@ def env(t):
     for n_,s in EMN: n_.inputs[0].default_value=fc; n_.inputs[1].default_value=s*(.30+.62*d+.18*m_)
     SUN.data.energy=3.6*sm(t,262,345); RIM.data.energy=2.2*sm(t,240,320); MOON.data.energy=2.6*(1-d); FILL.data.energy=5200*sm(t,215,330); bs(starm).default_value=4*(1-sm(t,205,270)); bs(winm).default_value=2.4*(1-sm(t,250,330)); stars.hide_render=t>270
     for l,e in zip(fl,(15000,9000)): l.data.energy=e*(1-sm(t,60,120))*(t<200)
-    k=.35+.65*sm(t,14,58); U1.data.energy=2900*k*(1-.35*sm(t,190,240)); U2.data.energy=1700*k; U3.data.energy=2600*k; su.location=(-9+7*sm(t,232,318),170,-6+42*sm(t,226,322)); su.hide_render=not 226<t<356
+    k=.35+.65*sm(t,14,58); U1.data.energy=2900*k*(1-.35*sm(t,190,240)); U2.data.energy=1700*k; U3.data.energy=2600*k; su.location=(-9+7*sm(t,232,318),170,-6+42*sm(t,226,322)); su.hide_render=not 226<t<356; k=sm(t,232,288); bs(disc).default_value=.22+2.98*k**1.5; disc.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=mix(lin((255,92,58)),lin((255,176,92)),k)
 def act(t):
     env(t); z=1.-17.*sm(t,-14,50) if t<50 else -16.+26.*sm(t,50,86); au.location=(0,-.05,z); au.rotation_euler=(0,0,-t*.30); dig(max(ZB,min(1.-17.*sm(t,-14,50),0))+.1); kl.location=(0,-.05,z+5.6); kl.scale=(1,1,max(15.5-(z+5.6),.01)); deb(t,min(z,0),1-sm(t,44,54)); rig.location.x=w/2-.62+.02*math.sin(t*1.9)*(t<52)
     for o in [rig,kl,au,*au.children_recursive]: o.hide_render=t>=170

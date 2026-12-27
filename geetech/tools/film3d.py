@@ -163,22 +163,24 @@ elif name=='road':
         r=.35+2.3*math.sqrt(max(0,1-(y1+14)/236)); dx=(cx(y1+.5)-cx(y1-.5)); roll.location=(cx(y1),y1,r+.1); roll.scale=(r,r,1); roll.rotation_euler=Matrix.Rotation(-math.atan(dx),4,'Z').to_quaternion().to_matrix().to_4x4().__matmul__(Matrix.Rotation(math.pi/2,4,'Y')@Matrix.Rotation(-(y1/r)*.5,4,'Z')).to_euler()
     ups.append(u); sky_(1.7); sun((.35,-.9,-.26),7.,(255,206,150),1.); area((-7,-16,7),(-3,-5,2),2600,6,(255,244,230)); cam([(0,(2.2,-19.5,1.7,-1.2,16,3.0)),(90,(1.0,-16.2,2.7,-.6,20,3.6)),(165,(.4,-12.6,4.4,.4,24,4.4))],27)
 elif name=='core':
-    fogset(d=90,col=(200,130,90),p=1.4,e=1.); m=soil(26,1.1); s=soil(22,1.4); cutface(m,-24,24,-46,.9,dy=5).location=(0,0,13); st=steel((206,202,196),.28); red=flat((206,28,24),.4); wt=flat((250,248,244),.5); ph=['p_gagan','c_team','p_tbt','p_seema']; dz=[0,1.6,-1.2,.5]; CO=[]
-    for i in range(4):
-        x=-6.45+i*4.3; z0,z1=-24+dz[i],5.5+dz[i]; n=48; R=1.85; e=empty(); ss=soil(22,1.4)
+    # first the two new joiners rise in soil cores, then we sink to two big team photos (client notes)
+    fogset(d=110,col=(200,130,90),p=1.4,e=1.); m=soil(26,1.1,rep=True); cutface(m,-24,24,-80,.9,dy=5,dens=5).location=(0,0,13); st=steel((206,202,196),.28); red=flat((206,28,24),.4); wt=flat((250,248,244),.5); CO=[]; SL=[]; c=concrete((236,232,224),.7)
+    for i,(n_,nm_) in enumerate((('n_gagan','GAGAN'),('n_seema','SEEMA'))):
+        x=(-5.1,5.1)[i]; z0,z1=-19.5-i*.9,5.; n=64; R=4.5; e=empty(); ss=soil(22,1.4)
         for nd in list(ss.node_tree.nodes):
             if nd.type=='NEW_GEOMETRY':                                                    # soil that travels with the core
                 L_=[l.to_socket for l in ss.node_tree.links if l.from_node==nd]; tc=ss.node_tree.nodes.new('ShaderNodeTexCoord')
                 for q_ in L_: ss.node_tree.links.new(tc.outputs['Object'],q_)
-        V=[(x+R*math.cos(math.pi*k/n),R*math.sin(math.pi*k/n),z) for z in(z0,z1) for k in range(n+1)]; mesh(V,[(k,k+1,n+2+k,n+1+k) for k in range(n)],ss,True,e); grid(2*R,z1-z0,40,220,lambda u,v,x=x,c=(z0+z1)/2:(x+u,0,c+v),ss).parent=e
-        for z in(z0,z1): cyl(2.02,z-.22,z+.22,st,x,0,p=e)
-        zz=-9.9+dz[i]; box(x-1.78,x+1.78,-.16,.1,zz-3.35,zz+3.35,red,.05,e); pic(f'{T}{ph[i]}.jpg',3.36,6.3,(x,-.18,zz),em=.3,alpha=False,p=e)
-        if i in(0,3): box(x-1.78,x+1.78,-.34,.1,zz-4.45,zz-3.42,red,.05,e); text(('GAGAN','','','SEEMA')[i],.98,wt,(x,-.35,zz-4.28),.02,0,p=e)
-        CO.append((e,i))
-    sky([(0,(90,56,44)),(.5,(190,150,124)),(1,(255,236,214))],.9); area((-9,-19,2),(0,0,-9),9500,8,(255,240,224)); area((12,-10,-20),(2,0,-13),4200,6,(255,80,50))
+        V=[(x+R*math.cos(math.pi*k/n),R*.8*math.sin(math.pi*k/n),z) for z in(z0,z1) for k in range(n+1)]; mesh(V,[(k,k+1,n+2+k,n+1+k) for k in range(n)],ss,True,e); grid(2*R,z1-z0,60,150,lambda u,v,x=x,c_=(z0+z1)/2:(x+u,0,c_+v),ss).parent=e
+        for z in(z0,z1): o=cyl(R+.2,z-.25,z+.25,st,0,0,p=e); o.scale=(1,.8,1); o.location=(x,0,0)
+        zz=-9.7-i*.5; box(x-4.12,x+4.12,-.2,.1,zz-5.1,zz+5.1,red,.06,e); pic(f'{T}{n_}.jpg',7.84,9.8,(x,-.23,zz),em=.32,alpha=False,p=e); box(x-4.12,x+4.12,-.5,.1,zz-7.0,zz-4.75,red,.06,e); text(nm_,1.75,wt,(x,-.52,zz-6.48),.03,0,p=e); CO.append((e,i))
+    for i,(n_,x,z) in enumerate((('n_team',-.9,-40.2),('n_tbt',.9,-52.6))): e=empty(); box(x-8.7,x+8.7,.2,7.5,z-6.05,z+6.05,c,.14,e); box(x-8.3,x+8.3,-.05,.3,z-5.7,z+5.7,red,.06,e); pic(f'{T}{n_}.jpg',15.4,11.,(x,-.1,z),em=.14,alpha=False,p=e); SL.append((e,i))
+    sky([(0,(90,56,44)),(.5,(190,150,124)),(1,(255,236,214))],.9); area((-9,-19,2),(0,0,-9),9500,8,(255,240,224)); area((12,-10,-20),(2,0,-13),1800,6,(255,90,56)); area((-9,-20,-36),(0,0,-46),9500,8,(255,240,224)); area((13,-10,-58),(2,0,-48),1500,6,(255,90,56))
     def u(t):
-        for e,i in CO: e.location.z=-27*(1-eo(t,4+i*8,44+i*8)); e.rotation_euler=(0,0,0)
-    ups.append(u); cam([(0,(3.2,-23,-12.5,.2,0,-12)),(70,(-1.6,-18.6,-10.0,-.1,0,-9.7)),(180,(-3.0,-16.2,-9.6,-.1,0,-9.7))],27)
+        for e,i in CO: e.location.z=-25*(1-eo(t,2+i*8,40+i*8)); e.rotation_euler=(0,0,0)
+        for e,i in SL: e.location.y=9.*(1-back(t,104+i*9,134+i*9,.8))
+    ups.append(u); PA=[(0,(2.6,-24,-10.5,.2,0,-9.6,30)),(52,(-.9,-22.6,-8.2,0,0,-7.7,30)),(130,(-1.8,-22.0,-8.1,0,0,-7.8,30))]; PB=lambda t:(-1.4+2.6*t/213,-22.6+1.4*t/213,-42.6,0,0,-42.8,30)
+    cam([(t,tuple(p*(1-k)+q*k for p,q in zip(key(t,PA),PB(t)))) for t in range(0,216,3) for k in[sm(t,88,128)]])
 elif name=='end':
     fogset(d=190,col=warm,p=1.6,e=1.5); m=soil(32,.75); cutface(m,-34,34,-52,.45); fogset(d=90); ground(soil(3,.8),-90,90,150); fogset(d=190); c=concrete((240,236,228),.7); PL=[]
     dig=text('2027',13.6,c,(0,-1.9,-13.6),1.9,.16,sp=.95); box(-19,19,-3.9,2.6,-3.55,-1.1,c,.12)

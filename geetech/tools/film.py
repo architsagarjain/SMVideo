@@ -14,12 +14,16 @@ def _raw(f):
         p=min(L,key=lambda q:abs(int(q[-8:-4])-f))
     a=cv2.resize(cv2.imread(p),(W,H),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; a=a+(a-cv2.GaussianBlur(a,(0,0),1.4))*.45; a=np.clip(a,0,1); a=a+(a*a*(3-2*a)-a)*.16
     if K.START['proj']<=f<K.START['proj']+60: a=sky(a)
-    return a
+    return grade(a,f)
 def sky(a):
     """The projects scene opens on a flat grey sky: give it the same blue-to-peach as the other surface scenes."""
     e=cv2.GaussianBlur(a,(0,0),2); d=(e.max(2)-e.min(2)<.17)&(e.min(2)>.6)                # grey and bright: sky, never soil
     if d[4].mean()<.2: return a
     n,l=cv2.connectedComponents(d.astype(np.uint8)); m=np.isin(l,np.setdiff1d(np.unique(l[2:6]),[0])).astype(np.float32); m=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3),np.uint8)),(0,0),1.4)[...,None]; h=max(float((m[...,0]>.5).sum(0).max()),60); g=np.clip(1-(h-yy[...,None])/620,0,1); c=np.float32((.80,.68,.56))*(1-g)+np.float32((.80,.87,.94))*g; return a*(1-m)+c*m
+LEV={'open':(.09,.94),'bore':(.03,.92),'piles':(.10,.92),'proj':(.04,.92),'wall':(.08,.94),'road':(.06,.91),'core':(.03,.97),'end':(.10,.97)}   # black and white point of each scene
+def grade(a,f):
+    """Client: 'a bit dull'. Clear the haze, deepen the contrast, richer earth and sky (reds are already strong, so they get less)."""
+    nm=next(n for n,x,y in K.SC if x<=f<y); lo,hi=LEV[nm]; a=np.clip((a-lo)/(hi-lo),0,1)**1.04; a=a+(a*a*(3-2*a)-a)*.30; g=(a*np.float32((.11,.59,.30))).sum(2,keepdims=True); sat=(a.max(2)-a.min(2))[...,None]; cool=np.clip((a[...,:1]-a[...,2:])*4+.5,0,1); a=g+(a-g)*(1+(.22+.46*cool)*(1-sat)**1.2); return np.clip(a,0,1)
 def raw(f): return _raw(f).copy()
 # ---- the earth rushing past between scenes
 def _soil(h=1500):
@@ -68,7 +72,9 @@ def frame(f):
     if nm=='proj': k=sm(t,8,22)*(1-sm(t,L-16,L-6)); shade(im,1010,1240,.88*k); say(im,'6 NEW PROJECTS',102,900,WH,1262,t,8,L-10,sh=.6)
     if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,66,L-9,glow=g); say(im,'POWER · METRO · ROADS · TOWERS',50,900,RED,226,t,76,L-9,glow=g)
     if nm=='road': say(im,'BHUBANESWAR TO PURI',72,900,INK,176,t,22,L-9,glow=g); say(im,'NHAI HIGHWAY, ODISHA',62,900,RED,256,t,34,L-9,glow=g)
-    if nm=='core': k=sm(t,34,52)*(1-sm(t,L-14,L-4)); s_=np.clip((330-yy[...,None])/260,0,1)*.80*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_; say(im,'OUR STRONGEST LAYER',75,900,WH,140,t,40,L-9,sh=.6); say(im,'OUR PEOPLE',112,900,WH,250,t,54,L-9,sh=.6)
+    if nm=='core':
+        k=sm(t,22,38)*(1-sm(t,L-14,L-4)); s_=np.clip((360-yy[...,None])/280,0,1)*.82*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_
+        say(im,'WELCOME TO THE TEAM',72,900,WH,132,t,26,104,sh=.6); say(im,'OUR NEW JOINERS',95,900,WH,232,t,38,104,sh=.6); say(im,'OUR STRONGEST LAYER',72,900,WH,132,t,120,L-9,sh=.6); say(im,'OUR PEOPLE',112,900,WH,240,t,132,L-9,sh=.6)
     if nm=='end':
         w=.42*sm(t,300,330)*np.clip((450-yy[...,None])/250,0,1); im=im*(1-w)+w*np.float32((.97,.97,.98))
         say(im,'WHAT WE BUILD BELOW',71,900,INK,140,t,122,214,glow=g); say(im,"HOLDS WHAT'S NEXT",82,900,RED,228,t,136,214,glow=g); say(im,'THANK YOU',150,900,INK,200,t,218,302,glow=g); say(im,'FOR BUILDING WITH US',62,900,RED,284,t,230,302,glow=g)
