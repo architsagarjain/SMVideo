@@ -1,8 +1,8 @@
-"""Scene 5: the client's armchair controller in the crane cabin, sectors passing outside the glass. frame(f) -> float BGR 1350x1080, f = 0..299"""
+"""Scene 5: the client's armchair controller in the crane cabin, sectors passing outside the glass. frame(f) -> float BGR 1350x1080, f = 0..339"""
 import cv2, numpy as np, functools, os
-W,H=1080,1350; VW,VH,VY=1160,1740,190; NM=['steel','bullet','sealink','metro','dam','power']; CUT=[60,105,150,195,240]
-LAB=['STEEL MELTING SHOPS','BULLET TRAIN','SEA LINK','METRO PROJECTS','HYDRO PROJECTS','THERMAL & NUCLEAR']
-TINT=np.array([(.30,.42,.66),(.50,.62,.74),(.62,.58,.70),(.66,.50,.44),(.76,.74,.68),(.62,.54,.62)],np.float32)
+W,H=1080,1350; VW,VH,VY=1160,1740,190; NM=['steel','heavy','bullet','sealink','metro','dam','power']; CUT=[60,105,150,195,240,285]
+LAB=['STEEL MELTING SHOPS','HEAVY EQUIPMENT','BULLET TRAIN','SEA LINK','METRO PROJECTS','HYDRO PROJECTS','THERMAL & NUCLEAR']
+TINT=np.array([(.30,.42,.66),(.60,.60,.64),(.50,.62,.74),(.62,.58,.70),(.66,.50,.44),(.76,.74,.68),(.62,.54,.62)],np.float32)
 cl=lambda x,a=0.,b=1.: max(a,min(b,x)); sm=lambda f,a,b: (lambda x: x*x*(3-2*x))(cl((f-a)/(b-a)))
 Y,X=np.mgrid[0:VH,0:VW].astype(np.float32)
 @functools.lru_cache(None)
@@ -39,7 +39,24 @@ def train():
         if b<=0: break
         s=max(0,-a); ext[:,a+s:b]=im[:,c1+s:c0]; em[:,a+s:b]=m[:,c1+s:c0]
     return bg,ext,em
+K=.665; OX,OY=-122*1.0,204                                       # photo -> window plate
+@functools.lru_cache(None)
+def heavy_layers():
+    b=cv2.imread('video/plates/heavy_bg.png').astype(np.float32); a=cv2.imread('video/plates/heavy_arm.png',-1).astype(np.float32); warm=lambda q: q*np.array([.90,.98,1.06],np.float32)
+    M=np.float32([[K,0,OX],[0,K,OY]]); bg=cv2.warpAffine(warm(b),M,(VW,VH),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REFLECT); y0=int(1172*K+OY)
+    g=warm(b)[1172:1274]; rg=np.random.default_rng(4); y=y0; z=K; k=0                          # soil towards the viewer: bands of the photo's own ground, larger the closer they are
+    while y<VH:
+        q=g[:,::-1] if k%2 else g; q=np.roll(q,int(rg.integers(200,1700)),1) if k else np.roll(q,0,1); h=int(102*z); q=cv2.resize(q,(int(1920*z),h),interpolation=cv2.INTER_CUBIC); q=np.hstack([q,q[:,::-1]]); x=int(-OX) if k==0 else int(rg.integers(0,500)); q=q[:,x:x+VW]; ov=0 if k==0 else int(h*.45); t0=y-ov; n=min(h,VH-t0); w=np.ones((n,1,1),np.float32)
+        if k: w[:ov]=np.linspace(0,1,ov)[:min(ov,n),None,None]
+        bg[t0:t0+n]=bg[t0:t0+n]*(1-w)+q[:n]*w; y=t0+h; z*=1.33; k+=1
+    bg[y0:]*=np.linspace(1,.62,VH-y0)[:,None,None]
+    sk=np.clip((bg[...,0]-bg[...,2]*.86)/20,0,1)*np.clip((bg.max(2)-70)/40,0,1); s=(cv2.erode((sk>.5).astype(np.uint8),np.ones((3,3)))).astype(np.float32); s=cv2.erode(cv2.morphologyEx(s,cv2.MORPH_OPEN,np.ones((9,9))),np.ones((31,31))); s[int(1090*K+OY):]=0; return bg,np.dstack([warm(a[...,:3])*a[...,3:]/255,a[...,3:]/255]),soft(s,9)
+def heavy(f):
+    """the arm swings about its pin on the boom, the ram on top follows; clouds drift"""
+    bg,arm,s=heavy_layers(); th=np.radians(-1.0+8.5*sm(f,-2,44)); im=flow(bg,s,.9,-.05,f,60); px,py=663.,627.; h,w=arm.shape[:2]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
+    c,n=np.cos(th),np.sin(th); mx=px+(xx-px)*c+(yy-py)*n; my=py-(xx-px)*n+(yy-py)*c; r=cv2.remap(arm,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR); r=cv2.warpAffine(r,np.float32([[K,0,OX],[0,K,OY]]),(VW,VH),flags=cv2.INTER_AREA); return r[...,:3]+im*(1-r[...,3:])
 def view(n,f):
+    if n=='heavy': return heavy(f)
     im=plate(n)
     if n=='bullet':
         bg,ext,em=train(); d=-820+f*17.; M=np.float32([[1,0,-VW+d],[0,1,0]]); t=cv2.warpAffine(ext,M,(VW,VH)); a=cv2.warpAffine(em,M,(VW,VH))[...,None]
@@ -58,10 +75,10 @@ def pos(f):
     return p
 def outside(f):
     def at(q): return pos(q)*(VW+0)+q*1.15-30                                       # travelling: a steady drift, then a fast move to the next site
-    v=at(f+.5)-at(f-.5); n=1 if v<8 else int(min(31,v/6+3)); i=int(cl(pos(f),0,5)); st=[0]+CUT; strip=[view(NM[j],f-st[j]+7) for j in(i,min(i+1,5))] if n>1 or pos(f)%1>0 else [view(NM[i],f-st[i]+7)]
+    v=at(f+.5)-at(f-.5); n=1 if v<8 else int(min(31,v/6+3)); i=int(cl(pos(f),0,6)); st=[0]+CUT; strip=[view(NM[j],f-st[j]+7) for j in(i,min(i+1,6))] if n>1 or pos(f)%1>0 else [view(NM[i],f-st[i]+7)]
     drift=np.interp(f,[0,300],[0,0]); base=np.hstack(strip+strip[-1:]) ; o=0
     for q in range(n):
-        u=f+(q/(n-1)-.5 if n>1 else 0)*1.0; x=(pos(u)-i)*VW+40+((u-st[i])*.8 if u<(CUT+[300])[i]-7 or i==5 else 0); x=cl(x,0,VW+80); o=o+cv2.warpAffine(base,np.float32([[1,0,-x],[0,1,-VY]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
+        u=f+(q/(n-1)-.5 if n>1 else 0)*1.0; x=(pos(u)-i)*VW+40+((u-st[i])*.8 if u<(CUT+[360])[i]-7 or i==6 else 0); x=cl(x,0,VW+80); o=o+cv2.warpAffine(base,np.float32([[1,0,-x],[0,1,-VY]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
     return o/n,v
 @functools.lru_cache(None)
 def cab():
@@ -81,10 +98,10 @@ def between(a,b,t):
     F=DIS.calc(ga,gb,None); G=DIS.calc(gb,ga,None); h,w=ga.shape; y,x=np.mgrid[0:h,0:w].astype(np.float32)
     A=cv2.remap(a,x-t*F[...,0],y-t*F[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); Bb=cv2.remap(b,x-(1-t)*G[...,0],y-(1-t)*G[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); return A*(1-t)+Bb*t
 def chair(f):
-    p=94+62*sm(f,4,66)+f/300*9; i=int(p); return between(chair_raw(i),chair_raw(i+1),p-i)
+    p=94+62*sm(f,4,66)+f/360*9; i=int(p); return between(chair_raw(i),chair_raw(i+1),p-i)
 def frame(f):
     o,v=outside(f); j=(np.sin(f*1.9)*3+np.sin(f*3.1)*2)*min(v/90,1.); sw=np.sin(f*.05)*2; dx,dy=-19+sw,-12+j
-    P=pos(f); i=int(min(P,5)); t=TINT[i]*(1-P%1)+TINT[min(i+1,5)]*(P%1); c=cv2.warpAffine(cab(),np.float32([[1,0,dx],[0,1,dy]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); a=c[...,3:]/255
+    P=pos(f); i=int(min(P,6)); t=TINT[i]*(1-P%1)+TINT[min(i+1,6)]*(P%1); c=cv2.warpAffine(cab(),np.float32([[1,0,dx],[0,1,dy]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); a=c[...,3:]/255
     spill=cv2.resize(cv2.GaussianBlur(cv2.resize(o*(1-a),(W//10,H//10),interpolation=cv2.INTER_AREA),(0,0),9),(W,H)); y=np.linspace(0,1,H,dtype=np.float32)[:,None,None]
     body=c[...,:3]*t*(.62-.18*np.clip((y-.8)/.2,0,1)); im=o*(1-a)+body+spill*a*.16
     # chair, its shadow on the floor and light from the window
@@ -94,7 +111,7 @@ def frame(f):
     return im/255
 def label(f):
     """index of the sector on show and its opacity"""
-    b=[0]+CUT+[280]; i=max(j for j in range(6) if f>=b[j]); return i,sm(f,b[i]+(12 if i==0 else 3),b[i]+(22 if i==0 else 13))*(1-sm(f,b[i+1]-6,b[i+1]-1)),b[i]
+    b=[0]+CUT+[340]; i=max(j for j in range(7) if f>=b[j]); return i,sm(f,b[i]+(12 if i==0 else 3),b[i]+(22 if i==0 else 13))*(1-sm(f,b[i+1]-6,b[i+1]-1)),b[i]
 if __name__=='__main__':
     import sys
     r=[]

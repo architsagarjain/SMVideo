@@ -84,13 +84,27 @@ elif name=='products':
             t=r*6-5+c*1.3; k=eo(f,t,t+13,3); k=max(k,.001); o.scale=(k,k,k); o.location.z=h+hh*k+.005+.5*(1-k)
         k=eo(f,84,104,4); t80.location.z=lp(-3.6,.02,k); em(M80,.25)
 elif name=='units':
-    dark(.25); o=join(remote(lod=1,start_em=.8,stop_em=.5,panel_em=.4)); o.location=(0,0,0); o.data.transform(Matrix.Scale(.1,4))
-    nx,ny=125,200; V=[((i-(nx-1)/2)*.98,j*1.36,.12) for j in range(ny) for i in range(nx)]; assert len(V)==25000
-    me=bpy.data.meshes.new('g'); me.from_pydata(V,[],[]); g=link(bpy.data.objects.new('g',me)); g.instance_type='VERTS'; o.parent=g
+    dark(.25); nx,ny=125,200; PK=[20,57,18,3,54,28,4,21,43,22,16,48,0,59,38,30,29,45,61,74,11,13,25,60,6,40,33,24,68,41,69,52,62,47,8,65]; T=math.radians(16); assert len(set(PK))==36
+    PM=[]; POS={k:[] for k in PK}; rg=random.Random(11); first={(62,0):20,(61,0):57,(63,0):18,(62,1):28,(61,1):3,(63,1):54,(60,0):22,(64,0):4,(62,2):21,(61,2):43,(63,2):16,(60,1):48,(64,1):60}
+    for bj in range(0,ny+6,6):
+        for bi in range(0,nx+6,6):
+            q=PK[:]; rg.shuffle(q)
+            for z in range(36):
+                i,j=bi+z%6,bj+z//6
+                if i<nx and j<ny: POS[first.get((i,j),q[z])].append(((i-(nx-1)/2)*.98,j*1.36,.012))
+    assert sum(map(len,POS.values()))==25000
+    for k,V in POS.items():
+        p=f'.work/p80/{k:02d}.png'; w,h=Image.open(p).size; m=min(.88/w,.80/h); w,h=w*m,h*m; o=decal(p,w,h,(0,0,0),em=.80,rot=(math.pi/2-T,0,0)); o.data.transform(Matrix.Translation((0,h/2,0))); o.active_material.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(0,0,0,1)
+        PM.append(o.active_material)
+        for l in list(o.active_material.node_tree.links):
+            if l.to_socket.name=='Base Color': o.active_material.node_tree.links.remove(l)
+        me=bpy.data.meshes.new('g'); me.from_pydata(V,[],[]); g=link(bpy.data.objects.new('g',me)); g.instance_type='VERTS'; o.parent=g
+    ln=mat((255,168,60),.4,em=1.5); [box((0,j*1.36-.10,.012),(124,.022,.02),ln) for j in range(60)]
     MT=mat((250,176,12),.3,.2,em=.22); t=text3d('25,000+',3.75,.7,MT,(0,11.5,.25),bev=.04)
     area((-16,20,16),(0,14,0),14,14,5200,GOLD); area((18,6,10),(0,8,0),6,16,500,RED); area((0,-6,10),(0,5,0),10,6,700); area((0,120,26),(0,40,0),160,20,60000,(1,.5,.3))
-    CP=[(0,(.55,-1.55,1.15),(.02,.25,.10),40,1.4,(0,.1,.2)),(40,(.3,-2.6,1.7),(0,3.4,.5),40,2.2,(0,2.2,.2)),(95,(0,-5.2,4.4),(0,9.2,1.45),40,2.8,(0,10,1)),(149,(-.3,-6.6,5.6),(0,9.2,1.2),40,3.2,(0,10,1))]
-    def draw(f): shoot(path(f,CP)); t.location.z=lp(-4.4,.25,eo(f,42,72,4))
+    CP=[(0,(.75,-1.75,1.05),(.02,.25,.36),40,2.0,(0,.1,.35)),(40,(.3,-2.8,1.9),(0,3.4,.6),40,2.4,(0,2.2,.3)),(95,(0,-5.2,4.4),(0,9.2,1.45),40,2.8,(0,10,1)),(149,(-.2,-5.9,5.0),(0,9.2,1.35),40,3.2,(0,10,1))]
+    def draw(f):
+        shoot(path(f,CP)); q=sm(f,44,74); [em(m,lp(.80,.30,q)) for m in PM]; em(ln,lp(1.5,.45,q)); em(MT,lp(.22,.62,q)); t.location.z=lp(-4.4,.78,eo(f,42,72,4))
 elif name=='world':
     world((.06,.008,.012),.5); R=5.0; C=Vector((0,0,5.2)); gj=json.load(open(A('.work/land.json'))); G=link(bpy.data.objects.new('globe',None)); G.location=C
     def sph(lon,lat,r=R): lo,la=math.radians(lon),math.radians(lat); return Vector((r*math.cos(la)*math.sin(lo),-r*math.cos(la)*math.cos(lo),r*math.sin(la)))
@@ -102,23 +116,25 @@ elif name=='world':
         m=mat((255,206,90),.3,em=1); bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.013,major_segments=180,minor_segments=8); t=bpy.context.object; t.parent=G; t.rotation_euler=n.to_track_quat('Z','Y').to_euler(); t.data.materials.append(m); WV.append((t,m))
     r=remote(lit=range(6),glow=.35,start_em=.9,panel_em=.7); r.parent=G; r.scale=(.135,)*3; r.location=n*(R+.42); r.rotation_euler=(math.radians(74),0,math.radians(79)); SM=HD['start']
     area((-9,-6,14),(0,0,5),6,6,1500,GOLD); area((10,5,7),(0,0,5),2,12,2200,RED); area((-10,5,3),(0,0,5),2,12,900,(1,.5,.2)); area((2,-14,6),(0,0,5),7,7,420)
-    ON=dict(india=8,sea=34,me=60,africa=86,weur=112,brazil=142,usa=166); a0,b0=lin((170,44,24)),lin((255,150,30))
-    LO=[(0,80),(50,72),(100,30),(130,4),(172,-62),(209,-78)]
-    CP=[(0,(1.0,-9.2,8.6),(0,0,6.3),40,2.4,(.2,-4.4,7)),(60,(.6,-14.2,8.0),(0,0,4.6),40,6),(209,(-.6,-15.6,7.0),(0,0,4.5),40,8)]
+    ON=dict(india=12,sea=57,me=102,africa=147,weur=192,brazil=237,usa=282); a0,b0=lin((170,44,24)),lin((255,150,30))
+    LO=[(0,80),(80,74),(145,38),(208,8),(262,-54),(329,-82)]
+    CP=[(0,(1.0,-9.2,8.6),(0,0,6.3),40,2.4,(.2,-4.4,7)),(75,(.6,-14.2,8.0),(0,0,4.6),40,6),(329,(-.6,-15.6,7.0),(0,0,4.5),40,8)]
     def draw(f):
         shoot(path(f,CP)); lo=path(f,[(k,(v,0,0),(0,0,0),1,1) for k,v in LO])[0]; G.rotation_euler=(Matrix.Rotation(math.radians(13),3,'X')@Matrix.Rotation(-math.radians(lo),3,'Z')).to_euler()
         for k,t in ON.items():
-            q=sm(f,t,t+8); I=ML[k].node_tree.nodes['Principled BSDF'].inputs; c=[lp(x,y,q) for x,y in zip(a0,b0)]; I['Base Color'].default_value=c; I['Emission Color'].default_value=c; I['Emission Strength'].default_value=.25+q*.9+1.6*q*math.exp(-max(f-t-4,0)/9)
+            q=sm(f,t,t+8); I=ML[k].node_tree.nodes['Principled BSDF'].inputs; c=[lp(x,y,q) for x,y in zip(a0,b0)]; I['Base Color'].default_value=c; I['Emission Color'].default_value=c; I['Emission Strength'].default_value=.25+q*.9+1.6*q*math.exp(-max(f-t-4,0)/14)
         for i,(t,m) in enumerate(WV):
-            ph=(f/88+i/5)%1.0; a=ph*2.6; ok=f/88+i/5>=1 or i==0 or True; t.scale=(max(R*1.02*math.sin(a),.001),)*2+(R*1.02,); t.location=n*R*1.02*math.cos(a); em(m,3.4*(1-ph)**1.3*sm(f,4,14)); t.hide_render=ph<.05 or ph>.97
+            ph=(f/150+i/5)%1.0; a=ph*2.6; t.scale=(max(R*1.02*math.sin(a),.001),)*2+(R*1.02,); t.location=n*R*1.02*math.cos(a); em(m,3.4*(1-ph)**1.3*sm(f,4,14)); t.hide_render=ph<.05 or ph>.97
 elif name=='growth':
     world((.10,.012,.016),.35); root=link(bpy.data.objects.new('root',None)); n0=len(s.collection.objects); BL=mat((16,14,15),.45); ob=lambda o:o
     slab(rrect(8.8,3.2,.22),-.45,.45,.07,BL); o=s.collection.objects[-1]; o.rotation_euler=(math.pi/2,0,0); o.location=(0,0,4.6); box((0,-.45,4.6),(8.35,.04,2.75),mat((9,4,5),.2))
-    gx,gy=78,23; im=Image.new('L',(gx,gy)); d=ImageDraw.Draw(im); f_=ImageFont.truetype(A('assets/fonts/Montserrat-700.ttf'),20); d.text((gx/2,gy/2+.5),'10-20%',font=f_,fill=255,anchor='mm'); p=8.1/gx; on={}; off=[]
-    for j in range(gy):
-        for i in range(gx): (on.setdefault(i//3,[]) if im.getpixel((i,j))>105 else off).append(((i-(gx-1)/2)*p,-.485,4.6-(j-(gy-1)/2)*p))
-    dots(off,p*.40,mat((60,10,10),.4),seg=8); MO={}
-    for k,v in on.items(): MO[k]=mat((255,26,14),.3,em=.01); dots(v,p*.42,MO[k],seg=10)
+    gx,gy=78,23; f_=ImageFont.truetype(A('assets/fonts/Montserrat-700.ttf'),25); p=8.1/gx; led=lambda i,j:((i-(gx-1)/2)*p,-.485,4.6-(j-(gy-1)/2)*p)
+    def lit(t):
+        im=Image.new('L',(gx,gy)); d=ImageDraw.Draw(im)
+        for q,c in enumerate(t): d.text((gx/2+(q-1.5)*17.5,gy/2+.5),c,font=f_,fill=255,anchor='mm')
+        return [led(i,j) for j in range(gy) for i in range(gx) if im.getpixel((i,j))>105]
+    dots([led(i,j) for j in range(gy) for i in range(gx)],p*.38,mat((60,10,10),.4),seg=8); ML=mat((255,26,14),.3,em=7); LB=dots(lit('1982'),p*.42,ML,seg=10).parent
+    year=lambda f: 1982+int(round(44*(lambda x: x*x*(3-2*x))(cl((f-8)/42))))
     SV=mat((150,152,158),.3,metal=1); YL=mat((250,184,14),.35,.2); DK=mat((26,26,28),.4,.1)
     def cyl(a,b,r,m): a,b=Vector(a),Vector(b); bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=(b-a).length,location=(a+b)/2,vertices=32); q=bpy.context.object; q.rotation_euler=(b-a).to_track_quat('Z','Y').to_euler(); q.data.materials.append(m); bpy.ops.object.shade_smooth(); return q
     for sd in(-1,1): cyl((sd*3.4,0,6.25),(sd*.12,0,8.28),.05,SV); box((sd*3.4,0,6.2),(.35,.35,.2),SV); bpy.ops.mesh.primitive_torus_add(location=(sd*3.4,0,6.36),rotation=(math.pi/2,0,0),major_radius=.14,minor_radius=.04); bpy.context.object.data.materials.append(SV)
@@ -136,7 +152,7 @@ elif name=='growth':
     CP=[(0,(4.6,-14.8,2.6),(0,0,5.0),40,2.4,(0,-.5,4.6)),(119,(2.2,-16.6,3.2),(0,0,5.0),40,2.4,(0,-.5,4.6))]
     def draw(f):
         shoot(path(f,CP)); root.location.z=lp(-11.5,0,eo(f,0,44,3)); w=math.exp(-max(f-14,0)/34)*math.sin(f/9)*.02; root.rotation_euler=(0,w,w*2.5)
-        for k,m in MO.items(): t=32+k*.8; em(m,.01 if f<t else 7+9*math.exp(-(f-t)/5))
+        LB.data.clear_geometry(); LB.data.from_pydata(lit(str(year(f))),[],[]); LB.data.update(); em(ML,5.5+9*(math.exp(-(f-50)/7) if f>=50 else 0))
 elif name=='people':
     dark(.2); KG=mat((14,14,16),.22,.18); P=2.75; pics=iter('abecdfgkhlijbeafch'); slab(rrect(60,60,1),-.6,.1,.1,mat((244,172,10),.36,.12)); KS=[]
     lay={(1,0):('k5',(250,186,26)),(0,2):('k4',(128,4,12)),(1,4):('k6',(250,186,26))}; skip={(i+1,j) for i,j in lay}
@@ -167,9 +183,20 @@ if SPP<=32: c.denoising_prefilter='FAST'; c.denoising_quality='BALANCED'
 s.render.threads_mode='FIXED'; s.render.threads=TH; s.render.use_persistent_data=True; s.view_settings.view_transform='Standard'; s.render.film_transparent=True; s.render.resolution_x=1080; s.render.resolution_y=1350; s.render.resolution_percentage=int(SC*100); s.render.image_settings.color_mode='RGBA'; s.render.image_settings.compression=10
 if name=='hero':
     bpy.ops.mesh.primitive_plane_add(size=60); q=bpy.context.object; q.is_shadow_catcher=True
+PATCH=os.environ.get('PATCH')
+def patchbox():
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    bpy.context.view_layer.update(); x,y=KEYPOS[int(PATCH)]; root=HD[int(PATCH)][0].parent; Q=[wc(s,CAM,root.matrix_world@Vector((x+a*1.42,y+b*1.06,z))) for a in(-1,1) for b in(-1,1) for z in(.3,1.05)]
+    if min(q.z for q in Q)<.3: return (0,1,0,1)
+    x0,x1,y0,y1=min(q.x for q in Q),max(q.x for q in Q),min(q.y for q in Q),max(q.y for q in Q); mx,my=.03+.08*(x1-x0),.03+.08*(y1-y0); return max(x0-mx,0),min(x1+mx,1),max(y0-my,0),min(y1+my,1)
 os.makedirs(OUT,exist_ok=True); tmp=f'{OUT}/.t{os.getpid()}.png'
 for f in FR:
     o_=f'{OUT}/{f:04d}.png'
     if os.path.exists(o_): continue
-    draw(f); s.render.filepath=A(tmp); bpy.ops.render.render(write_still=True); os.replace(tmp,o_)
+    draw(f)
+    if PATCH:
+        x0,x1,y0,y1=patchbox()
+        if x1-x0<.01 or y1-y0<.01: open(o_[:-4]+'.skip','w').write('off screen'); continue
+        s.render.use_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=x0,x1,y0,y1; open(o_[:-4]+'.box','w').write(f'{x0} {x1} {y0} {y1}')
+    s.render.filepath=A(tmp); bpy.ops.render.render(write_still=True); os.replace(tmp,o_)
 print('DONE',name)
