@@ -1,4 +1,4 @@
-"""60 s soundtrack: "Dreaming Big" (Ahjay Stelino, Mixkit licence, 134.95 bpm) joined once on its own bar line, plus quiet ground-works sounds cut to the picture. -> output/film_music.wav"""
+"""70.7 s soundtrack: "Dreaming Big" (Ahjay Stelino, Mixkit licence, 134.95 bpm) joined once on its own bar line, plus quiet ground-works sounds cut to the picture. -> output/film_music.wav"""
 import os,sys,subprocess,wave,numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,fftconvolve,lfilter,resample_poly
@@ -29,13 +29,14 @@ for _,a,b in K.SC[1:]: add(rush(.8),a/30-.42,.26,send=.3)
 f=np.array(sorted(K.PT))[:900:9]
 for q in f: add(thud(rng.uniform(70,110),.18),S('piles',q+9),.055*(1-.6*min(q/90,1)),rng.uniform(-.7,.7),.25)
 for i,q in enumerate(K.PF): add(thud(44,1.),S('proj',q+12),.34,(-.12,.12)[i%2],.45); add(rush(.5),S('proj',q)-.05,.10,(-.3,.3)[i%2])
-for j in range(3):
-    for i in range(3): add(thud(62,.5),S('wall',10+(2-j)*13+i*5+18),.13,(i-1)*.5,.35)
+for i,(q,n) in enumerate(zip([46+87*k for k in range(5)],(1,2,2,2,3))):                                 # every stop of the photo wall: a move down, then the slabs land
+    if i: add(rush(1.),S('wall',q-26),.10,0,.3)
+    for j in range(n): add(thud(58,.6),S('wall',q-4+6*j),.17,(j-(n-1)/2)*.5,.35)
 add(roll(4.6),S('road',4),.10); 
 for i in range(4): add(rush(.9),S('core',2+i*8),.08,(-.6,-.2,.2,.6)[i],.2); add(thud(66,.4),S('core',44+i*8),.10,(-.6,-.2,.2,.6)[i],.3)
 add(rush(1.2),S('end',0),.10); add(thud(36,1.8),S('end',62),.60,0,.6); add(thud(48,1.),S('end',311),.16,0,.6)
 q=T(1.5); ir=np.stack([filt(nz(len(q)),'band',[140,3600])*np.exp(-q/.32) for _ in(0,1)],1); ir/=np.sqrt((ir**2).sum(0)); wet=np.stack([fftconvolve(verb[:,c],ir[:,c])[:N] for c in(0,1)],1); FX=fx+wet*.5
-ride=np.interp(tt,[0,1,S('piles',0),S('proj',0),S('core',0),END-.05,END+.05,J+4.5,J+5.5,60],[.85,1.05,1.12,1.16,1.12,1.12,.92,.92,1.35,1.35]); mus*=ride[:,None]; fade=np.where(tt<58.2,1,np.cos(np.pi/2*np.clip((tt-58.2)/1.75,0,1))**2)
+ride=np.interp(tt,[0,1,S('piles',0),S('proj',0),S('core',0),END-.05,END+.05,J+4.5,J+5.5,K.N/30],[.85,1.05,1.12,1.16,1.12,1.12,.92,.92,1.35,1.35]); mus*=ride[:,None]; fade=np.where(tt<K.N/30-1.8,1,np.cos(np.pi/2*np.clip((tt-K.N/30+1.8)/1.75,0,1))**2)
 def lufs(x):
     y=lfilter([1.53512485958697,-2.69169618940638,1.19839281085285],[1,-1.69065929318241,.73248077421585],x,axis=0); y=lfilter([1,-2,1],[1,-1.99004745483398,.99007225036621],y,axis=0); p=np.array([(y[i:i+19200]**2).mean(0).sum() for i in range(0,N-19199,4800)]); L=lambda v:-.691+10*np.log10(v+1e-15); p=p[L(p)>-70]; return L(p[L(p)>L(p.mean())-10].mean())
 g0=10**((TARGET-lufs(mus))/20); mix=(mus*g0+FX)*fade[:,None]
@@ -46,5 +47,5 @@ out,gr=limit(mix*k); out[-1]=0; assert out.shape==(N,2) and np.isfinite(out).all
 with wave.open('output/film_music.wav','wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(np.round(out*32767).astype('<i2').tobytes())
 db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); s=lambda x,a,b:db(x[int(a*SR):int(b*SR)]); print(f'LUFS {lufs(out):.2f} limiter max {20*np.log10(gr.min()):.1f} dB, over 3 dB {100*(gr<.708).mean():.1f}%')
 for n,a,b in K.SC: print(f'{n:6s}{a/30:6.2f}-{b/30:5.2f} total {s(out,a/30,b/30):6.1f} music {s(mus*g0*k,a/30,b/30):6.1f} fx {s(FX*k,a/30,b/30):6.1f}')
-for a in range(46,60): print(f'{a}:{s(out,a,a+1):.0f}',end=' ')
+for a in range(0,K.N//30): print(f'{a}:{s(out,a,a+1):.0f}',end=' ')
 d=np.abs(np.diff(mus.mean(1))); print('\njoin step',round(float(d[int((J-.05)*SR):int((J+.03)*SR)].max()/np.percentile(d[int((J-1)*SR):int((J+1)*SR)],99.9)),2))

@@ -8,8 +8,11 @@ cl=lambda x,a=0.,b=1.: max(a,min(b,x)); sm=lambda f,a,b: (lambda x: x*x*(3-2*x))
 GR=np.random.default_rng(1).normal(0,1,(4,H,W,1)).astype(np.float32); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=1-.42*np.clip(np.hypot((xx/W-.5)*1.15,yy/H-.5)-.32,0,1)[...,None]**1.1*1.6
 def rd(p): a=cv2.imread(p,-1).astype(np.float32)/255; a[...,:3]*=a[...,3:]; return a
 def keyed(s,f,im):
-    """the first cut's frame with the re-rendered '44 YEARS' key set in (feathered inside the patch)"""
-    q=f'.work/patch/{s}/{f:04d}'
+    """the first cut's frame with the re-rendered keys set in (feathered inside the patch): 44 YEARS, then 250+ TEAM"""
+    for d in(('patch','patch5') if s!='people' else ('patch5',)): im=keyed1(d,s,f,im)
+    return im
+def keyed1(d,s,f,im):
+    q=f'.work/{d}/{s}/{f:04d}'
     if os.path.exists(q+'.skip'): return im
     if not os.path.exists(q+'.png'):
         if DRAFT: return im
@@ -20,8 +23,9 @@ def keyed(s,f,im):
 def raw(s,f):
     D=FR if s in('remote','light') else FR+'2'
     if s in('products','people'): D=FR
+    if s=='world' and f<240: D=FR+'3'
     p=f'{D}/{s}/{f:04d}.png'
-    if os.path.exists(p): return keyed(s,f,rd(p)) if s in('remote','light') else rd(p)
+    if os.path.exists(p): return keyed(s,f,rd(p)) if s in('remote','light','people') else rd(p)
     a,b=f'{D}/{s}/{f-1:04d}.png',f'{D}/{s}/{f+1:04d}.png'
     if os.path.exists(a) and os.path.exists(b) and s in('remote','light'): return cabin.between(raw(s,f-1)*255,raw(s,f+1)*255,.5)/255
     if os.path.exists(a) and os.path.exists(b): q=cabin.between(rd(a)*255,rd(b)*255,.5)/255; return q
@@ -101,7 +105,7 @@ def cut(p,box):                                            # the client's own ar
     a=cv2.imread(p)[box[1]:box[3],box[0]:box[2]].astype(np.float32)/255; k=np.clip((.86-a[...,1])/(.86-.05),0,1); c=np.zeros_like(a); c[:]=(.0,.0,.345); return np.dstack([c,k])
 @functools.lru_cache(None)
 def endset():
-    h=cv2.resize(cv2.imread('video/plates/hall.png'),(1200,1800),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; hero=rd(f'{FR}2/hero/0000.png') if os.path.exists(f'{FR}2/hero/0000.png') else rd(sorted(glob.glob('.work/am/light/*.png'))[-1]); lg=cut('.work/logo_a.png',(70,430,1010,700)); ys,xs=np.nonzero(lg[...,3]>.3); lg=lg[max(ys.min()-6,0):ys.max()+6,max(xs.min()-6,0):xs.max()+6]
+    h=cv2.resize(cv2.imread('video/plates/hall.png'),(1200,1800),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; hero=rd(f'{FR}3/hero/0000.png') if os.path.exists(f'{FR}3/hero/0000.png') else rd(sorted(glob.glob('.work/am/light/*.png'))[-1]); lg=cut('.work/logo_a.png',(70,430,1010,700)); ys,xs=np.nonzero(lg[...,3]>.3); lg=lg[max(ys.min()-6,0):ys.max()+6,max(xs.min()-6,0):xs.max()+6]
     ft=cv2.imread('.work/logo_a.png')[1258:].astype(np.float32)/255; return h,hero,lg,ft
 def ending(f):
     h,hero,lg,ft=endset(); z=.98-.05*f/270; hb=cv2.GaussianBlur(h,(0,0),2+4*sm(f,112,146)); M=np.float32([[z,0,540-600*z],[0,z,560-760*z]]); im=cv2.warpAffine(hb,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)

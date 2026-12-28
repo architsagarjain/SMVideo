@@ -114,7 +114,6 @@ elif name=='world':
     n=sph(79,22).normalized(); WV=[]
     for i in range(5):
         m=mat((255,206,90),.3,em=1); bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.013,major_segments=180,minor_segments=8); t=bpy.context.object; t.parent=G; t.rotation_euler=n.to_track_quat('Z','Y').to_euler(); t.data.materials.append(m); WV.append((t,m))
-    r=remote(lit=range(6),glow=.35,start_em=.9,panel_em=.7); r.parent=G; r.scale=(.135,)*3; r.location=n*(R+.42); r.rotation_euler=(math.radians(74),0,math.radians(79)); SM=HD['start']
     area((-9,-6,14),(0,0,5),6,6,1500,GOLD); area((10,5,7),(0,0,5),2,12,2200,RED); area((-10,5,3),(0,0,5),2,12,900,(1,.5,.2)); area((2,-14,6),(0,0,5),7,7,420)
     ON=dict(india=12,sea=57,me=102,africa=147,weur=192,brazil=237,usa=282); a0,b0=lin((170,44,24)),lin((255,150,30))
     LO=[(0,80),(80,74),(145,38),(208,8),(262,-54),(329,-82)]
@@ -186,7 +185,9 @@ if name=='hero':
 PATCH=os.environ.get('PATCH')
 def patchbox():
     from bpy_extras.object_utils import world_to_camera_view as wc
-    bpy.context.view_layer.update(); x,y=KEYPOS[int(PATCH)]; root=HD[int(PATCH)][0].parent; Q=[wc(s,CAM,root.matrix_world@Vector((x+a*1.42,y+b*1.06,z))) for a in(-1,1) for b in(-1,1) for z in(.3,1.05)]
+    bpy.context.view_layer.update()
+    if PATCH=='w': Q=[wc(s,CAM,Vector((kx(1)+a*2.65,ky(0)+b*1.3,z))) for a in(-1,1) for b in(-1,1) for z in(.3,1.1)]      # the wide TEAM key on the people wall
+    else: x,y=KEYPOS[int(PATCH)]; root=HD[int(PATCH)][0].parent; Q=[wc(s,CAM,root.matrix_world@Vector((x+a*1.42,y+b*1.06,z))) for a in(-1,1) for b in(-1,1) for z in(.3,1.05)]
     if min(q.z for q in Q)<.3: return (0,1,0,1)
     x0,x1,y0,y1=min(q.x for q in Q),max(q.x for q in Q),min(q.y for q in Q),max(q.y for q in Q); mx,my=.03+.08*(x1-x0),.03+.08*(y1-y0); return max(x0-mx,0),min(x1+mx,1),max(y0-my,0),min(y1+my,1)
 os.makedirs(OUT,exist_ok=True); tmp=f'{OUT}/.t{os.getpid()}.png'

@@ -3,7 +3,7 @@ import sys,os; sys.path.insert(0,'tools')
 from kit import *
 import kit,timing as K; from timing import sm,eo,back,key; from mathutils import noise as N
 name,out,sc,spp=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]); th=int(sys.argv[6]) if len(sys.argv)>6 else 1; q=sys.argv[5]; FR=list(range(*map(int,q.split(':')))) if ':' in q else [int(v) for v in q.split(',')]
-F0=K.START[name]; T='.work/tex/'; reset(); random.seed(4); EXP=-.35; ups=[]
+F0=K.START[name]; T='.work/tex/'; reset(); random.seed(4); EXP=-.35; ups=[]; QD=[]
 fr=lambda s,sd=3,o=5: N.fractal(Vector((*s,sd)),1.,2.,o)
 def empty(l=(0,0,0),p=None): o=bpy.data.objects.new('e',None); o.location=l; return link(o,p)
 def fogset(**k): FOG.update(k)
@@ -125,14 +125,22 @@ elif name=='proj':
         z=Y(t)-7*sm(t,292,324); p=Vector((2.4*math.cos(t*.019),-17.6,z+1.4)); g=Vector((.05,-1,z+.2)); c.location=p; c.rotation_euler=(g-p).to_track_quat('-Z','Y').to_euler()
     ups+= [u,cu]
 elif name=='wall':
-    fogset(d=170,col=warm,p=1.6,e=1.4); m=soil(34,.8); cutface(m,-34,34,-42,.35); fogset(d=60); ground(soil(3,.8),-80,80,120); fogset(d=170); c=concrete((226,222,214),.6); ph=['p_nabi','p_cage','p_under','p_metro','p_road','p_night','p_grab','p_deep','p_team']; PN=[]
-    for j in range(3):
-        for i in range(3):
-            x=-8.0+i*5.9; z=-1.6-j*6.5; e=empty((x,0,z)); box(-2.85,2.85,-1.3,1.4,-6.38,0,c,.10,e); pic(f'{T}{ph[j*3+i]}.jpg',4.7,5.3,(0,-1.33,-3.19),em=.12,alpha=False,p=e); PN.append((e,10+(2-j)*13+i*5,x,z))
-    H=13.6; pic(T+'grab.png',H*img('grab.png'),H,(1.6,1.3,H/2-.5),em=.35); sky_(); sun((.45,.75,-.5),4.5,warm,1.); area((-16,-24,-6),(0,0,-10),7000,12,(255,236,214))
+    # their grab rig on the surface, then down past five stops of big site photos (client: 'so small they are not visible')
+    fogset(d=170,col=warm,p=1.6,e=1.4); m=soil(34,.9,rep=True); cutface(m,-30,30,-196,.7,dy=1.5,dens=4); fogset(d=60); ground(soil(3,.8),-80,80,120); fogset(d=170); c=concrete((232,228,220),.6); red=flat((206,28,24),.4); PN=[]
+    STOP=[(-22.5,[('w_cage',0,0,21.6,27.6)]),(-59.5,[('w_nabi',0,8.0,23.4,14.75),('w_grab',0,-8.0,23.4,14.75)]),(-96.5,[('w_three',-6.6,.8,12.2,23.2),('w_green',6.6,-.8,12.2,23.2)]),(-133.5,[('w_road',0,8.0,23.4,14.75),('w_pit',0,-8.0,23.4,14.75)]),(-170.5,[('w_metro',-6.55,8.0,12.2,13.6),('w_night',6.55,8.0,12.2,13.6),('w_meet',0,-7.5,24.9,14.2)])]
+    A0=[46+87*k for k in range(5)]                                                         # frame each stop is reached
+    for k,(zc,L_) in enumerate(STOP):
+        for q,(n_,x,dz,w_,h_) in enumerate(L_): z=zc+dz; e=empty((0,0,0)); box(x-w_/2-.62,x+w_/2+.62,.3,6.5,z-h_/2-.62,z+h_/2+.62,c,.16,e); box(x-w_/2-.26,x+w_/2+.26,-.02,.5,z-h_/2-.26,z+h_/2+.26,red,.05,e); QD.append((n_,pic(f'{T}{n_}.jpg',w_,h_,(x,-.08,z),em=.2,alpha=False,p=e),w_,h_)); PN.append((e,A0[k]-20+q*6))
+    H=13.6; pic(T+'grab.png',H*img('grab.png'),H,(1.6,1.3,H/2-.5),em=.35); sky_(); sun((.45,.75,-.5),4.2,warm,1.); KY=area((-14,-22,-6),(0,0,-12),9500,13,(255,238,218)); KR=area((17,-12,-30),(4,0,-16),2200,7,(255,96,60))
+    def zcam(t):
+        z=3.2-.012*t
+        for k,(zc,_) in enumerate(STOP): a=(lambda v:v*v*v*(v*(6*v-15)+10))(min(max((t-A0[k]+27)/30,0),1)); z=z*(1-a)+(zc+.9-.022*(t-A0[k]))*a
+        return z
     def u(t):
-        for e,q,x,z in PN: k=1-eo(t,q,q+26); e.location=(x,-14*k*0+5*k,z); e.rotation_euler=(0,0,0)
-    ups.append(u); cam([(0,(2.5,-19,-17.5,-1.2,0,-16.5)),(62,(-4.2,-25,-8.5,-1.6,0,-7.2)),(110,(-6.3,-28.4,-4.6,-1.6,0,-1.5)),(150,(-6.8,-29.6,-4.2,-1.6,0,-1.2))],28)
+        for e,q in PN: e.location.y=9.5*(1-back(t,q,q+24,.7))
+        z=zcam(t); KY.location.z=z+8; KR.location.z=z-12
+    ups.append(u); xc=lambda t:1.9*math.cos(math.pi*(t-A0[0])/87)*sm(t,16,44)-4.0*(1-sm(t,10,40)); zt=lambda t:-1.0*(1-sm(t,14,44))
+    cam([(t,(xc(t),-21.6-3.4*(1-sm(t,12,42)),zcam(t)+zt(t)+.5,xc(t)*.12-1.0*(1-sm(t,10,40)),0,zcam(t)+zt(t)+1.2*(1-sm(t,12,42)),28)) for t in range(0,486,2)])
 elif name=='road':
     fogset(d=170,col=(255,206,160),p=1.4,e=1.6); grid(260,320,320,380,lambda u,v:(u,v+118,fr((u*.12,v*.12),2)*.8-.55),grass()); m,TT,b=base(.62,.35); f=noise(TT,pos(TT),14,3); TT.links.new(ramp(TT,f,[(.35,(26,26,30)),(.6,(52,52,58))]),b.inputs['Base Color']); bump(TT,b,f,.4,.03); fog(m); w=5.2
     ys=[i*.8-36 for i in range(326)]; cx=lambda y:9*math.sin(max(y,0)*.030)*min(1,max(y,0)/35); wh=flat((235,232,224),.5,.1); ye=flat((250,186,40),.5,.15); ST=[]
@@ -173,13 +181,13 @@ elif name=='core':
                 for q_ in L_: ss.node_tree.links.new(tc.outputs['Object'],q_)
         V=[(x+R*math.cos(math.pi*k/n),R*.8*math.sin(math.pi*k/n),z) for z in(z0,z1) for k in range(n+1)]; mesh(V,[(k,k+1,n+2+k,n+1+k) for k in range(n)],ss,True,e); grid(2*R,z1-z0,60,150,lambda u,v,x=x,c_=(z0+z1)/2:(x+u,0,c_+v),ss).parent=e
         for z in(z0,z1): o=cyl(R+.2,z-.25,z+.25,st,0,0,p=e); o.scale=(1,.8,1); o.location=(x,0,0)
-        zz=-9.7-i*.5; box(x-4.12,x+4.12,-.2,.1,zz-5.1,zz+5.1,red,.06,e); pic(f'{T}{n_}.jpg',7.84,9.8,(x,-.23,zz),em=.32,alpha=False,p=e); box(x-4.12,x+4.12,-.5,.1,zz-7.0,zz-4.75,red,.06,e); text(nm_,1.75,wt,(x,-.52,zz-6.48),.03,0,p=e); CO.append((e,i))
-    for i,(n_,x,z) in enumerate((('n_team',-.9,-40.2),('n_tbt',.9,-52.6))): e=empty(); box(x-8.7,x+8.7,.2,7.5,z-6.05,z+6.05,c,.14,e); box(x-8.3,x+8.3,-.05,.3,z-5.7,z+5.7,red,.06,e); pic(f'{T}{n_}.jpg',15.4,11.,(x,-.1,z),em=.14,alpha=False,p=e); SL.append((e,i))
+        zz=-9.7-i*.5; box(x-4.12,x+4.12,-.2,.1,zz-5.1,zz+5.1,red,.06,e); QD.append((n_,pic(f'{T}{n_}.jpg',7.84,9.8,(x,-.23,zz),em=.32,alpha=False,p=e),7.84,9.8)); box(x-4.12,x+4.12,-.5,.1,zz-7.0,zz-4.75,red,.06,e); text(nm_,1.75,wt,(x,-.52,zz-6.48),.03,0,p=e); CO.append((e,i))
+    for i,(n_,x,z) in enumerate((('n_team',-.12,-41.1),('n_tbt',.12,-51.5))): e=empty(); box(x-8.62,x+8.62,.2,7.5,z-5.05,z+5.05,c,.14,e); box(x-8.38,x+8.38,-.05,.3,z-4.83,z+4.83,red,.05,e); QD.append((n_,pic(f'{T}{n_}.jpg',16.4,9.3,(x,-.1,z),em=.14,alpha=False,p=e),16.4,9.3)); SL.append((e,i))
     sky([(0,(90,56,44)),(.5,(190,150,124)),(1,(255,236,214))],.9); area((-9,-19,2),(0,0,-9),9500,8,(255,240,224)); area((12,-10,-20),(2,0,-13),1800,6,(255,90,56)); area((-9,-20,-36),(0,0,-46),9500,8,(255,240,224)); area((13,-10,-58),(2,0,-48),1500,6,(255,90,56))
     def u(t):
         for e,i in CO: e.location.z=-25*(1-eo(t,2+i*8,40+i*8)); e.rotation_euler=(0,0,0)
         for e,i in SL: e.location.y=9.*(1-back(t,104+i*9,134+i*9,.8))
-    ups.append(u); PA=[(0,(2.6,-24,-10.5,.2,0,-9.6,30)),(52,(-.9,-22.6,-8.2,0,0,-7.7,30)),(130,(-1.8,-22.0,-8.1,0,0,-7.8,30))]; PB=lambda t:(-1.4+2.6*t/213,-22.6+1.4*t/213,-42.6,0,0,-42.8,30)
+    ups.append(u); PA=[(0,(2.6,-24,-10.5,.2,0,-9.6,30)),(52,(-.9,-22.6,-8.2,0,0,-7.7,30)),(130,(-1.8,-22.0,-8.1,0,0,-7.8,30))]; PB=lambda t:(-.9+1.6*(t-120)/93,-18.1+.4*(t-120)/93,-44.4,0,0,-44.4,30)
     cam([(t,tuple(p*(1-k)+q*k for p,q in zip(key(t,PA),PB(t)))) for t in range(0,216,3) for k in[sm(t,88,128)]])
 elif name=='end':
     fogset(d=190,col=warm,p=1.6,e=1.5); m=soil(32,.75); cutface(m,-34,34,-52,.45); fogset(d=90); ground(soil(3,.8),-90,90,150); fogset(d=190); c=concrete((240,236,228),.7); PL=[]
@@ -198,10 +206,22 @@ elif name=='end':
         for o,h,y,i in BD: q=92+(i%9)*4+y*.25; o.location.z=-(h+2)*(1-back(t,q,q+30,.7))
         for e,x,y,v in CA: e.location=((x+v*t+44)%88-44,y,0)
     ups.append(u); cam([(0,(3.5,-24,-31,1.0,0,-31.5,31)),(48,(1.4,-28,-17,.4,0,-13.6,31)),(104,(-1.6,-34,-9.5,.2,0,-7.6,31)),(168,(-3.2,-38,-3.4,.2,0,-2.4,31)),(262,(-2.0,-41,-2.2,.1,0,2.8,31)),(375,(-1.0,-42.5,-1.8,0,0,3.4,31))])
-os.makedirs(out,exist_ok=True); import time
+os.makedirs(out,exist_ok=True); import time,json; QO=os.environ.get('QUADS')                       # QUADS=1: only write where each photo sits in the frame, no picture
+from bpy_extras.object_utils import world_to_camera_view as wcv
+def quads(f):
+    if not QD: return
+    S_=bpy.context.scene; S_.render.resolution_x=1080; S_.render.resolution_y=1350; bpy.context.view_layer.update(); r=[]
+    for n_,o,w_,h_ in QD:
+        v=[wcv(S_,S_.camera,o.matrix_world@Vector((a*w_/2,b*h_/2,0))) for a,b in((-1,1),(1,1),(1,-1),(-1,-1))]
+        if min(q.z for q in v)>.5 and o.matrix_world.translation.y<4: r.append([n_,[[q.x*1080,(1-q.y)*1350] for q in v],o.matrix_world.translation.y])
+    os.makedirs(f'{out}/q',exist_ok=True); json.dump(r,open(f'{out}/q/{f:04d}.json','w'))
 for f in FR:
     p=f'{out}/{f:04d}.png'
+    if QO:
+        for u in ups: u(f-F0)
+        quads(f); continue
     if os.path.exists(p): continue
     _t0=time.time()
     for u in ups: u(f-F0)
+    quads(f)
     tmp=f'{out}/.t{os.getpid()}.png'; render(tmp,sc,spp,th,exp=EXP); os.replace(tmp,p); print('FRAME',f,round(time.time()-_t0,1),flush=True)

@@ -1,5 +1,5 @@
-"""Assemble the 60 s film. film.py still OUT.jpg f,f | chunk K N OUT.mp4 | cover OUT.jpg f"""
-import sys,os,cv2,math,functools,numpy as np,subprocess,glob; sys.path.insert(0,'tools')
+"""Assemble the 70.7 s film. film.py still OUT.jpg f,f | chunk K N OUT.mp4 | cover OUT.jpg f"""
+import sys,os,json,cv2,math,functools,numpy as np,subprocess,glob; sys.path.insert(0,'tools')
 from PIL import Image,ImageDraw,ImageFont
 import timing as K; from timing import sm,eo
 W,H,N=1080,1350,K.N; FR=os.environ.get('FR','.work/fr'); cv2.setNumThreads(1); INK,RED,WH=(26,23,27),(206,22,18),(255,255,255)
@@ -14,7 +14,24 @@ def _raw(f):
         p=min(L,key=lambda q:abs(int(q[-8:-4])-f))
     a=cv2.resize(cv2.imread(p),(W,H),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; a=a+(a-cv2.GaussianBlur(a,(0,0),1.4))*.45; a=np.clip(a,0,1); a=a+(a*a*(3-2*a)-a)*.16
     if K.START['proj']<=f<K.START['proj']+60: a=sky(a)
-    return grade(a,f)
+    return photos(grade(a,f),f)
+@functools.lru_cache(4)
+def tex(n): return cv2.imread(f'.work/tex/{n}.jpg').astype(np.float32)/255
+def photos(a,f):
+    """Set the client's photos into the frame again at full sharpness (the 3D render softens them), keeping the light of the scene."""
+    p=f'{FR}/q/{f:04d}.json'
+    if not os.path.exists(p):
+        if os.environ.get('DRAFT') or not any(K.START[n]<=f<e for n,_,e in K.SC if n in('wall','core')): return a
+        raise SystemExit(f'missing quads {f}')
+    y1,y0=(.9,-.1) if f<K.START['core'] else (3.9,3.)
+    for n,q,y in json.load(open(p)):
+        al=sm(y,y1,y0) if False else 1-sm(y,y0,y1); q=np.float32(q)
+        if al<=0 or q[:,1].max()<0 or q[:,1].min()>H: continue
+        t=tex(n); h,w=t.shape[:2]; k=np.linalg.norm(q[1]-q[0])/w
+        if k<.8: t=cv2.GaussianBlur(t,(0,0),.35/k)
+        M=cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q-.5); b=cv2.warpPerspective(t,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); m=np.zeros((h+4,w+4),np.float32); m[2:-2,2:-2]=1; m=cv2.warpPerspective(m,M@np.float64([[1,0,-2],[0,1,-2],[0,0,1]]),(W,H),flags=cv2.INTER_LINEAR)
+        s=(W//4,H//4); g=np.float32((.11,.59,.30)); m4=cv2.resize(m,s,interpolation=cv2.INTER_AREA); bl=lambda x:cv2.GaussianBlur(cv2.resize(x@g,s,interpolation=cv2.INTER_AREA)*m4,(0,0),22); r=np.clip((bl(a)+.004)/(bl(b)+.004),.5,1.3)**.45; r=cv2.resize(r,(W,H))[...,None]; m=(m*al)[...,None]; a=a*(1-m)+np.clip(b*r,0,1)*m
+    return a
 def sky(a):
     """The projects scene opens on a flat grey sky: give it the same blue-to-peach as the other surface scenes."""
     e=cv2.GaussianBlur(a,(0,0),2); d=(e.max(2)-e.min(2)<.17)&(e.min(2)>.6)                # grey and bright: sky, never soil
@@ -70,7 +87,7 @@ def frame(f):
         shade(im,860,1180,.85*sm(t,12,26)*(1-sm(t,L-14,L-4))); n=max(2,round(21*sm(t,16,86))); say(im,f'{n} YEARS',178,900,WH,1150,t,14,L-9,sh=.7); say(im,'GOING DEEPER SINCE 2005',60,800,WH,1240,t,30,L-9,sh=.7)
     if nm=='piles': say(im,f'{K.pile_count(t):,}',190,900,INK,186,t,12,L-9,glow=g); say(im,'PILES AT NABINAGAR, BIHAR',62,900,RED,284,t,26,L-9,glow=g)
     if nm=='proj': k=sm(t,8,22)*(1-sm(t,L-16,L-6)); shade(im,1010,1240,.88*k); say(im,'6 NEW PROJECTS',102,900,WH,1262,t,8,L-10,sh=.6)
-    if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,66,L-9,glow=g); say(im,'POWER · METRO · ROADS · TOWERS',50,900,RED,226,t,76,L-9,glow=g)
+    if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,-6,30,glow=g)
     if nm=='road': say(im,'BHUBANESWAR TO PURI',72,900,INK,176,t,22,L-9,glow=g); say(im,'NHAI HIGHWAY, ODISHA',62,900,RED,256,t,34,L-9,glow=g)
     if nm=='core':
         k=sm(t,22,38)*(1-sm(t,L-14,L-4)); s_=np.clip((360-yy[...,None])/280,0,1)*.82*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_
