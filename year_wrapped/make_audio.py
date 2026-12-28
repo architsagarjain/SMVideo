@@ -16,7 +16,7 @@ for i,(b0,b1) in enumerate(SEG):
     if i: x[:X]*=np.sin(np.linspace(0,np.pi/2,X))[:,None]
     if i<len(SEG)-1: x[-X:]*=np.cos(np.linspace(0,np.pi/2,X))[:,None]
     n=min(len(x),len(out)-p); out[p:p+n]+=x[:n]; t+=b1-b0
-if sys.argv[1]=='inst1': i0,i1=int(23*BAR*sr),int(25*BAR*sr); out[i0:i1]*=np.linspace(2.2,2.8,i1-i0)[:,None]  # lift the quiet build
+if sys.argv[1]=='inst1': i0=int(3*BAR*sr); out[:i0]*=np.linspace(3.2,2.0,i0)[:,None]; i0,i1=int(23*BAR*sr),int(25*BAR*sr); out[i0:i1]*=np.linspace(2.2,2.8,i1-i0)[:,None]  # lift the quiet intro and build
 out=out[:T]; assert abs(t-N)<1e-6
 if THIN is not None:
     i0,i1=int(THIN*BAR*sr),int((THIN+1)*BAR*sr); y=signal.sosfilt(signal.butter(4,480,"hp",fs=sr,output="sos"),out[i0-sr:i1],axis=0)[sr:]*.85
