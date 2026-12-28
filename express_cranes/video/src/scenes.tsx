@@ -25,11 +25,13 @@ export const Open: React.FC = () => {
         <L n="o_cNr.png" o={1 - warm} /><L n="o_cDr.png" o={warm} /><L n="o_cN.png" /><L n="o_cD.png" o={warm} />
       </Cam>
       {near > 0 && <Fill style={{opacity: near}}><Cam s={1.06 + f * 0.0035} fx={540} fy={640} dy={26 - f * 1.1} r={0.5 * Math.sin(f / 20)}><L n="o_close.jpg" /></Cam></Fill>}
-      <Drop at={118} size={100} top={1098} soft>Express Cranes</Drop>
-      <Drop at={126} size={92} top={1204} light soft>The year in review</Drop>
+      <Logo f={f} at={114} />
+      <Drop at={128} size={84} top={1222} light soft>The year in review</Drop>
     </Fill>
   );
 };
+// the client's logo, uncovered from below like the words
+const Logo: React.FC<{f: number; at: number}> = ({f, at}) => f < at ? null : <div style={{position: 'absolute', left: M, top: 1062, width: 900, height: 146, overflow: 'hidden'}}><Img src={x('logo_w.png')} style={{width: 900, display: 'block', transform: `translateY(${mv(f, at, at + 26, 112, 0, OUT)}%)`}} /></div>;
 const Digits: React.FC<{f: number}> = () => <Drop at={84} size={380} top={64} center dur={34}>2026</Drop>;
 // the sun's reflection, cut into thin rows that slide against each other
 const SunMirror: React.FC<{f: number; hz: number; cy: number}> = ({f, hz, cy}) => {
@@ -161,19 +163,22 @@ export const Lift: React.FC = () => {
       </Cam>
       <Drop at={26} size={300} top={62} fit={520} soft>900</Drop>
       <Drop at={34} size={112} top={344} fit={520} soft>ton crane</Drop>
-      <Drop at={56} size={92} top={464} fit={520} light soft>100 m reach</Drop>
+      <Drop at={56} size={92} top={464} fit={520} light soft>150 m reach</Drop>
     </Fill>
   );
 };
 const Reel: React.FC<{f: number}> = ({f}) => {
-  const i = f < 30 ? 0 : f < 58 ? 1 : 2, t = f - [0, 30, 58][i];
+  const i = f < 54 ? 0 : f < 99 ? 1 : 2, t = f - [0, 54, 99][i], n = Math.min(46, Math.floor(t * [0.85, 1, 0.72][i]) + 1);
   return (
     <Fill style={{background: '#000'}}>
-      <Img src={staticFile(`tl/${i}_${String(Math.min(46, t + 1)).padStart(2, '0')}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `scale(${1.03 + t * 0.0012})`, filter: 'contrast(1.04) saturate(1.06)'}} />
-      <Fill style={{background: 'linear-gradient(180deg, rgba(8,14,50,.9) 6%, rgba(8,14,50,.62) 28%, transparent 52%)'}} />
+      <Img src={staticFile(`tl/${i}_${String(n).padStart(2, '0')}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `scale(${1.03 + t * 0.0012})`, filter: 'contrast(1.04) saturate(1.06)'}} />
+      <Fill style={{background: 'linear-gradient(180deg, rgba(8,14,50,.92) 10%, rgba(8,14,50,.7) 34%, transparent 54%, transparent 62%, rgba(8,14,50,.8) 82%, rgba(8,14,50,.94) 100%)'}} />
       <Fill style={{background: '#fff', opacity: mv(t, 0, 5, 0.45, 0)}} />
-      <Drop at={130} size={220} top={64}>60 days’</Drop>
-      <Drop at={138} size={128} top={290}>work done in 20</Drop>
+      <Drop at={130} size={82} top={70} color="#FFB45C">Our biggest achievement</Drop>
+      <Drop at={148} size={190} top={170}>60-day job</Drop>
+      <Drop at={158} size={190} top={332} fit={936}>done in 20 days</Drop>
+      <Drop at={186} size={76} top={1112} light>Our 900-ton crane replaced</Drop>
+      <Drop at={196} size={76} top={1204} light>a 400-ton crawler crane</Drop>
     </Fill>
   );
 };
@@ -263,6 +268,14 @@ export const Name: React.FC = () => {
       <Bloom cx={452} cy={595} r={560 + 200 * hit} o={0.16 + 0.03 * Math.sin(f / 15) + 0.4 * hit} c="255,176,84" />
       <Drop at={100} size={150} top={92} fit={600} soft>See you</Drop>
       <Drop at={108} size={150} top={240} fit={600} soft>in 2027</Drop>
+      <Since f={f} at={86} />
     </Fill>
   );
+};
+// pops up under the name as it lands; lettering after the client's own ESTD 1967 mark
+const Since: React.FC<{f: number; at: number}> = ({f, at}) => {
+  const p = Math.max(0, f - at) / 30, k = f < at ? 0 : 1 - Math.exp(-7.5 * p) * Math.cos(11 * p), w = mv(f, at + 6, at + 26, 0, 1, OUT), line = {width: 150 * w, height: 4, borderRadius: 2, background: '#FFC36B'};
+  return f < at ? null : <div style={{position: 'absolute', left: 0, right: 0, top: 1122, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 30, transform: `scale(${k})`, opacity: mv(f, at, at + 5, 0, 1, LIN), filter: 'drop-shadow(0 3px 14px rgba(20,16,70,.55))'}}>
+    <div style={line} /><span style={{fontFamily: 'Since', fontStyle: 'italic', fontSize: 132, lineHeight: 1, letterSpacing: '0.02em', color: '#FFC36B', whiteSpace: 'pre', fontVariantNumeric: 'lining-nums'}}>Since 1967</span><div style={line} />
+  </div>;
 };

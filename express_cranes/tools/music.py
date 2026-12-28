@@ -47,7 +47,7 @@ def thud(): t = T(.35); return np.sin(2 * np.pi * np.cumsum(64 + 60 * np.exp(-t 
 
 # ---- harmony, laid out scene by scene so that every cut lands on a chord
 Bm, G, D, A, Em, Fs = (35, (62, 66, 71, 74)), (31, (62, 67, 71, 74)), (38, (62, 66, 69, 74)), (33, (61, 64, 69, 73)), (40, (64, 67, 71, 76)), (30, (61, 66, 70, 73))
-PLAN = {'Open': [(6, Bm), (4, G)], 'History': [(4, Bm), (6, G)], 'Fleet': [(4, D), (5, A)], 'India': [(4, Bm), (4, G)], 'Sites': [(4, D), (5, A)], 'Lift': [(4, Bm), (3, G), (5, A)], 'Tank': [(4, Em), (4, A)], 'Egg': [(4, G), (5, A)], 'Wind': [(4, D), (5, G)], 'Work': [(4, Bm), (3, A)], 'Name': [(2, G), (2.3333, A), (6.6667, D)]}
+PLAN = {'Open': [(6, Bm), (4, G)], 'History': [(4, Bm), (6, G)], 'Fleet': [(4, D), (5, A)], 'India': [(4, Bm), (4, G)], 'Sites': [(4, D), (5, A)], 'Lift': [(4, Bm), (3, G), (4, D), (5, A)], 'Tank': [(4, Em), (4, A)], 'Egg': [(4, G), (5, A)], 'Wind': [(4, D), (5, G)], 'Work': [(4, Bm), (3, A)], 'Name': [(2, G), (2.3333, A), (6.6667, D)]}
 SEQ = []
 for n in names:
     t = ST[n]
@@ -98,7 +98,8 @@ for i, f in enumerate((10, 18, 24, 30, 36, 41, 46, 52, 57, 61, 65, 69, 74, 79, 8
 for i in range(24): add(tick(), S('Sites', 20 + 70 * (i / 24) ** .8), .07, rng.uniform(-.7, .7), .4); 
 drop(S('Sites', 74), 2, .4); add(sweep(1.6, 2400, 300, .3), S('Sites', 16), .14, 0, .4)
 add(creak(3.4, 70, 11), S('Lift', -2), .8, .2, .5); add(rumble(4), S('Lift', 0), .8, 0, .3); add(crumble(3.8, 170), S('Lift', 8), .45, 0, .4); drop(S('Lift', 26), 3, .5)
-for f in (126, 156, 184): add(drum(48), S('Lift', f), .4, 0, .4); add(sweep(.35, 5000, 700, .1), S('Lift', f), .2, 0, .3)
+drop(S('Lift', 148), 3, .4)
+for f in (126, 180, 225): add(drum(48), S('Lift', f), .4, 0, .4); add(sweep(.35, 5000, 700, .1), S('Lift', f), .2, 0, .3)
 t = T(3.1); w = filt(nz(len(t)), 'band', [250, 2400]); f = np.interp(t, [0, 3.1], [180, 620]); g = np.sin(2 * np.pi * np.cumsum(f * (1 + .05 * np.sin(2 * np.pi * 7 * t))) / SR); add((w * .5 + g * .22 * (1 + .5 * np.sin(2 * np.pi * 9 * t))) * np.sin(np.pi * np.clip(t / 3.1, 0, 1)) ** .6, S('Tank', 2), .22, -.3, .4); add(bell(81), S('Tank', 90), .08, -.2, .9)
 add(creak(1.9, 110, 13), S('Egg', 4), .3, 0, .5); add(bell(98, 1.6), S('Egg', 60), .10, 0, .9); add(tick(), S('Egg', 60), .22, 0, .6); add(sweep(1.3, 500, 2600, .7), S('Egg', 70), .08, 0, .4); drop(S('Egg', 84), 2, .4); drop(S('Egg', 96), 2, .45)
 add(winch(2.9, 80, 120), S('Wind', -6), .05, .2, .3); add(steel(2.2), S('Wind', 82), .11, -.2, .9); add(thud(), S('Wind', 82), .45, -.2, .4)
@@ -106,7 +107,7 @@ for i in range(6): add(sweep(.8, 260, 800, .5), S('Wind', 104 + i * 9), .10 + .0
 drop(S('Wind', 40), 2, .4); 
 for i in range(7): add(drum(44 if i % 2 == 0 else 54), S('Work', 18 * i), .34, 0, .4); add(sweep(.32, 6000, 800, .12), S('Work', 18 * i), .17, (-.4, .4)[i % 2], .3)
 add(sweep(1.7, 300, 9000, .97), S('Name', 0) - 1.65, .24, 0, .5); add(drum(42, 1.8), S('Name', 0), .5, 0, .6); add(winch(2.7, 95, 70), S('Name', -4), .07, .2, .3); add(creak(2.6, 80, 12), S('Name', 0), .55, .1, .5)
-add(drum(38, 2.2), S('Name', 78), .95, 0, .7); add(drum(58, 1.2), S('Name', 78), .4, 0, .5); add(steel(4), S('Name', 78), .15, .1, 1); add(rumble(1.6), S('Name', 76), .5, 0, .4); add(sweep(1.8, 900, 7000, .5), S('Name', 86), .09, 0, .6); drop(S('Name', 100), 2, .25)
+add(drum(38, 2.2), S('Name', 78), .95, 0, .7); add(drum(58, 1.2), S('Name', 78), .4, 0, .5); add(steel(4), S('Name', 78), .15, .1, 1); add(rumble(1.6), S('Name', 76), .5, 0, .4); add(sweep(1.8, 900, 7000, .5), S('Name', 86), .09, 0, .6); drop(S('Name', 100), 2, .25); add(bell(93, 1.8), S('Name', 88), .07, 0, .9)
 for f, m in ((80, 74), (89, 78), (98, 81), (107, 86), (134, 81), (143, 86), (152, 90)): add(bell(m, 3.6), S('Name', f), .06 if f < 120 else .035, -.4 + (f - 80) / 90, 1)
 
 duck = np.ones(N)

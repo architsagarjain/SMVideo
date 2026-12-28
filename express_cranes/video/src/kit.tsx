@@ -9,7 +9,7 @@ export const FONTS: Record<string, [string, string, number, number, boolean]> = 
 const FONT = FONTS[(getInputProps() as any).font ?? 'A'];
 export const useFont = () => {
   const [ok, set] = React.useState(false), [h] = React.useState(() => delayRender('font'));
-  React.useEffect(() => { Promise.all([['Head', FONT[0]], ['Text', FONT[1]]].map(([n, f]) => new FontFace(n, `url(${staticFile(`fonts/${f}.woff2`)})`).load().then((l) => (document as any).fonts.add(l)))).then(() => { set(true); continueRender(h); }); }, [h]);
+  React.useEffect(() => { Promise.all([['Head', FONT[0]], ['Text', FONT[1]], ['Since', 'crimson-600-italic']].map(([n, f]) => new FontFace(n, `url(${staticFile(`fonts/${f}.woff2`)})`).load().then((l) => (document as any).fonts.add(l)))).then(() => { set(true); continueRender(h); }); }, [h]);
   return ok;
 };
 let pen: CanvasRenderingContext2D | null = null; const seen: Record<string, number> = {};
