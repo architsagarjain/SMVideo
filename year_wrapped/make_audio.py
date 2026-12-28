@@ -1,10 +1,11 @@
-"""Fits a 110 BPM song to the reel's 33 bars. usage: python3 make_audio.py 1|2|3 OUT.wav
+"""Fits a 110 BPM song to the reel's 33 bars. usage: python3 make_audio.py inst1|1|2|3 OUT.wav
 Scene starts (bars): cover 0, profiles 3, who 7, verified 11, cities 14, sunday 18, kundli 20, wall 23, "34 marriages" 25, 2027 28, logo 30."""
 import sys, subprocess, wave, numpy as np
 from scipy import signal
 sr=48000; BAR=240/110; O=-.011; N=33; X=int(.025*sr)
 SONGS={ # file, song bars used in order, bar to thin out before the big moment (or None)
  "1":("music/song1_punjabi.mp3",[(1,12),(10,30),(31,33)],None),
+ "inst1":("music/inst1_melodic_house.mp3",[(1,24),(2,9),(26,29)],None),
  "2":("music/song2_bollywood.mp3",[(5,30),(24,30),(31,33)],24),
  "3":("music/song3_haan_kar_di.mp3",[(0,2),(4,25),(18,20),(25,33)],None)}
 f,SEG,THIN=SONGS[sys.argv[1]]
@@ -15,6 +16,7 @@ for i,(b0,b1) in enumerate(SEG):
     if i: x[:X]*=np.sin(np.linspace(0,np.pi/2,X))[:,None]
     if i<len(SEG)-1: x[-X:]*=np.cos(np.linspace(0,np.pi/2,X))[:,None]
     n=min(len(x),len(out)-p); out[p:p+n]+=x[:n]; t+=b1-b0
+if sys.argv[1]=='inst1': i0,i1=int(23*BAR*sr),int(25*BAR*sr); out[i0:i1]*=np.linspace(2.2,2.8,i1-i0)[:,None]  # lift the quiet build
 out=out[:T]; assert abs(t-N)<1e-6
 if THIN is not None:
     i0,i1=int(THIN*BAR*sr),int((THIN+1)*BAR*sr); y=signal.sosfilt(signal.butter(4,480,"hp",fs=sr,output="sos"),out[i0-sr:i1],axis=0)[sr:]*.85
