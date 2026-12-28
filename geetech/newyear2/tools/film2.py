@@ -15,10 +15,10 @@ def raw(f):
 def logo(): l=M.assets()[0]; k=680/l.shape[1]; return cv2.resize(l,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
 def frame(f):
     im=raw(f)
-    for a,b,c,d in((8,22,74,88),(112,128,186,202)):
+    for a,b,c,d in((46,58,98,110),(112,128,186,202)):
         k=sm(f,a,b)*(1-sm(f,c,d))
         if k>0: s=np.clip((430-yy[...,None])/360,0,1)*.62*k; im=im*(1-s)+np.float32((.16,.05,.03))*s
-    M.say(im,'STRONGER BRIDGES.',86,900,WH,200,f,10,84,sh=.5); M.say(im,'NEW ROADS.',122,900,WH,206,f,116,198,sh=.5)
+    M.say(im,'STRONGER BRIDGES.',86,900,WH,200,f,48,106,sh=.5); M.say(im,'NEW ROADS.',122,900,WH,206,f,116,198,sh=.5)
     if f>=326:
         w=.93*sm(f,326,354)*np.clip((560-yy[...,None])/300,0,1)**.8; im=im*(1-w)+w*np.float32((.955,.975,1.)); l=logo(); x=540-l.shape[1]//2; M.put(im,l.copy(),x,int(70+(1-eo(f,334,358))*24),sm(f,334,350)); r=(f-366)/26
         if 0<r<1.2: m=np.exp(-((np.arange(l.shape[1])[None]+np.arange(l.shape[0])[:,None]*.4)/l.shape[1]-r*1.3+.1)**2/.004); M.put(im,np.dstack([np.ones(l.shape[:2]+(3,),np.float32),(m*l[...,3]*.55).astype(np.float32)]),x,70)
