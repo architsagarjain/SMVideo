@@ -87,7 +87,7 @@ def frame(f):
         shade(im,860,1180,.85*sm(t,12,26)*(1-sm(t,L-14,L-4))); n=max(2,round(21*sm(t,16,86))); say(im,f'{n} YEARS',178,900,WH,1150,t,14,L-9,sh=.7); say(im,'GOING DEEPER SINCE 2005',60,800,WH,1240,t,30,L-9,sh=.7)
     if nm=='piles': say(im,f'{K.pile_count(t):,}',190,900,INK,186,t,12,L-9,glow=g); say(im,'PILES AT NABINAGAR, BIHAR',62,900,RED,284,t,26,L-9,glow=g)
     if nm=='proj': k=sm(t,8,22)*(1-sm(t,L-16,L-6)); shade(im,1010,1240,.88*k); say(im,'6 NEW PROJECTS',102,900,WH,1262,t,8,L-10,sh=.6)
-    if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,-6,30,glow=g)
+    if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,-6,35,glow=g)
     if nm=='road': say(im,'BHUBANESWAR TO PURI',72,900,INK,176,t,22,L-9,glow=g); say(im,'NHAI HIGHWAY, ODISHA',62,900,RED,256,t,34,L-9,glow=g)
     if nm=='core':
         k=sm(t,22,38)*(1-sm(t,L-14,L-4)); s_=np.clip((360-yy[...,None])/280,0,1)*.82*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_
