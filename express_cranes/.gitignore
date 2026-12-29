@@ -3,3 +3,4 @@ node_modules/
 video/public/gi/
 video/public/gl/
 video/public/geo/
+__pycache__/

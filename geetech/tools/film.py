@@ -1,29 +1,39 @@
-"""Assemble the 70.7 s film. film.py still OUT.jpg f,f | chunk K N OUT.mp4 | cover OUT.jpg f"""
+"""Assemble the 86.7 s film. film.py still OUT.jpg f,f | chunk K N OUT.mp4 | cover OUT.jpg f"""
 import sys,os,json,cv2,math,functools,numpy as np,subprocess,glob; sys.path.insert(0,'tools')
 from PIL import Image,ImageDraw,ImageFont
 import timing as K; from timing import sm,eo
 W,H,N=1080,1350,K.N; FR=os.environ.get('FR','.work/fr'); cv2.setNumThreads(1); INK,RED,WH=(26,23,27),(206,22,18),(255,255,255)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.16*np.clip(np.hypot((xx-W/2)/W,(yy-H/2)/H)*1.35-.35,0,1)**1.5)[...,None]; R_=np.random.default_rng(2); GR=[R_.normal(0,1,(H,W,1)).astype(np.float32) for _ in range(4)]
+BD=os.environ.get('BD','.work/bd')
+def src(f):
+    """picture file, photo positions file, scene, frame in scene, scene length"""
+    nm,a,b=next(q for q in K.SC if q[1]<=f<q[2]); t=f-a
+    if nm not in K.BOARD: g=K.OLD[nm]+t; return f'{FR}/{g:04d}.png',f'{FR}/q/{g:04d}.json',nm,t,b-a
+    k=min(t,last(nm)); return f'{BD}/{nm}_{k:03d}.png',f'{BD}/q/{nm}_{k:03d}.json',nm,t,b-a
+@functools.lru_cache(None)
+def last(nm): L=glob.glob(f'{BD}/{nm}_*.png'); assert L or os.environ.get('DRAFT'),nm; return max([int(p[-7:-4]) for p in L] or [0])
 @functools.lru_cache(2)
 def _raw(f):
-    p=f'{FR}/{f:04d}.png'
+    p,qp,nm,t,L=src(f)
     if not os.path.exists(p):
-        if not os.environ.get('DRAFT'): raise SystemExit(f'missing {f}')
-        a,b=next((a,b) for _,a,b in K.SC if a<=f<b); L=[q for q in glob.glob(FR+'/[0-9]*.png') if a<=int(q[-8:-4])<b]
-        if not L: return np.full((H,W,3),.5,np.float32)
-        p=min(L,key=lambda q:abs(int(q[-8:-4])-f))
-    a=cv2.resize(cv2.imread(p),(W,H),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; a=a+(a-cv2.GaussianBlur(a,(0,0),1.4))*.45; a=np.clip(a,0,1); a=a+(a*a*(3-2*a)-a)*.16
-    if K.START['proj']<=f<K.START['proj']+60: a=sky(a)
-    return photos(grade(a,f),f)
+        if not os.environ.get('DRAFT'): raise SystemExit(f'missing {p}')
+        Q=glob.glob(f'{BD}/{nm}_*.png') if nm in K.BOARD else []
+        if not Q: return np.full((H,W,3),.5,np.float32)
+        p=min(Q,key=lambda q:abs(int(q[-7:-4])-t)); qp=f'{BD}/q/'+os.path.basename(p)[:-3]+'json'
+    rd=lambda q:cv2.resize(cv2.imread(q),(W,H),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; a=rd(p)
+    if nm in K.BOARD and (e:=last(nm))<=t<e+4 and os.path.exists(q:=f'{BD}/{nm}_{e-1:03d}.png'): w=(t-e+1)/5; a=a*w+rd(q)*(1-w)          # the held picture is rendered finer: melt into it
+    a=a+(a-cv2.GaussianBlur(a,(0,0),1.4))*(.45 if nm not in K.BOARD else .30); a=np.clip(a,0,1); a=a+(a*a*(3-2*a)-a)*.16
+    a=photos(grade(a,nm),qp,nm)
+    if nm in K.BOARD: z=1.0+.035*t/L; a=cv2.warpAffine(a,np.float32([[z,0,540*(1-z)],[0,z,675*(1-z)]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT); a=np.clip(a,0,1)      # a slow push-in over the board
+    return a
 @functools.lru_cache(4)
 def tex(n): return cv2.imread(f'.work/tex/{n}.jpg').astype(np.float32)/255
-def photos(a,f):
+def photos(a,p,nm):
     """Set the client's photos into the frame again at full sharpness (the 3D render softens them), keeping the light of the scene."""
-    p=f'{FR}/q/{f:04d}.json'
     if not os.path.exists(p):
-        if os.environ.get('DRAFT') or not any(K.START[n]<=f<e for n,_,e in K.SC if n in('wall','core')): return a
-        raise SystemExit(f'missing quads {f}')
-    y1,y0=(.9,-.1) if f<K.START['core'] else (3.9,3.)
+        if os.environ.get('DRAFT') or nm not in('wall','team','fl','j1','j2'): return a
+        raise SystemExit(f'missing {p}')
+    y1,y0=(.9,-.1) if nm in('wall','fl') else (3.9,3.)
     for n,q,y in json.load(open(p)):
         al=sm(y,y1,y0) if False else 1-sm(y,y0,y1); q=np.float32(q)
         if al<=0 or q[:,1].max()<0 or q[:,1].min()>H: continue
@@ -32,20 +42,15 @@ def photos(a,f):
         M=cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q-.5); b=cv2.warpPerspective(t,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); m=np.zeros((h+4,w+4),np.float32); m[2:-2,2:-2]=1; m=cv2.warpPerspective(m,M@np.float64([[1,0,-2],[0,1,-2],[0,0,1]]),(W,H),flags=cv2.INTER_LINEAR)
         s=(W//4,H//4); g=np.float32((.11,.59,.30)); m4=cv2.resize(m,s,interpolation=cv2.INTER_AREA); bl=lambda x:cv2.GaussianBlur(cv2.resize(x@g,s,interpolation=cv2.INTER_AREA)*m4,(0,0),22); r=np.clip((bl(a)+.004)/(bl(b)+.004),.5,1.3)**.45; r=cv2.resize(r,(W,H))[...,None]; m=(m*al)[...,None]; a=a*(1-m)+np.clip(b*r,0,1)*m
     return a
-def sky(a):
-    """The projects scene opens on a flat grey sky: give it the same blue-to-peach as the other surface scenes."""
-    e=cv2.GaussianBlur(a,(0,0),2); d=(e.max(2)-e.min(2)<.17)&(e.min(2)>.6)                # grey and bright: sky, never soil
-    if d[4].mean()<.2: return a
-    n,l=cv2.connectedComponents(d.astype(np.uint8)); m=np.isin(l,np.setdiff1d(np.unique(l[2:6]),[0])).astype(np.float32); m=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3),np.uint8)),(0,0),1.4)[...,None]; h=max(float((m[...,0]>.5).sum(0).max()),60); g=np.clip(1-(h-yy[...,None])/620,0,1); c=np.float32((.80,.68,.56))*(1-g)+np.float32((.80,.87,.94))*g; return a*(1-m)+c*m
-LEV={'open':(.09,.94),'bore':(.03,.92),'piles':(.10,.92),'proj':(.04,.92),'wall':(.08,.94),'road':(.06,.91),'core':(.03,.97),'end':(.10,.97)}   # black and white point of each scene
-def grade(a,f):
+LEV={'open':(.09,.94),'bore':(.03,.92),'piles':(.10,.92),'p1':(.04,.95),'p2':(.04,.95),'p3':(.04,.95),'fl':(.04,.95),'wall':(.08,.94),'road':(.06,.91),'j1':(.03,.97),'j2':(.03,.97),'team':(.03,.97),'vi':(.10,.97),'end':(.10,.97)}   # black and white point of each scene
+def grade(a,nm):
     """Client: 'a bit dull'. Clear the haze, deepen the contrast, richer earth and sky (reds are already strong, so they get less)."""
-    nm=next(n for n,x,y in K.SC if x<=f<y); lo,hi=LEV[nm]; a=np.clip((a-lo)/(hi-lo),0,1)**1.04; a=a+(a*a*(3-2*a)-a)*.30; g=(a*np.float32((.11,.59,.30))).sum(2,keepdims=True); sat=(a.max(2)-a.min(2))[...,None]; cool=np.clip((a[...,:1]-a[...,2:])*4+.5,0,1); a=g+(a-g)*(1+(.22+.46*cool)*(1-sat)**1.2); return np.clip(a,0,1)
+    lo,hi=LEV[nm]; a=np.clip((a-lo)/(hi-lo),0,1)**1.04; a=a+(a*a*(3-2*a)-a)*.30; g=(a*np.float32((.11,.59,.30))).sum(2,keepdims=True); sat=(a.max(2)-a.min(2))[...,None]; cool=np.clip((a[...,:1]-a[...,2:])*4+.5,0,1); a=g+(a-g)*(1+(.22+.46*cool)*(1-sat)**1.2); return np.clip(a,0,1)
 def raw(f): return _raw(f).copy()
 # ---- the earth rushing past between scenes
 def _soil(h=1500):
     r=np.random.default_rng(5); n=lambda s,k: cv2.resize(r.normal(0,1,(max(h//s,2),max(W//s,2))).astype(np.float32),(W,h),interpolation=cv2.INTER_CUBIC)*k; y=np.arange(h,dtype=np.float32)[:,None]+n(160,26)+n(40,7); C=np.float32([(92,150,206),(48,82,176),(136,196,240),(98,108,132),(92,138,196),(98,98,108),(92,150,206)])/255; q=np.clip(y/h*6,0,5.99); i=q.astype(int); t=np.clip((q-i-.42)/.16,0,1)[...,None]; return np.clip((C[i]*(1-t)+C[i+1]*t)*(1+n(6,.05)+n(18,.06))[...,None],0,1)
-SOIL=_soil(); UP={'piles','wall','road'}                                                     # scenes on the surface: we travel up to them
+SOIL=_soil(); UP={'piles','wall','road','vi'}                                                     # scenes on the surface: we travel up to them
 def travel(f,c,nm):
     """Whip through the ground around cut c, 9 frames either side."""
     k=lambda x:(lambda t:t*t*t*(t*(6*t-15)+10))(min(max((x-c+9)/18,0),1)); A,B=raw(min(f,c-1)),raw(max(f,c)); S=np.vstack([B,SOIL,A] if nm in UP else [A,SOIL,B]); T=S.shape[0]-H; g=lambda x:(1-k(x) if nm in UP else k(x))*T; a,b=g(f-.35),g(f+.35); L=abs(b-a); m=max(int(L),1); o=int(min(a,b)); C=np.cumsum(np.vstack([np.zeros((1,W,3)),S.astype(np.float64)]),axis=0) if m>1 else None; i=np.arange(H)+min(o,T-m)
@@ -86,12 +91,12 @@ def frame(f):
     if nm=='bore':
         shade(im,860,1180,.85*sm(t,12,26)*(1-sm(t,L-14,L-4))); n=max(2,round(21*sm(t,16,86))); say(im,f'{n} YEARS',178,900,WH,1150,t,14,L-9,sh=.7); say(im,'GOING DEEPER SINCE 2005',60,800,WH,1240,t,30,L-9,sh=.7)
     if nm=='piles': say(im,f'{K.pile_count(t):,}',190,900,INK,186,t,12,L-9,glow=g); say(im,'PILES AT NABINAGAR, BIHAR',62,900,RED,284,t,26,L-9,glow=g)
-    if nm=='proj': k=sm(t,8,22)*(1-sm(t,L-16,L-6)); shade(im,1010,1240,.88*k); say(im,'6 NEW PROJECTS',102,900,WH,1262,t,8,L-10,sh=.6)
     if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,-6,35,glow=g)
-    if nm=='road': say(im,'BHUBANESWAR TO PURI',72,900,INK,176,t,22,L-9,glow=g); say(im,'NHAI HIGHWAY, ODISHA',62,900,RED,256,t,34,L-9,glow=g)
-    if nm=='core':
-        k=sm(t,22,38)*(1-sm(t,L-14,L-4)); s_=np.clip((360-yy[...,None])/280,0,1)*.82*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_
-        say(im,'WELCOME TO THE TEAM',72,900,WH,132,t,26,104,sh=.6); say(im,'OUR NEW JOINERS',95,900,WH,232,t,38,104,sh=.6); say(im,'OUR STRONGEST LAYER',72,900,WH,132,t,120,L-9,sh=.6); say(im,'OUR PEOPLE',112,900,WH,240,t,132,L-9,sh=.6)
+    if nm=='road': say(im,'OUR BIGGEST ACHIEVEMENT',64,900,INK,126,t,14,L-9,glow=g); say(im,'BHUBANESWAR TO PURI',72,900,RED,214,t,26,L-9,glow=g); say(im,'NHAI, NH-316, ODISHA',54,900,INK,284,t,38,L-9,glow=g)
+    if nm in('j1','j2','team'):
+        k=1. if nm=='j2' else sm(t,6,20); k*=1 if nm=='j1' else 1-sm(t,L-14,L-4); s_=np.clip((330-yy[...,None])/280,0,1)*.80*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_
+        if nm=='team': say(im,'OUR STRONGEST LAYER',72,900,WH,132,t,8,L-9,sh=.6); say(im,'OUR PEOPLE',112,900,WH,240,t,16,L-9,sh=.6)
+        else: q,e=(0,9e9) if nm=='j1' else (107,107+L-9); say(im,'WELCOME TO THE TEAM',72,900,WH,122,t+q,10,e,sh=.6); say(im,'OUR 8 NEW JOINERS',86,900,WH,216,t+q,20,e,sh=.6)
     if nm=='end':
         w=.42*sm(t,300,330)*np.clip((450-yy[...,None])/250,0,1); im=im*(1-w)+w*np.float32((.97,.97,.98))
         say(im,'WHAT WE BUILD BELOW',71,900,INK,140,t,122,214,glow=g); say(im,"HOLDS WHAT'S NEXT",82,900,RED,228,t,136,214,glow=g); say(im,'THANK YOU',150,900,INK,200,t,218,302,glow=g); say(im,'FOR BUILDING WITH US',62,900,RED,284,t,230,302,glow=g)

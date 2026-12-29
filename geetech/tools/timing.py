@@ -1,6 +1,9 @@
 """Film clock (30 fps, cut to the music). Shared by the 3D scenes, the assembly and the score."""
-N=2120
-SC=[('open',0,160),('bore',160,320),('piles',320,533),('proj',533,853),('wall',853,1334),('road',1334,1494),('core',1494,1707),('end',1707,2120)]   # cuts sit on the bars of the music (134.95 bpm, 53.35 frames a bar)
+N=2600
+# cuts sit on the beats of the music (134.95 bpm, 53.35 frames a bar); the last cut is bar 41, the climax of the track
+SC=[('open',0,160),('bore',160,320),('piles',320,533),('p1',533,654),('p2',654,787),('p3',787,960),('fl',960,1067),('wall',1067,1547),('road',1547,1707),('j1',1707,1814),('j2',1814,1921),('team',1921,2001),('vi',2001,2187),('end',2187,2600)]
+OLD={'open':0,'bore':160,'piles':320,'wall':853,'road':1334,'team':1494+107,'end':1707}      # first frame of the scene in the finished 3D frames (.work/fr, rendered for the earlier 70.7 s cut)
+BOARD={'p1','p2','p3','fl','j1','j2','vi'}                                                 # still-camera boards: .work/bd/NAME_000.png ... the last one is held
 START={n:a for n,a,b in SC}
 def sm(x,a,b): t=min(max((x-a)/(b-a),0),1); return t*t*(3-2*t)
 def eo(x,a,b): t=min(max((x-a)/(b-a),0),1); return 1-(1-t)**3
