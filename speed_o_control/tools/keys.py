@@ -2,7 +2,7 @@
 import math
 from PIL import Image, ImageDraw, ImageFont
 F='assets/fonts/Montserrat.ttf'; MAR=(128,4,12); YEL=(250,186,26); WH=(255,255,255); DK=(94,0,0)
-KEYS=[("80","PRODUCTS"),("4","NEW IN 2026"),("25,000+","UNITS SUPPLIED"),("44","YEARS"),("25+","DEALERS"),("250+","TEAM")]
+KEYS=[("80","PRODUCTS"),("4","NEW IN 2026"),("25,000+","UNITS SUPPLIED"),("44","YEARS"),("25+","DEALERS"),("300+","TEAM")]
 def font(s,w):
     f=ImageFont.truetype(F,s); f.set_variation_by_axes([w]); return f
 def fit(t,w,wd,mx):

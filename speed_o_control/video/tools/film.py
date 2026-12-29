@@ -1,4 +1,4 @@
-"""Assemble the 63.0 s film. film.py still OUT.jpg f,f,... | film.py chunk K N OUT.mp4 | needs .work/fr (tools/render3d.sh) and .work/fr2, .work/patch (tools/render3d_v2.sh)"""
+"""Assemble the 63.0 s film. film.py still OUT.jpg f,f,... | film.py chunk K N OUT.mp4 | film.py part A B OUT.mp4 | needs .work/fr (tools/render3d.sh) and .work/fr2, .work/patch (tools/render3d_v2.sh)"""
 import sys, os, cv2, numpy as np, functools, subprocess, glob, math; sys.path.insert(0,'video/tools'); cv2.setNumThreads(1)
 from PIL import Image, ImageDraw, ImageFont
 import cabin
@@ -8,8 +8,8 @@ cl=lambda x,a=0.,b=1.: max(a,min(b,x)); sm=lambda f,a,b: (lambda x: x*x*(3-2*x))
 GR=np.random.default_rng(1).normal(0,1,(4,H,W,1)).astype(np.float32); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=1-.42*np.clip(np.hypot((xx/W-.5)*1.15,yy/H-.5)-.32,0,1)[...,None]**1.1*1.6
 def rd(p): a=cv2.imread(p,-1).astype(np.float32)/255; a[...,:3]*=a[...,3:]; return a
 def keyed(s,f,im):
-    """the first cut's frame with the re-rendered keys set in (feathered inside the patch): 44 YEARS, then 250+ TEAM"""
-    for d in(('patch','patch5') if s!='people' else ('patch5',)): im=keyed1(d,s,f,im)
+    """the first cut's frame with the re-rendered keys set in (feathered inside the patch): 44 YEARS, then 300+ TEAM"""
+    for d in(('patch','patch6') if s!='people' else ('patch6',)): im=keyed1(d,s,f,im)
     return im
 def keyed1(d,s,f,im):
     q=f'.work/{d}/{s}/{f:04d}'
@@ -105,7 +105,7 @@ def cut(p,box):                                            # the client's own ar
     a=cv2.imread(p)[box[1]:box[3],box[0]:box[2]].astype(np.float32)/255; k=np.clip((.86-a[...,1])/(.86-.05),0,1); c=np.zeros_like(a); c[:]=(.0,.0,.345); return np.dstack([c,k])
 @functools.lru_cache(None)
 def endset():
-    h=cv2.resize(cv2.imread('video/plates/hall.png'),(1200,1800),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; hero=rd(f'{FR}3/hero/0000.png') if os.path.exists(f'{FR}3/hero/0000.png') else rd(sorted(glob.glob('.work/am/light/*.png'))[-1]); lg=cut('.work/logo_a.png',(70,430,1010,700)); ys,xs=np.nonzero(lg[...,3]>.3); lg=lg[max(ys.min()-6,0):ys.max()+6,max(xs.min()-6,0):xs.max()+6]
+    h=cv2.resize(cv2.imread('video/plates/hall.png'),(1200,1800),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255; hero=rd(f'{FR}4/hero/0000.png') if os.path.exists(f'{FR}4/hero/0000.png') else rd(sorted(glob.glob('.work/am/light/*.png'))[-1]); lg=cut('.work/logo_a.png',(70,430,1010,700)); ys,xs=np.nonzero(lg[...,3]>.3); lg=lg[max(ys.min()-6,0):ys.max()+6,max(xs.min()-6,0):xs.max()+6]
     ft=cv2.imread('.work/logo_a.png')[1258:].astype(np.float32)/255; return h,hero,lg,ft
 def ending(f):
     h,hero,lg,ft=endset(); z=.98-.05*f/270; hb=cv2.GaussianBlur(h,(0,0),2+4*sm(f,112,146)); M=np.float32([[z,0,540-600*z],[0,z,560-760*z]]); im=cv2.warpAffine(hb,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
@@ -146,7 +146,7 @@ if __name__=='__main__':
     if sys.argv[1]=='still':
         r=[cv2.resize(frame(int(x)),None,fx=float(os.environ.get('Z','.3')),fy=float(os.environ.get('Z','.3')),interpolation=3) for x in sys.argv[3].split(',')]; n=int(os.environ.get('C','8')); r+=[r[0]*0]*(-len(r)%n); cv2.imwrite(sys.argv[2],np.vstack([np.hstack(r[i:i+n]) for i in range(0,len(r),n)]))
     else:
-        k,n,o=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; a,b=N*k//n,N*(k+1)//n
+        k,n,o=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; a,b=(k,n) if sys.argv[1]=='part' else (N*k//n,N*(k+1)//n)
         p=subprocess.Popen(f'ffmpeg -nostdin -loglevel error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -c:v libx264 -preset medium -crf 12 -threads 1 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv {o}'.replace('-nostdin ','').split(),stdin=subprocess.PIPE)
         for F in range(a,b): p.stdin.write(frame(F).tobytes())
         p.stdin.close(); assert p.wait()==0; print('ok',a,b)
