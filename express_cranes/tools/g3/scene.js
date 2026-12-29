@@ -36,7 +36,8 @@ export const ready = (async () => {
       for (const c of cr) { const e = eo(c.t0, c.t0 + 26, f); c.p.position.y = -(1 - e) * c.h * 1.02; c.p.visible = c.s.visible = f > c.t0; c.p.material.clippingPlanes[0].constant = -(c.Y - 0.01 + rise); c.s.matrix.copy(c.k).multiply(new T.Matrix4().makeScale(1, e, 1)); c.s.material.opacity = 0.42 * e; }
       R.render(S, cam); };
   } else {
-    const S = new T.Scene(), cam = new T.PerspectiveCamera(34, W / H, 0.05, 600), sk = await tex('g3/dawn.jpg'); const back = sky(sk, 0, 190, 142, 0); S.add(back);
+    const S = new T.Scene(), cam = new T.PerspectiveCamera(34, W / H, 0.05, 600), sk = await tex('g3/dawn5.jpg'); const back = sky(sk, 0, 190, 142, 0); back.children[1].material.color.set(0.86, 0.70, 0.74); S.add(back);
+    const glit = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), basic({map: await tex('g3/glitter.png'), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.85})); glit.renderOrder = 2; S.add(glit);
     const L = meta.logo, U = 9.2 / L.w, base = L.h, front = {blue: basic({color: 0xffffff}), orange: basic({color: 0xff7a1f})}, side = {blue: new T.MeshStandardMaterial({color: 0xc9b8c8, metalness: 0.25, roughness: 0.35}), orange: new T.MeshStandardMaterial({color: 0xc8480a, metalness: 0.2, roughness: 0.35})};
     const words = [new T.Group(), new T.Group()], mids = [];
     const uni = {sweep: {value: -99}, glow: {value: 0}};
@@ -50,7 +51,7 @@ export const ready = (async () => {
     const CW = 5.6, CX = 0.95, CZ = -1.5, big = await put('c900', CW, CX, CZ, new T.Color(0.80, 0.60, 0.55)); void big;
     const tr = ['cred', 't_tadano-atf-220g-5', 'cred', 't_terex-ac-160-2', 't_sac-1600s-c7', 'cred', 't_demag-ac-400', 'cred', 't_xcmg-xca900l8-1', 't_demag-ac-435']; let i = 0;
     for (const [x, z] of [[-4.9, -5.5], [-7.6, -9.5], [5.6, -6], [-3.1, -9], [8.2, -10], [-9.8, -13], [3.4, -12.5], [10.6, -14], [-5.8, -14.5], [6.6, -13.5]]) { const n = tr[i++], w = n === 'cred' ? 4.4 : 3.6; await put(n, w, x, z, new T.Color(0.40 - z * 0.012, 0.24 - z * 0.004, 0.24 - z * 0.002)); }
-    const wat = new T.Mesh(new T.PlaneGeometry(900, 900, 90, 90).rotateX(-Math.PI / 2), basic({color: 0x16235c, transparent: true, opacity: 0.42, depthWrite: false})); haze(wat.material, 260); wat.renderOrder = 1; S.add(wat);
+    const wat = new T.Mesh(new T.PlaneGeometry(900, 900, 90, 90).rotateX(-Math.PI / 2), basic({color: 0x1c2060, transparent: true, opacity: 0.26, depthWrite: false})); haze(wat.material, 260); wat.renderOrder = 1; S.add(wat);
     const rings = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(0.965, 1, 160).rotateX(-Math.PI / 2), basic({color: 0xffe2b8, transparent: true, depthWrite: false})); m.position.set(1.9, 0.004, 0.2); m.renderOrder = 60; S.add(m); return m; });
     const [bw, bh, bg] = meta.bill.c900, ch = (CW * bh) / bw, tip = [CX + (bill_tip()[0] - 0.5) * CW, (bg / bh - bill_tip()[1]) * ch]; function bill_tip() { return [0.893, 0.022]; }
     const cx = (((1738 + 3079) / 2 - L.w / 2) * U), rope = (n) => { const m = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 1, 8), basic({color: 0x0b1024})); m.userData.n = n; S.add(m); const r = m.clone(); S.add(r); return [m, r]; }, ropes = [rope(0), rope(1), rope(2)], V = (x, y, z) => new T.Vector3(x, y, z), span = ([m, r], a, b) => { for (const [o, s] of [[m, 1], [r, -1]]) { const A = V(a.x, a.y * s, a.z), B = V(b.x, b.y * s, b.z), d = B.clone().sub(A); o.position.copy(A).addScaledVector(d, 0.5); o.scale.y = d.length(); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); } };
@@ -60,7 +61,8 @@ export const ready = (async () => {
       const hook = V(cx, Math.min(tip[1] - 0.5, y + 2.35), 0.17); hook.y = mix(hook.y, tip[1] - 0.7, up); const tp = V(tip[0], tip[1], CZ + 0.05); hook.z = mix(0.17, 0.17, 1); span(ropes[0], tp, hook); const on = up < 0.02; ropes[1].concat(ropes[2]).forEach((m) => { m.visible = on; }); span(ropes[1], hook, V(((2008 - L.w / 2) * U), y + (L.h - 130) * U, 0.17)); span(ropes[2], hook, V(((2800 - L.w / 2) * U), y + (L.h - 130) * U, 0.17));
       rings.forEach((m, i) => { const t = clamp((f - LAND + 6 - i * 9) / 70), e = 1 - (1 - t) ** 2; m.visible = t > 0 && t < 1; m.scale.set(1.6 + 7 * e, 1, 0.5 + 3.4 * e); m.material.opacity = 0.6 * (1 - t) ** 1.5; });
       uni.sweep.value = mix(-7, 9, sm(LAND + 10, LAND + 58, f));
-      cam.position.set(mix(3.4, 0, a) , mix(2.9, 2.5, a), mix(10.2, 23.4, a) - 0.8 * late); cam.lookAt(mix(1.9, 0, a), mix(3.6, 3.05, a), 0); cam.updateProjectionMatrix(); back.position.set(cam.position.x * 0.7, cam.position.y * 0.99, -150); R.render(S, cam);
+      cam.position.set(mix(3.4, 0, a) , mix(2.9, 2.5, a), mix(10.2, 23.4, a) - 0.8 * late); cam.lookAt(mix(1.9, 0, a), mix(3.6, 3.05, a), 0); cam.updateProjectionMatrix(); back.position.set(cam.position.x * 0.7, cam.position.y * 0.99, -150); { const sx = cam.position.x * 0.7 + (0.455 - 0.5) * 190, z0 = 1.5, dz = cam.position.z - z0, k = dz / (cam.position.z + 150); glit.position.set(mix(cam.position.x, sx, k), 0.006, z0); glit.rotation.y = Math.atan2(cam.position.x - sx, cam.position.z + 150); glit.scale.set(16, 1, 150); }
+      R.render(S, cam);
       const pr = V(0, 0, -150).project(cam), t2 = V(cx, 0, 0.3).project(cam); window.INFO = {hor: (1 - V(0, 0, -1e5).project(cam).y) / 2 * H, land: [(t2.x + 1) / 2 * W, (1 - t2.y) / 2 * H]}; };
   }
   window.draw = draw; window.READY = 1; })().catch((e) => { window.ERR = String(e && e.stack || e); });

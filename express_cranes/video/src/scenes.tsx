@@ -173,7 +173,6 @@ const Reel: React.FC<{f: number}> = ({f}) => {
     <Fill style={{background: '#000'}}>
       <Img src={staticFile(`tl/${i}_${String(n).padStart(2, '0')}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `scale(${1.03 + t * 0.0012})`, filter: 'contrast(1.04) saturate(1.06)'}} />
       <Fill style={{background: 'linear-gradient(180deg, rgba(8,14,50,.92) 10%, rgba(8,14,50,.7) 34%, transparent 54%, transparent 62%, rgba(8,14,50,.8) 82%, rgba(8,14,50,.94) 100%)'}} />
-      <Fill style={{background: '#fff', opacity: mv(t, 0, 5, 0.45, 0)}} />
       <Drop at={130} size={82} top={70} color="#FFB45C">Our biggest achievement</Drop>
       <Drop at={148} size={190} top={170}>60-day job</Drop>
       <Drop at={158} size={190} top={332} fit={936}>done in 20 days</Drop>
@@ -250,9 +249,8 @@ export const Work: React.FC = () => {
   const f = useF(), i = Math.min(6, Math.max(0, Math.floor(f / CUT))), t = f - i * CUT, [mx, my, z] = MOVE[i], q = mv(t, i ? 0 : -13, 9, 1, 0, OUT), lin = t / CUT, s = 1.1 + (z > 0 ? 0.05 * lin : 0.05 * (1 - lin)) + q * 0.16;
   return (
     <Fill style={{background: '#0b1230'}}>
-      <Img src={x(`m_${i}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `translate(${mx * (q * 70 - 14 * lin)}px, ${my * (q * 90 - 16 * lin)}px) scale(${s})`, filter: q > 0.03 ? `blur(${q * 9}px)` : undefined}} />
-      <Fill style={{background: 'linear-gradient(180deg, transparent 40%, rgba(8,14,50,.66) 66%, rgba(8,14,50,.92) 100%)'}} />
-      {i > 0 && <Fill style={{background: '#fff', opacity: mv(t, 0, 4, 0.22, 0)}} />}
+      <Img src={staticFile(`w5/m_${i}.jpg`)} style={{position: 'absolute', inset: 0, width: 1080, height: 1350, transform: `translate(${mx * (q * 70 - 14 * lin)}px, ${my * (q * 90 - 16 * lin)}px) scale(${s})`, filter: q > 0.05 && t > 0 ? `blur(${q * 3}px)` : undefined}} />
+      <Fill style={{background: 'linear-gradient(180deg, transparent 46%, rgba(8,14,50,.58) 68%, rgba(8,14,50,.9) 100%)'}} />
       <Drop at={2} size={112} top={924}>Let our 59 years</Drop>
       <Drop at={14} size={112} top={1042} fit={936}>of experience do the</Drop>
       <Drop at={34} size={112} top={1160}>heavy lifting for you</Drop>
@@ -264,7 +262,7 @@ export const Name: React.FC = () => {
   const f = useF(), hit = mv(f, 76, 80, 0, 1, OUT) * (1 - mv(f, 80, 124, 0, 1, OUT));
   return (
     <Fill style={{background: '#F08A3C'}}>
-      <Seq n="gl" f={f} ripple={1010} />
+      <Seq n="gl5" f={f} ripple={1010} />
       <Bloom cx={452} cy={595} r={560 + 200 * hit} o={0.16 + 0.03 * Math.sin(f / 15) + 0.4 * hit} c="255,176,84" />
       <Drop at={100} size={150} top={92} fit={600} soft>See you</Drop>
       <Drop at={108} size={150} top={240} fit={600} soft>in 2027</Drop>

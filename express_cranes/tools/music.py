@@ -3,12 +3,16 @@ import json, os, sys, wave, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 J = json.load(open(os.path.join(os.path.dirname(__file__), '../video/src/timing.json'))); ST, a = {}, 0
 for s in J['scenes']: ST[s['name']] = a / 30; a += s['dur']
-SR = 48000; DUR = a / 30; N = int(SR * DUR); B = 0.6; rng = np.random.default_rng(5); names = [s['name'] for s in J['scenes']]
-S = lambda n, f: ST[n] + f / 30; T = lambda d: np.arange(int(d * SR)) / SR; hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+CUT = os.environ.get('CUT'); B = 0.6; PIC = dict(ST)
+if CUT:
+    B = 1247 / 69 / 30; J['scenes'] = [s for s in J['scenes'] if s['name'] in ('Open', 'History', 'India', 'Sites', 'Lift', 'Work', 'Name')]; ST = dict(zip([s['name'] for s in J['scenes']], [k * B for k in (0, 10, 20, 27, 36, 51, 58)])); PIC = {n: f / 30 for n, f in dict(Open=0, History=180, India=356, Sites=492, Lift=654, Work=922, Name=1049).items()}; a = 1247
+SR = 48000; DUR = a / 30; N = round(SR * DUR); rng = np.random.default_rng(5); names = [s['name'] for s in J['scenes']]
+S = lambda n, f: PIC.get(n, -99) + f / 30; T = lambda d: np.arange(int(d * SR)) / SR; hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 filt = lambda x, k, fc, o=2: sosfilt(butter(o, np.array(fc) / (SR / 2), k, output='sos'), x)
 bus = {k: np.zeros((N, 2)) for k in ('dry', 'duck', 'verb')}
 def add(x, t, g=1., pan=0., send=0., to='dry'):
     i = int(t * SR); 
+    if t < -20: return
     if i < 0: x, i = x[-i:], 0
     j = min(N, i + len(x))
     if j <= i: return
@@ -48,6 +52,7 @@ def thud(): t = T(.35); return np.sin(2 * np.pi * np.cumsum(64 + 60 * np.exp(-t 
 # ---- harmony, laid out scene by scene so that every cut lands on a chord
 Bm, G, D, A, Em, Fs = (35, (62, 66, 71, 74)), (31, (62, 67, 71, 74)), (38, (62, 66, 69, 74)), (33, (61, 64, 69, 73)), (40, (64, 67, 71, 76)), (30, (61, 66, 70, 73))
 PLAN = {'Open': [(6, Bm), (4, G)], 'History': [(4, Bm), (6, G)], 'Fleet': [(4, D), (5, A)], 'India': [(4, Bm), (4, G)], 'Sites': [(4, D), (5, A)], 'Lift': [(4, Bm), (3, G), (4, D), (5, A)], 'Tank': [(4, Em), (4, A)], 'Egg': [(4, G), (5, A)], 'Wind': [(4, D), (5, G)], 'Work': [(4, Bm), (3, A)], 'Name': [(2, G), (2.3333, A), (6.6667, D)]}
+if CUT: PLAN.update(India=[(4, Bm), (3, G)], Lift=[(4, Bm), (3, G), (4, D), (4, A)])
 SEQ = []
 for n in names:
     t = ST[n]
@@ -60,7 +65,8 @@ for t0, d, (b, ch), n in SEQ:
     if n in ('Work', 'Name', 'Wind', 'Lift'): add(strings(ch[3] + 12, d, 3000, .5), t0, .026 * L, .2, .8)
 MEL = {'Fleet': [(0, 78), (2, 76), (3, 74), (4, 73), (6, 76), (8, 69)], 'India': [(0, 74), (2, 78), (3, 81), (4, 83), (6, 81)], 'Sites': [(0, 78), (2, 76), (3, 74), (4, 73), (6, 76), (8, 81)], 'Wind': [(0, 78), (2, 81), (3, 83), (4, 86), (6, 83), (8, 81)], 'Work': [(0, 83), (2, 81), (3, 78), (4, 76), (5, 81), (6, 85)], 'Name': [(0, 83), (2, 85), (4.3333, 86)]}
 for n, l in MEL.items():
-    for i, (b, m) in enumerate(l): nx = l[i + 1][0] if i + 1 < len(l) else {'Name': 11, 'Work': 7, 'India': 8}.get(n, 9); add(strings(m, (nx - b) * B - .1, 2600, .12), ST[n] + b * B, .05 * LEVEL[n], .1, .9); add(strings(m - 12, (nx - b) * B - .1, 1500, .12), ST[n] + b * B, .05 * LEVEL[n], -.2, .6)
+    if n not in ST: continue
+    for i, (b, m) in enumerate(l): nx = l[i + 1][0] if i + 1 < len(l) else {'Name': 11, 'Work': 7, 'India': 7 if CUT else 8}.get(n, 9); add(strings(m, (nx - b) * B - .1, 2600, .12), ST[n] + b * B, .05 * LEVEL[n], .1, .9); add(strings(m - 12, (nx - b) * B - .1, 1500, .12), ST[n] + b * B, .05 * LEVEL[n], -.2, .6)
 pat = [0, 2, 1, 3, 2, 3, 1, 2]; k = 0; t = 0.
 while t < S('Name', 150):
     c = [s for s in SEQ if s[0] <= t + 1e-6][-1]; n = c[3]; soft = n in ('Open', 'Egg'); m = c[2][1][pat[k % 8]] + (12 if k % 8 in (3, 5) or n == 'Egg' else 0)
@@ -68,6 +74,7 @@ while t < S('Name', 150):
     t += B / 2 if soft else B / 4; k += 1
 kicks = []; end = {n: (ST[names[i + 1]] if i + 1 < len(names) else DUR) for i, n in enumerate(names)}
 for n in ('History', 'Fleet', 'India', 'Sites', 'Lift', 'Tank', 'Wind', 'Work', 'Name'):
+    if n not in ST: continue
     bars = round((end[n] - ST[n]) / B); q = LEVEL[n]
     for b in range(bars):
         t = ST[n] + b * B
@@ -80,11 +87,11 @@ for n in ('History', 'Fleet', 'India', 'Sites', 'Lift', 'Tank', 'Wind', 'Work', 
             for j in range(4): add(frame(), t + j * B / 4, (.0, .05, .09, .05)[j] * q, (-.5, .5, .3, -.3)[j], .3); add(hat((.5, .7, 1, .6)[j]), t + j * B / 4, .06 * q, .35)
         c = [s for s in SEQ if s[0] <= t + 1e-6][-1][2][0]
         for o, g in ((0, .2), (B * .5, .13), (B * .75, .11)): add(sub(c, .26), t + o, g * q, 0, 0, 'duck')
-for n in ('Fleet', 'Lift', 'Wind', 'Work'):                                                         # fills into the big scenes
+for n in [q for q in ('Fleet', 'Lift', 'Wind', 'Work') if q in ST]:                                                         # fills into the big scenes
     for i in range(8): add(frame(.35), ST[n] - B * 2 + i * B / 4, .05 + .025 * i, -.5 + i / 8, .4)
 
 # ---- sounds on picture
-for i, n in enumerate(names[1:]): add(sweep(.95, 260, 3600, .55), ST[n] - .5, .2, (-.3, .3)[i % 2], .35)
+for i, n in enumerate(names[1:]): add(sweep(.95, 260, 3600, .55), PIC[n] - .5, .2, (-.3, .3)[i % 2], .35)
 def drop(t, n, g=.3): [add(tick(), t + i * .055, .06, -.5 + i / max(1, n), .3) for i in range(n)]; add(thud(), t + .5, g, 0, .4)
 add(creak(2.6), .1, .55, -.2, .5); add(winch(3.6), S('Open', 44), .06, .2, .3); add(rumble(3.4), S('Open', 50), .5, 0, .3); add(sweep(1.9, 200, 5200, .97), S('Open', 84) - 1.9 + .3, .16, 0, .4)
 for i in range(4): add(drum(46 + 4 * i), S('Open', 84 + 5 * i + 20), .36, -.45 + .3 * i, .5)
@@ -94,7 +101,7 @@ add(sweep(1.6, 400, 9000, .92), S('History', 60), .22, 0, .5); add(bell(78, 4), 
 for i, f in enumerate((4, 22, 42, 62, 80)): add(engine(1.3), S('Fleet', f) - .2, .13, (-.6, .6)[i % 2], .15)
 add(engine(2.2), S('Fleet', 46), .24, .4, .2); add(thud(), S('Fleet', 92), .6, 0, .4); add(steel(2), S('Fleet', 94), .07, .3, .8); drop(S('Fleet', 84), 2, .3)
 add(rumble(3), S('India', -10), .5, 0, .3); add(sweep(3.4, 240, 2600, .7), S('India', -8), .10, 0, .5); drop(S('India', 40), 2, .45)
-for i, f in enumerate((10, 18, 24, 30, 36, 41, 46, 52, 57, 61, 65, 69, 74, 79, 85)): add(steel(1.1), S('India', f + 6), .028, (-.6, .6, -.2, .3)[i % 4], .5); add(frame(.4), S('India', f + 10), .10, (-.6, .6, -.2, .3)[i % 4], .4)
+for i, f in enumerate(() if CUT else (10, 18, 24, 30, 36, 41, 46, 52, 57, 61, 65, 69, 74, 79, 85)): add(steel(1.1), S('India', f + 6), .028, (-.6, .6, -.2, .3)[i % 4], .5); add(frame(.4), S('India', f + 10), .10, (-.6, .6, -.2, .3)[i % 4], .4)
 for i in range(24): add(tick(), S('Sites', 20 + 70 * (i / 24) ** .8), .07, rng.uniform(-.7, .7), .4); 
 drop(S('Sites', 74), 2, .4); add(sweep(1.6, 2400, 300, .3), S('Sites', 16), .14, 0, .4)
 add(creak(3.4, 70, 11), S('Lift', -2), .8, .2, .5); add(rumble(4), S('Lift', 0), .8, 0, .3); add(crumble(3.8, 170), S('Lift', 8), .45, 0, .4); drop(S('Lift', 26), 3, .5)
@@ -110,6 +117,7 @@ add(sweep(1.7, 300, 9000, .97), S('Name', 0) - 1.65, .24, 0, .5); add(drum(42, 1
 add(drum(38, 2.2), S('Name', 78), .95, 0, .7); add(drum(58, 1.2), S('Name', 78), .4, 0, .5); add(steel(4), S('Name', 78), .15, .1, 1); add(rumble(1.6), S('Name', 76), .5, 0, .4); add(sweep(1.8, 900, 7000, .5), S('Name', 86), .09, 0, .6); drop(S('Name', 100), 2, .25); add(bell(93, 1.8), S('Name', 88), .07, 0, .9)
 for f, m in ((80, 74), (89, 78), (98, 81), (107, 86), (134, 81), (143, 86), (152, 90)): add(bell(m, 3.6), S('Name', f), .06 if f < 120 else .035, -.4 + (f - 80) / 90, 1)
 
+if CUT: add(sweep(1.1, 300, 5200, .8), S('Name', 86) - .3, .10, 0, .5); add(drum(44, 1.6), S('Name', 112), .5, 0, .6)              # their own 2027 card
 duck = np.ones(N)
 for t in kicks: i = int(t * SR); e = 1 - .4 * np.exp(-np.arange(int(.45 * SR)) / SR / .13); duck[i:i + len(e)] = np.minimum(duck[i:i + len(e)], e[:N - i])
 q = T(2.8); wet = np.stack([fftconvolve(bus['verb'][:, c], filt(nz(len(q)), 'band', [200, 6000], 1) * np.exp(-q / .62) * np.minimum(1, q / .01))[:N] for c in (0, 1)], 1)
