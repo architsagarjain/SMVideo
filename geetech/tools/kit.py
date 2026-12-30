@@ -42,11 +42,15 @@ def mathn(T,op,a,b=None,k=None):
 def mul(T,a,b,f=1.):
     n=T.nodes.new('ShaderNodeMix'); n.data_type='RGBA'; n.blend_type='MULTIPLY'; n.inputs[0].default_value=f; T.links.new(a,n.inputs[6]); T.links.new(b,n.inputs[7]); return n.outputs[2]
 STRATA=[(0,(150,112,76)),(.05,(206,150,92)),(.16,(222,164,98)),(.17,(176,82,48)),(.33,(196,96,56)),(.34,(240,196,136)),(.46,(228,178,116)),(.47,(150,122,106)),(.63,(132,108,98)),(.64,(196,138,92)),(.78,(172,116,78)),(.79,(108,98,98)),(1,(80,74,80))]
+# Lighter earth (client, 30 Dec): sand, cream and soft clay with white lines between the layers
+WL=(252,248,240)
+PALE=[(0,(206,182,152)),(.05,(232,210,176)),(.135,(236,216,184)),(.145,WL),(.172,WL),(.182,(216,172,134)),(.30,(226,186,150)),(.31,WL),(.334,WL),(.344,(244,228,202)),(.455,(238,218,188)),(.465,WL),(.488,WL),(.498,(212,196,178)),(.615,(204,188,170)),(.625,WL),(.648,WL),(.658,(232,204,168)),(.77,(224,190,156)),(.78,WL),(.80,WL),(.81,(212,200,188)),(1,(200,190,180))]
+SOILS=[]; REDS={}
 def soil(depth=40.,s=1.,wet=.75,rep=False):
     """Layered earth. Layers follow world z from 0 down to -depth."""
     m,T,b=base(wet,.25); P=pos(T); x=T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(P,x.inputs[0]); w=noise(T,P,.10*s,4,.55); w=mathn(T,'SUBTRACT',w,k=.5); w=mathn(T,'MULTIPLY',w,k=5.5/s)
-    z=mathn(T,'ADD',x.outputs[2],w); z=mathn(T,'DIVIDE',z,k=-depth); z=mathn(T,'PINGPONG',z,k=1.) if rep else z; c=ramp(T,z,STRATA)
-    g=noise(T,P,2.2*s,10,.72); c=mul(T,c,ramp(T,g,[(.25,(120,112,105)),(.55,(225,222,218)),(.8,(255,255,255))]),.9)
+    z=mathn(T,'ADD',x.outputs[2],w); z=mathn(T,'DIVIDE',z,k=-depth); z=mathn(T,'PINGPONG',z,k=1.) if rep else z; c=ramp(T,z,PALE if os.environ.get('PALE') else STRATA); SOILS.append((m,z,dict(FOG)))
+    g=noise(T,P,2.2*s,10,.72); c=mul(T,c,ramp(T,g,[(.25,(150,144,138) if os.environ.get('PALE') else (120,112,105)),(.55,(225,222,218)),(.8,(255,255,255))]),.9)
     v=T.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=1.5*s; T.links.new(P,v.inputs['Vector']); st=ramp(T,v.outputs['Distance'],[(0,(255,255,255)),(.16,(200,195,190)),(.22,(0,0,0))]); h=mathn(T,'ADD',g,st); T.links.new(c,b.inputs['Base Color']); bump(T,b,h,.9,.22/s); return fog(m)
 def concrete(c=(150,148,144),s=1.):
     m,T,b=base(.7,.3); P=opos(T); a=noise(T,P,.7*s,8,.65); f=noise(T,P,9*s,4); d=[int(v*.62) for v in c]; T.links.new(mul(T,ramp(T,a,[(.3,d),(.62,c)]),ramp(T,f,[(.3,(205,205,205)),(.6,(255,255,255))])),b.inputs['Base Color']); bump(T,b,f,.35,.03/s); return fog(m)
@@ -100,3 +104,31 @@ def camera(loc,tgt,lens=40,dof=0,foc=None):
 def render(path,scale=1.,spp=24,threads=1,film=False,look='AgX - High Contrast',exp=0.):
     s=bpy.context.scene; r=s.render; r.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=3; c.transparent_max_bounces=16; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False
     r.threads_mode='FIXED'; r.threads=threads; r.resolution_x=1080; r.resolution_y=1350; r.resolution_percentage=int(scale*100); r.film_transparent=film; r.use_persistent_data=True; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA' if film else 'RGB'; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exp; r.filepath=A(path); bpy.ops.render.render(write_still=True)
+
+def vec(T,op,a,b):
+    n=T.nodes.new('ShaderNodeVectorMath'); n.operation=op
+    for i,v in enumerate((a,b)):
+        if isinstance(v,tuple): n.inputs[i].default_value=v
+        else: T.links.new(v,n.inputs[i])
+    return n.outputs['Value' if op=='DOT_PRODUCT' else 'Vector']
+LIGHT=(.86,.80,.70); LUM=(.2126,.7152,.0722); PK=16.
+def soil_pass():
+    """Turn the scene into a repaint pass: where the earth is (alpha), new earth colour / brightness of the old earth colour. Everything else becomes a cut-out."""
+    sm_={m.name:(z,F) for m,z,F in SOILS}
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        T=m.node_tree; N=T.nodes; o=N.get('Material Output')
+        if not o or not o.inputs['Surface'].links: continue
+        if m.name in REDS:
+            e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(*[v/.78/PK for v in lin(REDS[m.name])[:3]],1); T.links.new(e.outputs[0],o.inputs['Surface'])
+        elif m.name in sm_:
+            z,F=sm_[m.name]; A_=vec(T,'MULTIPLY',ramp(T,z,STRATA),LIGHT); B_=vec(T,'MULTIPLY',ramp(T,z,PALE),LIGHT)
+            if F['d']:
+                c=N.new('ShaderNodeCameraData'); k=mathn(T,'POWER',mathn(T,'DIVIDE',c.outputs['View Distance'],k=F['d']),k=F['p']); k=mathn(T,'EXPONENT',mathn(T,'MULTIPLY',k,k=-1)); col=tuple(v*F.get('e',1.) for v in lin(F['col'])[:3]); cb=N.new('ShaderNodeCombineXYZ'); [T.links.new(k,i) for i in cb.inputs]; w=cb.outputs[0]; f=vec(T,'MULTIPLY',vec(T,'SUBTRACT',(1,1,1),w),col); A_,B_=(vec(T,'ADD',vec(T,'MULTIPLY',q,w),f) for q in(A_,B_))
+            d=mathn(T,'MAXIMUM',vec(T,'DOT_PRODUCT',A_,LUM),k=.004); d=mathn(T,'MULTIPLY',d,k=PK); cb=N.new('ShaderNodeCombineXYZ'); [T.links.new(d,i) for i in cb.inputs]; e=N.new('ShaderNodeEmission'); T.links.new(vec(T,'DIVIDE',B_,cb.outputs[0]),e.inputs[0]); T.links.new(e.outputs[0],o.inputs['Surface'])
+        else:
+            h=N.new('ShaderNodeHoldout'); q=o.inputs['Surface'].links[0].from_node
+            if q.type=='MIX_SHADER' and q.inputs[1].links and q.inputs[1].links[0].from_node.type=='BSDF_TRANSPARENT': T.links.new(h.outputs[0],q.inputs[2])
+            else: T.links.new(h.outputs[0],o.inputs['Surface'])
+def render_pass(path,scale,spp=6,threads=1):
+    s=bpy.context.scene; r=s.render; r.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=False; c.max_bounces=0; c.transparent_max_bounces=12; r.threads_mode='FIXED'; r.threads=threads; r.resolution_x=1080; r.resolution_y=1350; r.resolution_percentage=int(scale*100+.5); r.film_transparent=True; r.use_persistent_data=True; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'; r.image_settings.color_depth='16'; r.image_settings.compression=5; s.view_settings.view_transform='Raw'; s.view_settings.look='None'; s.view_settings.exposure=0; r.filepath=A(path); bpy.ops.render.render(write_still=True)

@@ -2,13 +2,13 @@
 import sys,os,json,cv2,math,functools,numpy as np,subprocess,glob; sys.path.insert(0,'tools')
 from PIL import Image,ImageDraw,ImageFont
 import timing as K; from timing import sm,eo
-W,H,N=1080,1350,K.N; FR=os.environ.get('FR','.work/fr'); cv2.setNumThreads(1); INK,RED,WH=(26,23,27),(206,22,18),(255,255,255)
+W,H,N=1080,1350,K.N; FR=os.environ.get('FR','.work/fr2'); cv2.setNumThreads(1); INK,RED,WH=(26,23,27),(206,22,18),(255,255,255)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.16*np.clip(np.hypot((xx-W/2)/W,(yy-H/2)/H)*1.35-.35,0,1)**1.5)[...,None]; R_=np.random.default_rng(2); GR=[R_.normal(0,1,(H,W,1)).astype(np.float32) for _ in range(4)]
-BD=os.environ.get('BD','.work/bd')
+BD=os.environ.get('BD','.work/bd2')
 def src(f):
     """picture file, photo positions file, scene, frame in scene, scene length"""
     nm,a,b=next(q for q in K.SC if q[1]<=f<q[2]); t=f-a
-    if nm not in K.BOARD: g=K.OLD[nm]+t; return f'{FR}/{g:04d}.png',f'{FR}/q/{g:04d}.json',nm,t,b-a
+    if nm not in K.BOARD: g=K.OLD[nm]+t; return f'{FR}/{g:04d}.png',f'.work/fr/q/{g:04d}.json',nm,t,b-a
     k=min(t,last(nm)); return f'{BD}/{nm}_{k:03d}.png',f'{BD}/q/{nm}_{k:03d}.json',nm,t,b-a
 @functools.lru_cache(None)
 def last(nm): L=glob.glob(f'{BD}/{nm}_*.png'); assert L or os.environ.get('DRAFT'),nm; return max([int(p[-7:-4]) for p in L] or [0])
@@ -26,17 +26,19 @@ def _raw(f):
     a=photos(grade(a,nm),qp,nm)
     if nm in K.BOARD: z=1.0+.035*t/L; a=cv2.warpAffine(a,np.float32([[z,0,540*(1-z)],[0,z,675*(1-z)]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT); a=np.clip(a,0,1)      # a slow push-in over the board
     return a
-@functools.lru_cache(4)
-def tex(n): return cv2.imread(f'.work/tex/{n}.jpg').astype(np.float32)/255
+@functools.lru_cache(12)
+def tex(n): return cv2.imread(f'.work/tex/{n}.png',-1).astype(np.float32)/255 if n[:2]=='L_' else cv2.imread(f'.work/tex/{n}.jpg').astype(np.float32)/255
 def photos(a,p,nm):
     """Set the client's photos into the frame again at full sharpness (the 3D render softens them), keeping the light of the scene."""
     if not os.path.exists(p):
-        if os.environ.get('DRAFT') or nm not in('wall','team','fl','j1','j2'): return a
+        if os.environ.get('DRAFT') or nm not in('wall','team','fl','j1','j2','p1','p2','p3','vi'): return a
         raise SystemExit(f'missing {p}')
     y1,y0=(.9,-.1) if nm in('wall','fl') else (3.9,3.)
     for n,q,y in json.load(open(p)):
         al=sm(y,y1,y0) if False else 1-sm(y,y0,y1); q=np.float32(q)
         if al<=0 or q[:,1].max()<0 or q[:,1].min()>H: continue
+        if n[:2]=='L_':                                                                    # flat label on a card: exactly as drawn
+            t=tex(n); h,w=t.shape[:2]; k=np.linalg.norm(q[1]-q[0])/w; t=cv2.GaussianBlur(t,(0,0),.30/k); M=cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q-.5); b=cv2.warpPerspective(t,M,(W,H),flags=cv2.INTER_CUBIC); m=np.clip(b[...,3:],0,1)*(1-sm(y,.6,1.9)); a=a*(1-m)+np.clip(b[...,:3],0,1)*m; continue
         t=tex(n); h,w=t.shape[:2]; k=np.linalg.norm(q[1]-q[0])/w
         if k<.8: t=cv2.GaussianBlur(t,(0,0),.35/k)
         M=cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q-.5); b=cv2.warpPerspective(t,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); m=np.zeros((h+4,w+4),np.float32); m[2:-2,2:-2]=1; m=cv2.warpPerspective(m,M@np.float64([[1,0,-2],[0,1,-2],[0,0,1]]),(W,H),flags=cv2.INTER_LINEAR)
@@ -49,7 +51,7 @@ def grade(a,nm):
 def raw(f): return _raw(f).copy()
 # ---- the earth rushing past between scenes
 def _soil(h=1500):
-    r=np.random.default_rng(5); n=lambda s,k: cv2.resize(r.normal(0,1,(max(h//s,2),max(W//s,2))).astype(np.float32),(W,h),interpolation=cv2.INTER_CUBIC)*k; y=np.arange(h,dtype=np.float32)[:,None]+n(160,26)+n(40,7); C=np.float32([(92,150,206),(48,82,176),(136,196,240),(98,108,132),(92,138,196),(98,98,108),(92,150,206)])/255; q=np.clip(y/h*6,0,5.99); i=q.astype(int); t=np.clip((q-i-.42)/.16,0,1)[...,None]; return np.clip((C[i]*(1-t)+C[i+1]*t)*(1+n(6,.05)+n(18,.06))[...,None],0,1)
+    r=np.random.default_rng(5); n=lambda s,k: cv2.resize(r.normal(0,1,(max(h//s,2),max(W//s,2))).astype(np.float32),(W,h),interpolation=cv2.INTER_CUBIC)*k; y=np.arange(h,dtype=np.float32)[:,None]+n(160,26)+n(40,7); C=np.float32([(176,208,232),(238,246,252),(150,188,224),(200,224,242),(238,246,252),(182,196,212),(176,208,232)])/255; q=np.clip(y/h*6,0,5.99); i=q.astype(int); t=np.clip((q-i-.42)/.16,0,1)[...,None]; return np.clip((C[i]*(1-t)+C[i+1]*t)*(1+n(6,.05)+n(18,.06))[...,None],0,1)
 SOIL=_soil(); UP={'piles','wall','road','vi'}                                                     # scenes on the surface: we travel up to them
 def travel(f,c,nm):
     """Whip through the ground around cut c, 9 frames either side."""
@@ -81,29 +83,30 @@ def say(im,t,s,w,c,y,f,t0,t1=9e9,st=3,sh=0.,glow=0.,cx=540):
         for m,col in((sh,0.),(glow,1.)):
             if m: r=int(s*.2)+8; q=cv2.copyMakeBorder(b[...,3],r,r,r,r,cv2.BORDER_CONSTANT); q=cv2.GaussianBlur(q,(0,0),s*.09+4); put(im,np.dstack([np.full_like(q,col)]*3+[np.clip(q*m,0,1)]),x-r,y0-r+(3 if col==0 else 0),e)
         put(im,b,x,y0)
-def shade(im,y0,y1,k,c=(.04,.05,.10)): g=np.clip((yy[...,None]-y0)/(y1-y0),0,1)*k; im[:]=im*(1-g)+np.float32(c)*g*.35
+PAPER=np.float32((.90,.955,.985))                                                     # warm white behind the dark headlines on the light earth
+def veil(im,y0,y1,k): g=np.clip((yy[...,None]-y0)/(y1-y0),0,1)*k; im[:]=im*(1-g)+PAPER*g
 @functools.lru_cache(1)
 def assets():
     l=np.asarray(Image.open('assets/gt_logo_wide.png').convert('RGBA')).astype(np.float32)/255; y,x=np.nonzero(l[...,3]>.2); l=l[y.min():y.max()+1,x.min():x.max()+1][...,[2,1,0,3]]; k=780/l.shape[1]; l=cv2.resize(l,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); return l,cv2.imread('assets/footer.png').astype(np.float32)/255
 def frame(f):
     im=base(f)*VIG; nm,a,b=next(q for q in K.SC if q[1]<=f<q[2]); t=f-a; L=b-a; g=.55
-    if nm=='open': say(im,'THE YEAR',112,900,INK,146,t,34,148,glow=g); say(im,'BELOW THE SURFACE',78,900,RED,232,t,42,148,glow=g)
+    if nm=='open': say(im,'THE YEAR',112,700,INK,146,t,34,148,glow=g); say(im,'BELOW THE SURFACE',78,700,RED,232,t,42,148,glow=g)
     if nm=='bore':
-        shade(im,860,1180,.85*sm(t,12,26)*(1-sm(t,L-14,L-4))); n=max(2,round(21*sm(t,16,86))); say(im,f'{n} YEARS',178,900,WH,1150,t,14,L-9,sh=.7); say(im,'GOING DEEPER SINCE 2005',60,800,WH,1240,t,30,L-9,sh=.7)
-    if nm=='piles': say(im,f'{K.pile_count(t):,}',190,900,INK,186,t,12,L-9,glow=g); say(im,'PILES AT NABINAGAR, BIHAR',62,900,RED,284,t,26,L-9,glow=g)
-    if nm=='wall': say(im,'BUILT INTO INDIA',103,900,INK,150,t,-6,35,glow=g)
-    if nm=='road': say(im,'OUR BIGGEST ACHIEVEMENT',64,900,INK,126,t,14,L-9,glow=g); say(im,'BHUBANESWAR TO PURI',72,900,RED,214,t,26,L-9,glow=g); say(im,'NHAI, NH-316, ODISHA',54,900,INK,284,t,38,L-9,glow=g)
+        veil(im,880,1130,.86*sm(t,12,26)*(1-sm(t,L-14,L-4))); n=max(2,round(21*sm(t,16,86))); say(im,f'{n} YEARS',178,700,INK,1150,t,14,L-9,glow=.7); say(im,'GOING DEEPER SINCE 2005',60,600,RED,1240,t,30,L-9,glow=.7)
+    if nm=='piles': say(im,f'{K.pile_count(t):,}',190,700,INK,186,t,12,L-9,glow=g); say(im,'PILES AT NABINAGAR, BIHAR',62,700,RED,284,t,26,L-9,glow=g)
+    if nm=='wall': say(im,'BUILT INTO INDIA',103,700,INK,150,t,-6,35,glow=g)
+    if nm=='road': say(im,'OUR BIGGEST ACHIEVEMENT',64,700,INK,126,t,14,L-9,glow=g); say(im,'BHUBANESWAR TO PURI',72,700,RED,214,t,26,L-9,glow=g); say(im,'NHAI, NH-316, ODISHA',54,700,INK,284,t,38,L-9,glow=g)
     if nm in('j1','j2','team'):
-        k=1. if nm=='j2' else sm(t,6,20); k*=1 if nm=='j1' else 1-sm(t,L-14,L-4); s_=np.clip((330-yy[...,None])/280,0,1)*.80*k; im=im*(1-s_)+np.float32((.03,.03,.06))*s_
-        if nm=='team': say(im,'OUR STRONGEST LAYER',72,900,WH,132,t,8,L-9,sh=.6); say(im,'OUR PEOPLE',112,900,WH,240,t,16,L-9,sh=.6)
-        else: q,e=(0,9e9) if nm=='j1' else (107,107+L-9); say(im,'WELCOME TO THE TEAM',72,900,WH,122,t+q,10,e,sh=.6); say(im,'OUR 8 NEW JOINERS',86,900,WH,216,t+q,20,e,sh=.6)
+        k=1. if nm=='j2' else sm(t,6,20); k*=1 if nm=='j1' else 1-sm(t,L-14,L-4); s_=np.clip((350-yy[...,None])/240,0,1)*.90*k; im=im*(1-s_)+PAPER*s_
+        if nm=='team': say(im,'OUR STRONGEST LAYER',72,700,INK,132,t,8,L-9,glow=g); say(im,'OUR PEOPLE',112,700,INK,240,t,16,L-9,glow=g)
+        else: q,e=(0,9e9) if nm=='j1' else (107,107+L-9); say(im,'WELCOME TO THE TEAM',72,700,INK,122,t+q,10,e,glow=g); say(im,'OUR 8 NEW JOINERS',86,700,INK,216,t+q,20,e,glow=g)
     if nm=='end':
         w=.42*sm(t,300,330)*np.clip((450-yy[...,None])/250,0,1); im=im*(1-w)+w*np.float32((.97,.97,.98))
-        say(im,'WHAT WE BUILD BELOW',71,900,INK,140,t,122,214,glow=g); say(im,"HOLDS WHAT'S NEXT",82,900,RED,228,t,136,214,glow=g); say(im,'THANK YOU',150,900,INK,200,t,218,302,glow=g); say(im,'FOR BUILDING WITH US',62,900,RED,284,t,230,302,glow=g)
+        say(im,'WHAT WE BUILD BELOW',71,700,INK,140,t,122,214,glow=g); say(im,"HOLDS WHAT'S NEXT",82,700,RED,228,t,136,214,glow=g); say(im,'THANK YOU',150,700,INK,200,t,218,302,glow=g); say(im,'FOR BUILDING WITH US',62,700,RED,284,t,230,302,glow=g)
         lg,ft=assets(); e=eo(t,310,334)
         if t>=310: q=lg.copy(); put(im,q,540-lg.shape[1]//2,int(48+(1-e)*26),sm(t,310,324)); r=(t-336)/22; m=np.exp(-((np.arange(lg.shape[1])[None]+np.arange(lg.shape[0])[:,None]*.4)/lg.shape[1]-r*1.3+.1)**2/.004) if 0<r<1.2 else None
         if t>=310 and m is not None: put(im,np.dstack([np.ones(lg.shape[:2]+(3,),np.float32),(m*lg[...,3]*.55).astype(np.float32)]),540-lg.shape[1]//2,48)
-        say(im,'HAPPY NEW YEAR',98,900,INK,346,t,322,glow=.8); y=int(round(ft.shape[0]*(1-eo(t,330,350))))
+        say(im,'HAPPY NEW YEAR',98,700,INK,346,t,322,glow=.8); y=int(round(ft.shape[0]*(1-eo(t,330,350))))
         if t>=330 and y<ft.shape[0]: im[H-ft.shape[0]+y:]=ft[:ft.shape[0]-y]
     if f<7: im=im*sm(f,-3,7)
     im=im+GR[f%4]*.006; return (np.clip(im,0,1)*255+.5).astype(np.uint8)

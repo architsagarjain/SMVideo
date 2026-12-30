@@ -3,7 +3,8 @@ import sys,os; sys.path.insert(0,'tools')
 from kit import *
 import kit,timing as K; from timing import sm,eo,back,key; from mathutils import noise as N
 name,out,sc,spp=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]); th=int(sys.argv[6]) if len(sys.argv)>6 else 1; q=sys.argv[5]; FR=list(range(*map(int,q.split(':')))) if ':' in q else [int(v) for v in q.split(',')]
-F0=K.START[name]; T='.work/tex/'; reset(); random.seed(4); EXP=-.35; ups=[]; QD=[]
+F0=dict(open=0,bore=160,piles=320,proj=533,wall=853,road=1334,core=1494,end=1707)[name];     # frame numbers of the finished 3D frames (the 70.7 s cut); tools/timing.py places them in the film
+T='.work/tex/'; reset(); random.seed(4); EXP=-.35; ups=[]; QD=[]
 fr=lambda s,sd=3,o=5: N.fractal(Vector((*s,sd)),1.,2.,o)
 def empty(l=(0,0,0),p=None): o=bpy.data.objects.new('e',None); o.location=l; return link(o,p)
 def fogset(**k): FOG.update(k)
@@ -191,7 +192,8 @@ elif name=='core':
     cam([(t,tuple(p*(1-k)+q*k for p,q in zip(key(t,PA),PB(t)))) for t in range(0,216,3) for k in[sm(t,88,128)]])
 elif name=='end':
     fogset(d=190,col=warm,p=1.6,e=1.5); m=soil(32,.75); cutface(m,-34,34,-52,.45); fogset(d=90); ground(soil(3,.8),-90,90,150); fogset(d=190); c=concrete((240,236,228),.7); PL=[]
-    dig=text('2027',13.6,c,(0,-1.9,-13.6),1.9,.16,sp=.95); box(-19,19,-3.9,2.6,-3.55,-1.1,c,.12)
+    c7=concrete((240,236,228),.7); REDS[c7.name]=(206,22,18)                                  # client: 2027 in red (painted in by tools/repaint.py)
+    dig=text('2027',13.6,c7,(0,-1.9,-13.6),1.9,.16,sp=.95); box(-19,19,-3.9,2.6,-3.55,-1.1,c,.12)
     for i in range(14): PL.append((cyl(.62,-54,-13.4,c,(i*2.08-13.52)*1.16,-1.7,36),i))
     random.seed(11); fogset(d=230); BD=[]
     for i in range(34):
@@ -215,6 +217,8 @@ def quads(f):
         v=[wcv(S_,S_.camera,o.matrix_world@Vector((a*w_/2,b*h_/2,0))) for a,b in((-1,1),(1,1),(1,-1),(-1,-1))]
         if min(q.z for q in v)>.5 and o.matrix_world.translation.y<4: r.append([n_,[[q.x*1080,(1-q.y)*1350] for q in v],o.matrix_world.translation.y])
     os.makedirs(f'{out}/q',exist_ok=True); json.dump(r,open(f'{out}/q/{f:04d}.json','w'))
+PASS=os.environ.get('PASS')                                                                # PASS=1: only the earth repaint pass (tools/repaint.py)
+if PASS: soil_pass()
 for f in FR:
     p=f'{out}/{f:04d}.png'
     if QO:
@@ -223,5 +227,6 @@ for f in FR:
     if os.path.exists(p): continue
     _t0=time.time()
     for u in ups: u(f-F0)
+    if PASS: tmp=f'{out}/.t{os.getpid()}.png'; render_pass(tmp,sc,spp,th); os.replace(tmp,p); print('FRAME',f,round(time.time()-_t0,1),flush=True); continue
     quads(f)
     tmp=f'{out}/.t{os.getpid()}.png'; render(tmp,sc,spp,th,exp=EXP); os.replace(tmp,p); print('FRAME',f,round(time.time()-_t0,1),flush=True)
